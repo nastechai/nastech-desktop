@@ -19,7 +19,7 @@ interface WorktreePanelProps {
 }
 
 const MIN_PANEL_WIDTH = 220;
-const WIDTH_STORAGE_KEY = "hermes:worktreePanelWidth";
+const WIDTH_STORAGE_KEY = "nastech:worktreePanelWidth";
 const maxPanelWidth = (): number =>
   Math.max(MIN_PANEL_WIDTH, window.innerWidth - 360);
 
@@ -62,7 +62,7 @@ function TreeItem({
   const loadChildren = useCallback(async () => {
     if (!entry.isDirectory || children !== null) return;
     setIsLoading(true);
-    const result = await window.hermesAPI.readDirectory(fullPath);
+    const result = await window.nastechAPI.readDirectory(fullPath);
     if (result) {
       // Sort: directories first, then files, both alphabetically
       const sorted = result.sort((a, b) => {
@@ -201,7 +201,7 @@ export const WorktreePanel = memo(function WorktreePanel({
     setTerminalError(null);
 
     const loadRoot = async (): Promise<void> => {
-      const result = await window.hermesAPI.readDirectory(folderPath);
+      const result = await window.nastechAPI.readDirectory(folderPath);
       if (cancelled) return;
       if (result === null) {
         setError(t("chat.worktree.errorLoading"));
@@ -230,7 +230,7 @@ export const WorktreePanel = memo(function WorktreePanel({
 
   const handleOpenTerminal = async (): Promise<void> => {
     setTerminalError(null);
-    const opened = await window.hermesAPI.openTerminal(folderPath);
+    const opened = await window.nastechAPI.openTerminal(folderPath);
     if (!opened) setTerminalError(t("chat.worktree.openTerminalFailed"));
   };
 

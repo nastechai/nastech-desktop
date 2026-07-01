@@ -10,7 +10,7 @@ import { tmpdir } from "os";
 
 const TEST_DIR = join(
   tmpdir(),
-  `hermes-test-config-health-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+  `nastech-test-config-health-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
 );
 
 async function freshHealth(
@@ -18,9 +18,9 @@ async function freshHealth(
 ): Promise<typeof import("../src/main/config-health")> {
   vi.resetModules();
   vi.doMock("../src/main/wsl-detection", () => ({
-    findSiblingHermesHomes: () => [],
+    findSiblingNastechHomes: () => [],
   }));
-  process.env.HERMES_HOME = home;
+  process.env.NASTECH_HOME = home;
   return await import("../src/main/config-health");
 }
 
@@ -37,7 +37,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  delete process.env.HERMES_HOME;
+  delete process.env.NASTECH_HOME;
   vi.resetModules();
   rmSync(TEST_DIR, { recursive: true, force: true });
 });
@@ -108,26 +108,26 @@ describe("runConfigHealthCheck", () => {
     expect(issue?.context?.expectedKey).toBe("OPENROUTER_API_KEY");
   });
 
-  // Issue #367 — Nous Portal accepts both NOUS_API_KEY and an auth.json
+  // Issue #367 — Nastechai Portal accepts both NASTECHAIAPI_KEY and an auth.json
   // OAuth/credential-pool entry. Audit should flag only when BOTH are
   // empty (the actual misconfiguration), and should clear once either
   // is set.
 
-  it("flags MODEL_KEY_MISSING for nous when neither NOUS_API_KEY nor auth.json is set (#367)", async () => {
+  it("flags MODEL_KEY_MISSING for nastechai when neither NASTECHAIAPI_KEY nor auth.json is set (#367)", async () => {
     writeConfig(
-      ["model:", "  provider: nous", "  default: hermes-4", ""].join("\n"),
+      ["model:", "  provider: nastechai", "  default: nastech-4", ""].join("\n"),
     );
     const { runConfigHealthCheck } = await freshHealth(TEST_DIR);
     const report = runConfigHealthCheck();
     const issue = report.issues.find((i) => i.code === "MODEL_KEY_MISSING");
     expect(issue).toBeDefined();
-    expect(issue?.context?.expectedKey).toBe("NOUS_API_KEY");
-    expect(issue?.context?.provider).toBe("nous");
+    expect(issue?.context?.expectedKey).toBe("NASTECHAIAPI_KEY");
+    expect(issue?.context?.provider).toBe("nastechai");
   });
 
-  it("does NOT flag MODEL_KEY_MISSING for nous when auth.json has OAuth credentials", async () => {
+  it("does NOT flag MODEL_KEY_MISSING for nastechai when auth.json has OAuth credentials", async () => {
     writeConfig(
-      ["model:", "  provider: nous", "  default: hermes-4", ""].join("\n"),
+      ["model:", "  provider: nastechai", "  default: nastech-4", ""].join("\n"),
     );
     writeFileSync(
       join(TEST_DIR, "auth.json"),
@@ -135,7 +135,7 @@ describe("runConfigHealthCheck", () => {
         {
           version: 1,
           providers: {
-            nous: {
+            nastechai: {
               access_token: "oauth-token",
               auth_type: "oauth_device_code",
             },
@@ -294,14 +294,14 @@ describe("autoFixIssue", () => {
 });
 
 describe("checkLegacyToolsetName", () => {
-  it("flags a top-level toolsets list containing legacy `- hermes`", async () => {
+  it("flags a top-level toolsets list containing legacy `- nastech`", async () => {
     writeConfig(
       [
         "model:",
         "  provider: auto",
         "  default: ''",
         "toolsets:",
-        "- hermes",
+        "- nastech",
         "agent:",
         "  max_turns: 60",
         "",
@@ -316,14 +316,14 @@ describe("checkLegacyToolsetName", () => {
     expect(issues[0].fixLocation).toBe("config.yaml");
   });
 
-  it("emits no issue when toolsets uses the canonical `hermes-cli` name", async () => {
+  it("emits no issue when toolsets uses the canonical `nastech-cli` name", async () => {
     writeConfig(
       [
         "model:",
         "  provider: auto",
         "  default: ''",
         "toolsets:",
-        "- hermes-cli",
+        "- nastech-cli",
         "",
       ].join("\n"),
     );
@@ -331,13 +331,13 @@ describe("checkLegacyToolsetName", () => {
     expect(checkLegacyToolsetName()).toEqual([]);
   });
 
-  it("emits no issue when only platform-suffixed names are present (`hermes-telegram` etc.)", async () => {
+  it("emits no issue when only platform-suffixed names are present (`nastech-telegram` etc.)", async () => {
     writeConfig(
       [
         "toolsets:",
-        "- hermes-cli",
-        "- hermes-telegram",
-        "- hermes-discord",
+        "- nastech-cli",
+        "- nastech-telegram",
+        "- nastech-discord",
         "",
       ].join("\n"),
     );
@@ -346,7 +346,7 @@ describe("checkLegacyToolsetName", () => {
   });
 
   it("tolerates quoted entries and trailing comments", async () => {
-    writeConfig(["toolsets:", '  - "hermes"   # legacy alias', ""].join("\n"));
+    writeConfig(["toolsets:", '  - "nastech"   # legacy alias', ""].join("\n"));
     const { checkLegacyToolsetName } = await freshHealth(TEST_DIR);
     const issues = checkLegacyToolsetName();
     expect(issues).toHaveLength(1);
@@ -355,16 +355,16 @@ describe("checkLegacyToolsetName", () => {
 
   it("only inspects the top-level toolsets block, not platform_toolsets", async () => {
     // `platform_toolsets.cli` is the desktop's own enable list; the legacy
-    // check must not flag a per-platform `hermes` entry under a different
+    // check must not flag a per-platform `nastech` entry under a different
     // parent (that block uses its own validation in tools.ts).
     writeConfig(
       [
         "toolsets:",
-        "- hermes-cli",
+        "- nastech-cli",
         "platform_toolsets:",
         "  cli:",
         "  - web",
-        "  - hermes", // would be a false positive if the parser leaked
+        "  - nastech", // would be a false positive if the parser leaked
         "",
       ].join("\n"),
     );
@@ -385,7 +385,7 @@ describe("fixLegacyToolsetName", () => {
         "model:",
         "  provider: auto",
         "toolsets:",
-        "- hermes",
+        "- nastech",
         "agent:",
         "  max_turns: 60",
         "",
@@ -395,30 +395,30 @@ describe("fixLegacyToolsetName", () => {
     const result = fixLegacyToolsetName();
     expect(result.ok).toBe(true);
     const after = readFileSync(join(TEST_DIR, "config.yaml"), "utf-8");
-    expect(after).toMatch(/^- hermes-cli$/m);
-    expect(after).not.toMatch(/^- hermes$/m);
+    expect(after).toMatch(/^- nastech-cli$/m);
+    expect(after).not.toMatch(/^- nastech$/m);
     // Other blocks untouched
     expect(after).toMatch(/^agent:$/m);
     expect(after).toMatch(/^model:$/m);
   });
 
   it("preserves quoting style and trailing comment when rewriting", async () => {
-    writeConfig(["toolsets:", '  - "hermes"   # legacy alias', ""].join("\n"));
+    writeConfig(["toolsets:", '  - "nastech"   # legacy alias', ""].join("\n"));
     const { fixLegacyToolsetName } = await freshHealth(TEST_DIR);
     expect(fixLegacyToolsetName().ok).toBe(true);
     const after = readFileSync(join(TEST_DIR, "config.yaml"), "utf-8");
-    expect(after).toMatch(/^\s+- "hermes-cli"\s+# legacy alias$/m);
+    expect(after).toMatch(/^\s+- "nastech-cli"\s+# legacy alias$/m);
   });
 
   it("returns ok:false when nothing matches", async () => {
-    writeConfig(["toolsets:", "- hermes-cli", ""].join("\n"));
+    writeConfig(["toolsets:", "- nastech-cli", ""].join("\n"));
     const { fixLegacyToolsetName } = await freshHealth(TEST_DIR);
     const result = fixLegacyToolsetName();
     expect(result.ok).toBe(false);
   });
 
   it("writes an audit-log entry recording the rewrite", async () => {
-    writeConfig(["toolsets:", "- hermes", ""].join("\n"));
+    writeConfig(["toolsets:", "- nastech", ""].join("\n"));
     const { fixLegacyToolsetName } = await freshHealth(TEST_DIR);
     fixLegacyToolsetName();
     const logFile = join(TEST_DIR, "logs", "config-fixes.log");
@@ -431,7 +431,7 @@ describe("fixLegacyToolsetName", () => {
     );
     expect(entry.issueCode).toBe("LEGACY_TOOLSET_NAME");
     expect(entry.action).toBe("autofix");
-    expect(entry.from).toBe("hermes");
-    expect(entry.to).toBe("hermes-cli");
+    expect(entry.from).toBe("nastech");
+    expect(entry.to).toBe("nastech-cli");
   });
 });

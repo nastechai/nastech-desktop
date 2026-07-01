@@ -1,5 +1,5 @@
 export default {
-  appName: "Hermes Agent",
+  appName: "Nastech Agent",
   continue: "המשך",
   cancel: "ביטול",
   retry: "נסה שוב",

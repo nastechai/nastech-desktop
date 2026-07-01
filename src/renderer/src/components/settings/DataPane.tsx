@@ -3,7 +3,7 @@ import { useI18n } from "../useI18n";
 import { useSettings } from "./SettingsDataContext";
 
 /**
- * Export / import a full Hermes backup archive, plus the OpenClaw → Hermes
+ * Export / import a full Nastech backup archive, plus the OpenClaw → Nastech
  * migration (which imports config, keys, sessions, and skills — a data import,
  * so it lives here rather than under Community).
  */
@@ -34,7 +34,7 @@ export default function DataPane(): React.JSX.Element {
         <div className="settings-field-hint" style={{ marginBottom: 10 }}>
           {t("settings.dataHint")}
         </div>
-        <div className="settings-hermes-actions">
+        <div className="settings-nastech-actions">
           <button
             className="btn btn-secondary"
             onClick={handleBackup}
@@ -54,7 +54,7 @@ export default function DataPane(): React.JSX.Element {
         </div>
         {backupResult && (
           <div
-            className={`settings-hermes-result ${backupResult.includes("created") || backupResult.includes("success") ? "success" : "error"}`}
+            className={`settings-nastech-result ${backupResult.includes("created") || backupResult.includes("success") ? "success" : "error"}`}
             style={{ marginTop: 8 }}
           >
             {backupResult}
@@ -62,7 +62,7 @@ export default function DataPane(): React.JSX.Element {
         )}
         {importResult && (
           <div
-            className={`settings-hermes-result ${importResult.includes("complete") ? "success" : "error"}`}
+            className={`settings-nastech-result ${importResult.includes("complete") ? "success" : "error"}`}
             style={{ marginTop: 8 }}
           >
             {importResult}
@@ -95,13 +95,13 @@ export default function DataPane(): React.JSX.Element {
             </button>
           </div>
           {migrationLog && (
-            <pre className="settings-hermes-doctor" ref={migrationLogRef}>
+            <pre className="settings-nastech-doctor" ref={migrationLogRef}>
               {migrationLog}
             </pre>
           )}
           {migrationResult && (
             <div
-              className={`settings-hermes-result ${migrationResultType || "error"}`}
+              className={`settings-nastech-result ${migrationResultType || "error"}`}
             >
               {migrationResult}
             </div>
@@ -114,7 +114,7 @@ export default function DataPane(): React.JSX.Element {
             >
               {migrating
                 ? t("settings.migrating")
-                : t("settings.migrateToHermes")}
+                : t("settings.migrateToNastech")}
             </button>
             <button
               className="btn btn-secondary "

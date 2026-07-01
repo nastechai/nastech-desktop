@@ -2,10 +2,10 @@ import type { AppLocale } from "../../../../shared/i18n";
 
 /** Community + support links shown in the Community pane. */
 export const DISCORD_COMMUNITY_URL = "https://discord.gg/vMwcnNPHc";
-export const HERMES_WEBSITE_URL = "https://www.hermesone.org";
-export const HERMES_X_URL = "https://x.com/HermesOneAPp";
-export const HERMES_TELEGRAM_URL = "https://t.me/hermes_agent_desktop";
-export const KOFI_SUPPORT_URL = "https://ko-fi.com/fathah";
+export const NASTECH_WEBSITE_URL = "https://www.nastechone.org";
+export const NASTECH_X_URL = "https://x.com/NastechOneAPp";
+export const NASTECH_TELEGRAM_URL = "https://t.me/nastech_agent_desktop";
+export const KOFI_SUPPORT_URL = "https://ko-fi.com/nastechai";
 
 export type RemoteChatTransport = "auto" | "dashboard" | "legacy";
 export const CHAT_TRANSPORT_OPTIONS: RemoteChatTransport[] = [
@@ -84,7 +84,7 @@ export function versionCacheKey(
 }
 
 function versionCacheStorageKey(cacheKey: string): string {
-  return `hermes-version-cache:${cacheKey}`;
+  return `nastech-version-cache:${cacheKey}`;
 }
 
 export function getCachedVersion(cacheKey: string): string | null {
@@ -108,7 +108,7 @@ export function getCachedOpenClaw(): {
   path: string | null;
 } | null {
   try {
-    const raw = localStorage.getItem("hermes-openclaw-cache");
+    const raw = localStorage.getItem("nastech-openclaw-cache");
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;

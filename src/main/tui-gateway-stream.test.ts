@@ -8,14 +8,14 @@ import {
   gatewayUsage,
 } from "./tui-gateway-stream";
 
-// Mocks so hermes.ts (which transitively reaches electron via ./installer) can
+// Mocks so nastech.ts (which transitively reaches electron via ./installer) can
 // be imported under vitest for the gateway-env regression tests below. Only
-// the names hermes.ts imports from each module need to exist.
+// the names nastech.ts imports from each module need to exist.
 vi.mock("./installer", () => ({
-  HERMES_HOME: "/tmp/hermes-test-home",
-  HERMES_REPO: "/tmp/hermes-test-repo",
-  HERMES_PYTHON: "/usr/bin/python3",
-  hermesCliArgs: vi.fn(() => []),
+  NASTECH_HOME: "/tmp/nastech-test-home",
+  NASTECH_REPO: "/tmp/nastech-test-repo",
+  NASTECH_PYTHON: "/usr/bin/python3",
+  nastechCliArgs: vi.fn(() => []),
   getEnhancedPath: vi.fn(() => "/usr/bin"),
 }));
 vi.mock("./config", () => ({
@@ -34,10 +34,10 @@ vi.mock("./ssh-tunnel", () => ({
 vi.mock("./utils", () => ({
   pidIsAliveAs: vi.fn(() => false),
   stripAnsi: (s: string) => s,
-  profileHome: vi.fn(() => "/tmp/hermes-test-home"),
+  profileHome: vi.fn(() => "/tmp/nastech-test-home"),
   // A nonexistent configFile makes ensureApiServerConfig a no-op.
   profilePaths: vi.fn(() => ({
-    configFile: "/nonexistent/hermes-test/config.yaml",
+    configFile: "/nonexistent/nastech-test/config.yaml",
   })),
   normalizeProfileName: (p?: string) => p,
   getActiveProfileNameSync: vi.fn(() => undefined),
@@ -48,7 +48,7 @@ vi.mock("./secrets", () => ({ providerListSafe: vi.fn(() => ({})) }));
 
 import { readEnv } from "./config";
 import { providerListSafe } from "./secrets";
-import { buildGatewayEnv, tuiGatewayEnv } from "./hermes";
+import { buildGatewayEnv, tuiGatewayEnv } from "./nastech";
 
 describe("tui gateway stream mapping", () => {
   it("maps message and reasoning deltas", () => {

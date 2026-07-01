@@ -66,10 +66,10 @@ describe("IPC Handler ↔ Preload Consistency", () => {
 
 describe("New IPC handlers from v0.8/v0.9 features", () => {
   const newChannels = [
-    "run-hermes-backup",
-    "run-hermes-import",
+    "run-nastech-backup",
+    "run-nastech-import",
     "read-logs",
-    "run-hermes-dump",
+    "run-nastech-dump",
     "list-mcp-servers",
     "add-mcp-server",
     "remove-mcp-server",
@@ -97,9 +97,9 @@ describe("Legacy IPC handlers preserved", () => {
   const legacyChannels = [
     "check-install",
     "start-install",
-    "get-hermes-version",
-    "run-hermes-doctor",
-    "run-hermes-update",
+    "get-nastech-version",
+    "run-nastech-doctor",
+    "run-nastech-update",
     "get-env",
     "set-env",
     "get-config",

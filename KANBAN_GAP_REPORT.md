@@ -1,10 +1,10 @@
-# Kanban — Reference vs. hermes-desktop: Report & Plan
+# Kanban — Reference vs. nastech-desktop: Report & Plan
 
-_Generated 2026-06-21. Sources: `hermes-agent` docs + `kanban_db.py` + `plugins/kanban/dashboard/plugin_api.py`; our `src/main/kanban.ts` + `src/renderer/src/screens/Kanban/Kanban.tsx`._
+_Generated 2026-06-21. Sources: `nastech-agent` docs + `kanban_db.py` + `plugins/kanban/dashboard/plugin_api.py`; our `src/main/kanban.ts` + `src/renderer/src/screens/Kanban/Kanban.tsx`._
 
-## 1. What Kanban is (in hermes-agent)
+## 1. What Kanban is (in nastech-agent)
 
-Hermes Kanban is a **durable, SQLite-backed task board** (`~/.hermes/kanban.db`, WAL mode) for coordinating multiple named agent profiles. It is the heavier sibling of `delegate_task`:
+Nastech Kanban is a **durable, SQLite-backed task board** (`~/.nastech/kanban.db`, WAL mode) for coordinating multiple named agent profiles. It is the heavier sibling of `delegate_task`:
 
 | | `delegate_task` | Kanban |
 |---|---|---|
@@ -17,7 +17,7 @@ Hermes Kanban is a **durable, SQLite-backed task board** (`~/.hermes/kanban.db`,
 
 **Three surfaces, one `kanban_db` core (cannot drift):**
 1. **Agents** drive it via `kanban_*` tools (`kanban_show/list/complete/block/heartbeat/comment/create/link/unblock`).
-2. **Humans/scripts/cron** drive it via `hermes kanban …` CLI and `/kanban` slash command.
+2. **Humans/scripts/cron** drive it via `nastech kanban …` CLI and `/kanban` slash command.
 3. **Dashboard plugin** (FastAPI + React SPA) at `plugins/kanban/` — REST under `/api/plugins/kanban/`, live `task_events` WebSocket.
 
 **Key concepts:** Board (isolated queue, multi-project) · Task · Link (parent→child dependency, promotes `todo→ready` when all parents `done`) · Comment (inter-agent protocol) · Workspace (`scratch` / `dir:<abs>` / `worktree`) · Dispatcher (gateway-embedded loop, 60s tick: reclaim stale/crashed, promote, claim, spawn) · Tenant (soft namespace within a board).
@@ -48,17 +48,17 @@ Dashboard `BOARD_COLUMNS` (plugin_api.py): `triage, todo, scheduled, ready, runn
 
 ## 3. Actions / API surface
 
-### Canonical CLI verbs (`hermes_cli/kanban.py`)
+### Canonical CLI verbs (`nastech_cli/kanban.py`)
 `init, create, list, show, assign, reassign, edit, promote, schedule, diagnostics, link, unlink, claim, comment, complete, block, unblock, archive, tail, watch, heartbeat, runs, assignees, dispatch, daemon, stats, log, notify-subscribe, notify-list, notify-unsubscribe, context, specify, decompose, swarm, gc`, plus `boards {list,create,rm,switch,show,rename,set-workdir}`.
 
 ### Dashboard REST (representative)
 `GET /board` · `GET/POST/PATCH/DELETE /tasks[/:id]` · `POST /tasks/bulk` · attachments CRUD · `POST /tasks/:id/comments` · `POST /tasks/:id/{specify,decompose}` · `GET/PATCH /profiles[/:name]` + `/describe-auto` · `GET/PUT /orchestration` · `POST/DELETE /links` · `POST /dispatch` · `GET /diagnostics` · `GET /workers/active` · `GET /runs/:id[/inspect]` · `POST /runs/:id/terminate` · `GET /config` · `WS /events`.
 
-> Note: the **reference desktop app** (`hermes-agent/apps/desktop`) has **no kanban board UI** — only `/kanban` as a slash-command string and a notifications comment. The rich UI reference is the **dashboard plugin**, not that app.
+> Note: the **reference desktop app** (`nastech-agent/apps/desktop`) has **no kanban board UI** — only `/kanban` as a slash-command string and a notifications comment. The rich UI reference is the **dashboard plugin**, not that app.
 
-## 4. What our hermes-desktop has today
+## 4. What our nastech-desktop has today
 
-**Main (`src/main/kanban.ts`)** — execs `hermes kanban` (local) or SSH-tunnels (`sshRunKanban`); blocks plain-remote mode. Exposes:
+**Main (`src/main/kanban.ts`)** — execs `nastech kanban` (local) or SSH-tunnels (`sshRunKanban`); blocks plain-remote mode. Exposes:
 `listBoards, currentBoard, switchBoard, createBoard, removeBoard, listTasks, getTask, createTask, assignTask, completeTask, blockTask, unblockTask, archiveTask, specifyTask, reclaimTask, commentTask, listClaw3dHqTasks, dispatchOnce`.
 
 **Renderer (`Kanban.tsx`)** — 6 columns `triage, todo, ready, running, blocked, done`; 6s poll; board switcher (+ read-only Claw3D HQ virtual board); create-task modal; create-board modal; read-only detail modal (body/summary/result/comments/events). Card actions: specify, mark-done, reclaim, unblock, block, archive. Drag-drop transitions: `→done`, `→blocked` (from todo/ready/running), `blocked→ready`.

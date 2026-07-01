@@ -24,10 +24,10 @@ function LocaleSwitcherProbe(): React.JSX.Element {
   );
 }
 
-function installHermesAPI(
-  api: Pick<Window["hermesAPI"], "getLocale" | "setLocale">,
+function installNastechAPI(
+  api: Pick<Window["nastechAPI"], "getLocale" | "setLocale">,
 ): void {
-  Object.defineProperty(window, "hermesAPI", {
+  Object.defineProperty(window, "nastechAPI", {
     configurable: true,
     value: api,
   });
@@ -38,7 +38,7 @@ describe("I18nProvider", () => {
   const setLocale = vi.fn().mockResolvedValue(DEFAULT_ACTIVE_LOCALE);
 
   beforeEach(() => {
-    installHermesAPI({
+    installNastechAPI({
       getLocale,
       setLocale,
     });
@@ -51,7 +51,7 @@ describe("I18nProvider", () => {
   afterEach(() => {
     setSharedLocale(DEFAULT_ACTIVE_LOCALE);
     try {
-      localStorage.removeItem("hermes-locale");
+      localStorage.removeItem("nastech-locale");
     } catch {
       /* ignore */
     }
@@ -67,7 +67,7 @@ describe("I18nProvider", () => {
     });
 
     expect(
-      await screen.findByText("Welcome to Hermes One"),
+      await screen.findByText("Welcome to Nastech One"),
     ).toBeInTheDocument();
   });
 
@@ -85,7 +85,7 @@ describe("I18nProvider", () => {
     });
 
     expect(setLocale).toHaveBeenLastCalledWith("es");
-    expect(await screen.findByText("Bienvenido a Hermes")).toBeInTheDocument();
+    expect(await screen.findByText("Bienvenido a Nastech")).toBeInTheDocument();
   });
 
   it("does not overwrite the main-process locale with the startup fallback", async () => {
@@ -111,6 +111,6 @@ describe("I18nProvider", () => {
     });
 
     expect(setLocale).toHaveBeenLastCalledWith("es");
-    expect(await screen.findByText("Bienvenido a Hermes")).toBeInTheDocument();
+    expect(await screen.findByText("Bienvenido a Nastech")).toBeInTheDocument();
   });
 });

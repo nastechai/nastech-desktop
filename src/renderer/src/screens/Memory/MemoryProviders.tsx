@@ -34,7 +34,7 @@ export function MemoryProviders({
 
   async function handleActivate(name: string): Promise<void> {
     setActivating(name);
-    await window.hermesAPI.setConfig("memory.provider", name, profile);
+    await window.nastechAPI.setConfig("memory.provider", name, profile);
     setCurrentProvider(name);
     setProviderList((prev) =>
       prev.map((p) => ({ ...p, active: p.name === name })),
@@ -45,7 +45,7 @@ export function MemoryProviders({
 
   async function handleDeactivate(): Promise<void> {
     setActivating("deactivate");
-    await window.hermesAPI.setConfig("memory.provider", "", profile);
+    await window.nastechAPI.setConfig("memory.provider", "", profile);
     setCurrentProvider(null);
     setProviderList((prev) => prev.map((p) => ({ ...p, active: false })));
     setActivating(null);
@@ -94,7 +94,7 @@ export function MemoryProviders({
                     className="btn-ghost"
                     style={{ padding: 2, opacity: 0.6 }}
                     onClick={() =>
-                      window.hermesAPI.openExternal(PROVIDER_URLS[p.name])
+                      window.nastechAPI.openExternal(PROVIDER_URLS[p.name])
                     }
                     title={t("memory.openProviderWebsite")}
                   >
@@ -133,7 +133,7 @@ export function MemoryProviders({
                           }))
                         }
                         onBlur={async () => {
-                          await window.hermesAPI.setEnv(
+                          await window.nastechAPI.setEnv(
                             envKey,
                             providerEnv[envKey] || "",
                             profile,

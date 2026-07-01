@@ -54,7 +54,7 @@ export default {
   categoryAgent: "Agent",
   categoryTools: "Narzędzia",
   categoryInfo: "Informacje",
-  noUsageData: "Brak danych użycia. Najpierw wyślij wiadomość.",
+  nastechaiageData: "Brak danych użycia. Najpierw wyślij wiadomość.",
   media: {
     open: "Otwórz",
     saveAs: "Zapisz jako…",
@@ -83,7 +83,7 @@ export default {
     model: "Pokaż lub przełącz bieżący model",
     memory: "Pokaż pamięć agenta",
     persona: "Pokaż bieżącą personę",
-    version: "Pokaż wersję Hermes",
+    version: "Pokaż wersję Nastech",
   },
   queued:
     "{{count}} wiadomość/wiadomości w kolejce — zostaną wysłane po zakończeniu pracy agenta",

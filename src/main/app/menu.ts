@@ -85,14 +85,14 @@ export function buildMenu({
             ]
           : []),
         {
-          label: "Hermes Agent on GitHub",
+          label: "Nastech Agent on GitHub",
           click: () =>
-            openExternalUrl("https://github.com/NousResearch/hermes-agent/"),
+            openExternalUrl("https://github.com/NastechaiResearch/nastech-agent/"),
         },
         {
           label: "Report an Issue",
           click: () =>
-            openExternalUrl("https://github.com/fathah/hermes-desktop/issues"),
+            openExternalUrl("https://github.com/nastechai/nastech-desktop/issues"),
         },
       ],
     },

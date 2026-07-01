@@ -16,6 +16,6 @@ export default {
     qwenDesc: "Qwen aboneliğinizi kullanın",
     geminiDesc: "Google AI Pro / Gemini planınızı kullanın",
     minimaxDesc: "MiniMax aboneliğinizi kullanın",
-    nousDesc: "Nous Portal aboneliğinizle oturum açın",
+    nastechaiDesc: "Nastechai Portal aboneliğinizle oturum açın",
   },
 } as const;

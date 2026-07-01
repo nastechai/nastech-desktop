@@ -19,10 +19,10 @@ import https from "https";
 import net from "net";
 import WebSocket from "ws";
 import {
-  HERMES_HOME,
-  HERMES_REPO,
-  HERMES_PYTHON,
-  hermesCliArgs,
+  NASTECH_HOME,
+  NASTECH_REPO,
+  NASTECH_PYTHON,
+  nastechCliArgs,
   getEnhancedPath,
 } from "./installer";
 import {
@@ -65,8 +65,8 @@ import {
   parseRunSseBlock,
   runCompletedUsage,
   runEventReasoningText,
-  supportsHermesRunsTransport,
-  type HermesApiCapabilities,
+  supportsNastechRunsTransport,
+  type NastechApiCapabilities,
 } from "./run-stream";
 import {
   gatewayCompletionSuffix,
@@ -200,7 +200,7 @@ function capabilityCacheKey(profile?: string): string {
 
 async function getApiCapabilities(
   profile?: string,
-): Promise<HermesApiCapabilities | null> {
+): Promise<NastechApiCapabilities | null> {
   let key: string;
   try {
     key = capabilityCacheKey(profile);
@@ -212,10 +212,10 @@ async function getApiCapabilities(
 
   const url = `${getApiUrl(profile)}/v1/capabilities`;
   const requester = url.startsWith("https") ? https : http;
-  const value = await new Promise<HermesApiCapabilities | null>((resolve) => {
+  const value = await new Promise<NastechApiCapabilities | null>((resolve) => {
     let done = false;
     let timeout: NodeJS.Timeout | null = null;
-    const finish = (result: HermesApiCapabilities | null): void => {
+    const finish = (result: NastechApiCapabilities | null): void => {
       if (done) return;
       done = true;
       if (timeout) clearTimeout(timeout);
@@ -239,7 +239,7 @@ async function getApiCapabilities(
             return;
           }
           try {
-            finish(JSON.parse(raw) as HermesApiCapabilities);
+            finish(JSON.parse(raw) as NastechApiCapabilities);
           } catch {
             finish(null);
           }
@@ -301,13 +301,13 @@ function transcribeAudioViaLocalPython(
   mimeType: string,
   profile?: string,
 ): Promise<string> {
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_REPO)) {
+  if (!existsSync(NASTECH_PYTHON) || !existsSync(NASTECH_REPO)) {
     throw new Error(
-      "Voice input needs a local Hermes Agent install with speech-to-text support.",
+      "Voice input needs a local Nastech Agent install with speech-to-text support.",
     );
   }
 
-  const dir = mkdtempSync(join(tmpdir(), "hermes-desktop-stt-"));
+  const dir = mkdtempSync(join(tmpdir(), "nastech-desktop-stt-"));
   const audioPath = join(dir, `speech${audioExtensionForMime(mimeType)}`);
   writeFileSync(audioPath, Buffer.from(audio));
 
@@ -319,8 +319,8 @@ function transcribeAudioViaLocalPython(
   ].join("\n");
 
   return new Promise((resolve, reject) => {
-    const proc = spawn(HERMES_PYTHON, ["-c", script, audioPath], {
-      cwd: HERMES_REPO,
+    const proc = spawn(NASTECH_PYTHON, ["-c", script, audioPath], {
+      cwd: NASTECH_REPO,
       env: tuiGatewayEnv(profile),
       stdio: ["ignore", "pipe", "pipe"],
       ...HIDDEN_SUBPROCESS_OPTIONS,
@@ -394,7 +394,7 @@ function transcribeAudioViaLocalPython(
 }
 
 /**
- * Transcribe a recorded audio clip through the Hermes API server.
+ * Transcribe a recorded audio clip through the Nastech API server.
  *
  * The Python server owns STT provider selection (`stt.provider`, local
  * faster-whisper, Groq, OpenAI, ElevenLabs, etc.). Keeping desktop voice input
@@ -417,7 +417,7 @@ export async function transcribeAudio(
     setApiCacheFor(resolved, ready);
     if (!ready) {
       throw new Error(
-        "Voice input needs the Hermes API server, but it is not running.",
+        "Voice input needs the Nastech API server, but it is not running.",
       );
     }
   }
@@ -452,7 +452,7 @@ export async function transcribeAudio(
   } | null;
   if (!data) {
     throw new Error(
-      "Transcription failed. The Hermes API returned an invalid response.",
+      "Transcription failed. The Nastech API returned an invalid response.",
     );
   }
   return (data.transcript || data.text || "").trim();
@@ -511,7 +511,7 @@ function isDashboardReady(baseUrl: string, token: string): Promise<boolean> {
       `${baseUrl}/api/status`,
       {
         method: "GET",
-        headers: { "X-Hermes-Session-Token": token },
+        headers: { "X-Nastech-Session-Token": token },
         timeout: 1500,
       },
       (res) => {
@@ -538,7 +538,7 @@ async function waitForDashboardReady(
     if (await isDashboardReady(baseUrl, token)) return;
     await delay(500);
   }
-  throw new Error("Hermes dashboard gateway did not become ready");
+  throw new Error("Nastech dashboard gateway did not become ready");
 }
 
 class TuiGatewayClient {
@@ -581,14 +581,14 @@ class TuiGatewayClient {
   ): Promise<T> {
     await this.start();
     if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
-      throw new Error("Hermes dashboard gateway stream is not connected");
+      throw new Error("Nastech dashboard gateway stream is not connected");
     }
 
     const id = `r${++this.nextId}`;
     return new Promise<T>((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(new Error(`Hermes gateway request timed out: ${method}`));
+        reject(new Error(`Nastech gateway request timed out: ${method}`));
       }, timeoutMs);
       timer.unref?.();
       this.pending.set(id, {
@@ -630,32 +630,32 @@ class TuiGatewayClient {
   stop(): void {
     this.ws?.close();
     this.proc?.kill("SIGTERM");
-    this.rejectPending(new Error("Hermes dashboard gateway stream stopped"));
+    this.rejectPending(new Error("Nastech dashboard gateway stream stopped"));
     this.reset();
   }
 
   private async startDashboardBackend(): Promise<void> {
-    if (!existsSync(HERMES_PYTHON)) {
-      throw new Error(`Python interpreter not found at ${HERMES_PYTHON}`);
+    if (!existsSync(NASTECH_PYTHON)) {
+      throw new Error(`Python interpreter not found at ${NASTECH_PYTHON}`);
     }
-    if (!existsSync(HERMES_REPO)) {
-      throw new Error(`hermes-agent repo not found at ${HERMES_REPO}`);
+    if (!existsSync(NASTECH_REPO)) {
+      throw new Error(`nastech-agent repo not found at ${NASTECH_REPO}`);
     }
 
     this.port = await pickDashboardPort();
     this.token = randomUUID();
     const dashboardEnv = {
       ...this.env,
-      HERMES_DASHBOARD_SESSION_TOKEN: this.token,
-      HERMES_DASHBOARD_TUI: "1",
+      NASTECH_DASHBOARD_SESSION_TOKEN: this.token,
+      NASTECH_DASHBOARD_TUI: "1",
     };
-    // NB: no `--tui` flag here. It's a *global* hermes option (valid only
+    // NB: no `--tui` flag here. It's a *global* nastech option (valid only
     // before a subcommand), not a `dashboard` subcommand option, so passing
     // `dashboard --tui` makes argparse exit 2 ("unrecognized arguments:
     // --tui") and the warmup fails. The JSON-RPC gateway this client talks to
-    // (`/api/ws`) is always served by a plain `hermes dashboard` and is gated
-    // only by HERMES_DASHBOARD_SESSION_TOKEN (set in `dashboardEnv`).
-    const args = hermesCliArgs([
+    // (`/api/ws`) is always served by a plain `nastech dashboard` and is gated
+    // only by NASTECH_DASHBOARD_SESSION_TOKEN (set in `dashboardEnv`).
+    const args = nastechCliArgs([
       "dashboard",
       "--no-open",
       "--host",
@@ -663,8 +663,8 @@ class TuiGatewayClient {
       "--port",
       String(this.port),
     ]);
-    const proc = spawn(HERMES_PYTHON, args, {
-      cwd: HERMES_REPO,
+    const proc = spawn(NASTECH_PYTHON, args, {
+      cwd: NASTECH_REPO,
       env: dashboardEnv,
       stdio: ["ignore", "pipe", "pipe"],
       ...HIDDEN_SUBPROCESS_OPTIONS,
@@ -676,7 +676,7 @@ class TuiGatewayClient {
       proc.once("exit", (code, signal) => {
         reject(
           new Error(
-            `Hermes dashboard gateway exited before ready (${signal || code})`,
+            `Nastech dashboard gateway exited before ready (${signal || code})`,
           ),
         );
       });
@@ -706,7 +706,7 @@ class TuiGatewayClient {
     proc.removeAllListeners("exit");
     proc.once("exit", (code, signal) => {
       const error = new Error(
-        `Hermes dashboard gateway exited (${signal || code})`,
+        `Nastech dashboard gateway exited (${signal || code})`,
       );
       this.rejectPending(error);
       this.reset();
@@ -718,7 +718,7 @@ class TuiGatewayClient {
       const ws = new WebSocket(url);
       this.ws = ws;
       const timer = setTimeout(() => {
-        reject(new Error("Hermes dashboard gateway WebSocket timed out"));
+        reject(new Error("Nastech dashboard gateway WebSocket timed out"));
         ws.close();
       }, 15_000);
       timer.unref?.();
@@ -734,7 +734,7 @@ class TuiGatewayClient {
       });
       ws.on("close", () => {
         if (this.ws !== ws) return;
-        const error = new Error("Hermes dashboard gateway WebSocket closed");
+        const error = new Error("Nastech dashboard gateway WebSocket closed");
         this.rejectPending(error);
         this.reset();
       });
@@ -755,7 +755,7 @@ class TuiGatewayClient {
       clearTimeout(pending.timer);
       this.pending.delete(String(frame.id));
       if (frame.error) {
-        pending.reject(new Error(frame.error.message || "Hermes RPC failed"));
+        pending.reject(new Error(frame.error.message || "Nastech RPC failed"));
       } else {
         pending.resolve(frame.result);
       }
@@ -820,7 +820,7 @@ function waitForGatewayEvent(
     let cleanup = (): void => undefined;
     const timer = setTimeout(() => {
       cleanup();
-      reject(new Error("Timed out waiting for Hermes gateway readiness"));
+      reject(new Error("Timed out waiting for Nastech gateway readiness"));
     }, timeoutMs);
     timer.unref?.();
     cleanup = client.onEvent((event) => {
@@ -850,15 +850,15 @@ export function tuiGatewayEnv(profile?: string): Record<string, string> {
     ...(process.env as Record<string, string>),
     PATH: getEnhancedPath(),
     HOME: homedir(),
-    HERMES_HOME: profileHome(resolved),
-    HERMES_PYTHON_SRC_ROOT: HERMES_REPO,
+    NASTECH_HOME: profileHome(resolved),
+    NASTECH_PYTHON_SRC_ROOT: NASTECH_REPO,
     PYTHONUNBUFFERED: "1",
   };
   const existingPythonPath = env.PYTHONPATH?.trim();
   env.PYTHONPATH = existingPythonPath
-    ? `${HERMES_REPO}${envPathDelimiter}${existingPythonPath}`
-    : HERMES_REPO;
-  if (resolved) env.HERMES_PROFILE = resolved;
+    ? `${NASTECH_REPO}${envPathDelimiter}${existingPythonPath}`
+    : NASTECH_REPO;
+  if (resolved) env.NASTECH_PROFILE = resolved;
   for (const [key, value] of Object.entries(readEnv(profile))) {
     if (value) env[key] = value;
   }
@@ -915,7 +915,7 @@ const CAPABILITIES_CACHE_MS = 60_000;
 
 const capabilitiesCache = new Map<
   string,
-  { expiresAt: number; value: HermesApiCapabilities | null }
+  { expiresAt: number; value: NastechApiCapabilities | null }
 >();
 
 // ────────────────────────────────────────────────────
@@ -1231,7 +1231,7 @@ function sendMessageViaApi(
 
   const reasoningEffort = reasoningEffortForProfile(profile);
   const bodyObj: Record<string, unknown> = {
-    model: mc.model || "hermes-agent",
+    model: mc.model || "nastech-agent",
     messages,
     stream: true,
     ...(_resumeSessionId ? { session_id: _resumeSessionId } : {}),
@@ -1254,7 +1254,7 @@ function sendMessageViaApi(
 
   const headers = getJsonApiHeaders(profile, bodyBuf);
 
-  // Session id: always send via `X-Hermes-Session-Id` so the gateway
+  // Session id: always send via `X-Nastech-Session-Id` so the gateway
   // doesn't fall back to its `_derive_chat_session_id` fingerprint —
   // sha256(system_prompt + first_user_message)[:16] — which collides
   // across every chat whose first user message is the same (e.g. "Hi").
@@ -1262,7 +1262,7 @@ function sendMessageViaApi(
   // conversations and, post-#352, surfaces as old-session content
   // bleeding into new chats when our end-of-stream merge reads
   // getSessionMessages(). Filed upstream as
-  // NousResearch/hermes-agent#7484 (security framing — same root cause).
+  // NastechaiResearch/nastech-agent#7484 (security framing — same root cause).
   //
   // Format: `desk-<ms>-<uuidv4>`. UUIDv4 alone is collision-safe
   // probabilistically (~10⁻³⁶ for any pair); the timestamp prefix makes
@@ -1271,7 +1271,7 @@ function sendMessageViaApi(
   // from the gateway's fingerprint-derived `api-<hash>` ids in
   // state.db / logs.
   //
-  // Gate on auth: the gateway rejects `X-Hermes-Session-Id` with 403
+  // Gate on auth: the gateway rejects `X-Nastech-Session-Id` with 403
   // when API_SERVER_KEY isn't configured (its history-load is gated
   // behind auth). The desktop auto-generates API_SERVER_KEY at install
   // and remote mode supplies its own bearer, so in practice this
@@ -1283,7 +1283,7 @@ function sendMessageViaApi(
   let sessionId =
     _resumeSessionId || (hasAuth ? `desk-${Date.now()}-${randomUUID()}` : "");
   if (sessionId) {
-    headers["X-Hermes-Session-Id"] = sessionId;
+    headers["X-Nastech-Session-Id"] = sessionId;
   }
   let announcedSessionId = "";
   function announceSessionId(id: string): void {
@@ -1305,7 +1305,7 @@ function sendMessageViaApi(
     if (finished) return;
     finished = true;
     console.log(
-      "[hermes] finish called:",
+      "[nastech] finish called:",
       error ? `error=${error}` : "done",
       "sessionId=",
       sessionId,
@@ -1320,7 +1320,7 @@ function sendMessageViaApi(
   function probeRealError(): void {
     // When streaming returns empty, make a non-streaming request to surface the real error
     const probeBodyObj: Record<string, unknown> = {
-      model: mc.model || "hermes-agent",
+      model: mc.model || "nastech-agent",
       messages: [{ role: "user", content: userContent }],
       stream: false,
     };
@@ -1374,7 +1374,7 @@ function sendMessageViaApi(
 
   /** Handle a custom SSE event (non-data lines with `event:` prefix). */
   function processCustomEvent(eventType: string, data: string): void {
-    if (eventType === "hermes.tool.progress") {
+    if (eventType === "nastech.tool.progress") {
       try {
         const payload = JSON.parse(data) as Record<string, unknown>;
         const toolEvent = chatToolEventFromPayload(payload);
@@ -1474,7 +1474,7 @@ function sendMessageViaApi(
       timeout: 120000,
     },
     (res) => {
-      const sid = res.headers["x-hermes-session-id"];
+      const sid = res.headers["x-nastech-session-id"];
       if (sid && typeof sid === "string") {
         sessionId = sid;
         announceSessionId(sessionId);
@@ -1513,7 +1513,7 @@ function sendMessageViaApi(
         }
         if (!dataLine) return false;
         if (eventType) {
-          // Custom event (e.g. hermes.tool.progress) — never signals [DONE]
+          // Custom event (e.g. nastech.tool.progress) — never signals [DONE]
           processCustomEvent(eventType, dataLine);
           return false;
         }
@@ -1557,7 +1557,7 @@ function sendMessageViaApi(
   });
   req.on("timeout", () => {
     finish(
-      "API request timed out. Check the SSH tunnel and remote Hermes gateway.",
+      "API request timed out. Check the SSH tunnel and remote Nastech gateway.",
     );
     req.destroy();
   });
@@ -1623,7 +1623,7 @@ function sendMessageViaRuns(
     (headersForAuth.Authorization ? `desk-${Date.now()}-${randomUUID()}` : "");
   const ctxSystem = contextFolderSystemMessage(contextFolder);
   const bodyObj: Record<string, unknown> = {
-    model: mc.model || "hermes-agent",
+    model: mc.model || "nastech-agent",
     input: message,
     conversation_history: apiHistory(history),
   };
@@ -1634,7 +1634,7 @@ function sendMessageViaRuns(
   const bodyBuf = Buffer.from(JSON.stringify(bodyObj), "utf-8");
   const headers = getJsonApiHeaders(profile, bodyBuf);
   if (sessionId) {
-    headers["X-Hermes-Session-Id"] = sessionId;
+    headers["X-Nastech-Session-Id"] = sessionId;
   }
   const resumingExistingSession = Boolean(resumeSessionId);
   let announcedSessionId = "";
@@ -1734,7 +1734,7 @@ function sendMessageViaRuns(
       const err =
         typeof raw.error === "string" && raw.error
           ? raw.error
-          : "Hermes run failed.";
+          : "Nastech run failed.";
       if (!hasContent) {
         fallbackToChatCompletions();
         return;
@@ -1744,7 +1744,7 @@ function sendMessageViaRuns(
     }
 
     if (eventName === "run.cancelled") {
-      finish(hasContent ? undefined : "Hermes run was cancelled.");
+      finish(hasContent ? undefined : "Nastech run was cancelled.");
       return;
     }
 
@@ -1940,7 +1940,7 @@ async function sendMessageViaTuiGateway(
     cleanup();
     client.stop();
     console.warn(
-      "[chat] Hermes gateway stream failed before output; falling back to API stream:",
+      "[chat] Nastech gateway stream failed before output; falling back to API stream:",
       reason,
     );
     void sendMessageViaNonGatewayApi(
@@ -2008,7 +2008,7 @@ async function sendMessageViaTuiGateway(
       const error =
         typeof event.payload?.message === "string"
           ? event.payload.message
-          : "Hermes gateway stream reported an error.";
+          : "Nastech gateway stream reported an error.";
       if (!hasGatewayOutput) {
         startApiFallback(error);
         return;
@@ -2018,7 +2018,7 @@ async function sendMessageViaTuiGateway(
     }
 
     if (event.type === "approval.request") {
-      // Match the existing local chat posture: Hermes One does not expose a
+      // Match the existing local chat posture: Nastech One does not expose a
       // mid-stream approval dialog, so answer the dashboard protocol once and
       // keep the transcript focused on the resulting tool call/result events.
       void client
@@ -2055,7 +2055,7 @@ async function sendMessageViaTuiGateway(
           .request("session.interrupt", { session_id: activeSessionId }, 5_000)
           .catch(() => undefined);
         finish(
-          "Hermes requested clarify input, but the gateway provided no request_id to answer.",
+          "Nastech requested clarify input, but the gateway provided no request_id to answer.",
         );
         return;
       }
@@ -2104,7 +2104,7 @@ async function sendMessageViaTuiGateway(
           .request("session.interrupt", { session_id: activeSessionId }, 5_000)
           .catch(() => undefined);
         finish(
-          `Hermes requested ${event.type.replace(".request", "")} input, but the gateway provided no request_id to answer.`,
+          `Nastech requested ${event.type.replace(".request", "")} input, but the gateway provided no request_id to answer.`,
         );
         return;
       }
@@ -2182,7 +2182,7 @@ async function sendMessageViaTuiGateway(
     }
 
     if (!activeSessionId) {
-      throw new Error("Hermes gateway did not return a session id");
+      throw new Error("Nastech gateway did not return a session id");
     }
 
     if (!hasSessionInfo) {
@@ -2228,7 +2228,7 @@ async function sendMessageViaTuiGateway(
 //  CLI fallback (slow path — spawns process)
 // ────────────────────────────────────────────────────
 
-const NOISE_PATTERNS = [/^[╭╰│╮╯─┌┐└┘┤├┬┴┼]/, /⚕\s*Hermes/];
+const NOISE_PATTERNS = [/^[╭╰│╮╯─┌┐└┘┤├┬┴┼]/, /⚕\s*Nastech/];
 const CLI_COMPAT_PROVIDER_OVERRIDE: Record<string, string> = {
   aimlapi: "custom",
 };
@@ -2321,7 +2321,7 @@ function sendMessageViaCli(
     (mc.provider !== baseMc.provider || mc.baseUrl !== baseMc.baseUrl);
   const profileEnv = readEnv(profile);
 
-  const args = hermesCliArgs();
+  const args = nastechCliArgs();
   if (profile && profile !== "default") {
     args.push("-p", profile);
   }
@@ -2349,7 +2349,7 @@ function sendMessageViaCli(
     ...(process.env as Record<string, string>),
     PATH: getEnhancedPath(),
     HOME: homedir(),
-    HERMES_HOME: HERMES_HOME,
+    NASTECH_HOME: NASTECH_HOME,
     PYTHONUNBUFFERED: "1",
   };
 
@@ -2421,10 +2421,10 @@ function sendMessageViaCli(
     }
     const isAnthropicProtocol = modelApiMode === "anthropic_messages";
     if (isAnthropicProtocol) {
-      env.HERMES_INFERENCE_PROVIDER = "anthropic";
+      env.NASTECH_INFERENCE_PROVIDER = "anthropic";
       env.ANTHROPIC_BASE_URL = mc.baseUrl.replace(/\/+$/, "");
     } else {
-      env.HERMES_INFERENCE_PROVIDER = "custom";
+      env.NASTECH_INFERENCE_PROVIDER = "custom";
       env.OPENAI_BASE_URL = mc.baseUrl.replace(/\/+$/, "");
       if (cliProvider === "custom") {
         env.CUSTOM_BASE_URL = mc.baseUrl.replace(/\/+$/, "");
@@ -2438,7 +2438,7 @@ function sendMessageViaCli(
     //  - Old engine (≤ v0.14.0) routes via OPENAI_API_KEY + OPENAI_BASE_URL.
     //  - Current upstream main refuses to forward OPENAI_API_KEY to a
     //    non-openai host and instead derives <VENDOR>_API_KEY from the
-    //    URL host (see hermes_cli/runtime_provider.py::_host_derived_api_key).
+    //    URL host (see nastech_cli/runtime_provider.py::_host_derived_api_key).
     //    Without the host-derived var in the child env, chat against a
     //    custom provider on api.deepseek.com / api.groq.com / etc. falls
     //    through to "no-key-required" and 401s.
@@ -2511,8 +2511,8 @@ function sendMessageViaCli(
     delete env.OPENROUTER_BASE_URL;
   }
 
-  const proc = spawn(HERMES_PYTHON, args, {
-    cwd: HERMES_REPO,
+  const proc = spawn(NASTECH_PYTHON, args, {
+    cwd: NASTECH_REPO,
     env,
     stdio: ["ignore", "pipe", "pipe"],
     ...HIDDEN_SUBPROCESS_OPTIONS,
@@ -2583,8 +2583,8 @@ function sendMessageViaCli(
       const detail = stderrBuffer.trim();
       cb.onError(
         detail
-          ? `Hermes exited with code ${code}: ${detail}`
-          : `Hermes exited with code ${code}. Check your model configuration and API key.`,
+          ? `Nastech exited with code ${code}: ${detail}`
+          : `Nastech exited with code ${code}. Check your model configuration and API key.`,
       );
     }
   });
@@ -2637,7 +2637,7 @@ async function sendMessageViaNonGatewayApi(
   const approvalCommand = /^\/(?:approve|deny)\b/i.test(message.trim());
   if (!attachments?.length && !approvalCommand) {
     const capabilities = await getApiCapabilities(profile);
-    if (supportsHermesRunsTransport(capabilities)) {
+    if (supportsNastechRunsTransport(capabilities)) {
       return sendMessageViaRuns(
         message,
         cb,
@@ -2695,7 +2695,7 @@ async function sendMessageViaBestApi(
       );
     } catch (error) {
       console.warn(
-        "[chat] Hermes gateway stream unavailable; falling back to API stream:",
+        "[chat] Nastech gateway stream unavailable; falling back to API stream:",
         error instanceof Error ? error.message : String(error),
       );
     }
@@ -2908,7 +2908,7 @@ export async function sendMessage(
   // Check API server availability when the cache is cold or known-bad. Once
   // the API is known healthy, keep the normal send path fast and let the API
   // transport error wrapper handle a stale cache caused by external lifecycle
-  // events such as `hermes update` or Windows sleep/resume.
+  // events such as `nastech update` or Windows sleep/resume.
   if (apiServerAvailable === null || apiServerAvailable === false) {
     apiServerAvailable = await isApiServerReady(profile);
     if (!apiServerAvailable) {
@@ -2981,7 +2981,7 @@ export function stopHealthPolling(): void {
 // default profile, the profile name otherwise). Tracking them in maps —
 // rather than a single global — lets several profiles' gateways run at once
 // (e.g. each keeping its own Telegram bot online), which is the documented
-// hermes model: one gateway per profile, bound to that profile's own port.
+// nastech model: one gateway per profile, bound to that profile's own port.
 const gatewayProcesses = new Map<string, ChildProcess>();
 const appStartedProfiles = new Set<string>();
 
@@ -3006,16 +3006,16 @@ function invalidateApiCacheFor(profile?: string): void {
 }
 
 function getGatewaySpawnError(): string | null {
-  if (!existsSync(HERMES_PYTHON)) {
+  if (!existsSync(NASTECH_PYTHON)) {
     return (
-      `Cannot start the gateway because the Hermes Python interpreter was not found at ${HERMES_PYTHON}. ` +
-      "Install or repair Hermes Agent, then try again."
+      `Cannot start the gateway because the Nastech Python interpreter was not found at ${NASTECH_PYTHON}. ` +
+      "Install or repair Nastech Agent, then try again."
     );
   }
-  if (!existsSync(HERMES_REPO)) {
+  if (!existsSync(NASTECH_REPO)) {
     return (
-      `Cannot start the gateway because the hermes-agent repository was not found at ${HERMES_REPO}. ` +
-      "Install or repair Hermes Agent, then try again."
+      `Cannot start the gateway because the nastech-agent repository was not found at ${NASTECH_REPO}. ` +
+      "Install or repair Nastech Agent, then try again."
     );
   }
   return null;
@@ -3050,7 +3050,7 @@ export function buildGatewayEnv(profile?: string): Record<string, string> {
     ...(process.env as Record<string, string>),
     PATH: getEnhancedPath(),
     HOME: homedir(),
-    HERMES_HOME: HERMES_HOME,
+    NASTECH_HOME: NASTECH_HOME,
     API_SERVER_ENABLED: "true",
     // Bind to this profile's port. config.yaml's api_server.port wins when
     // present (getProfilePort keeps it collision-free); this env value covers
@@ -3090,7 +3090,7 @@ export function buildGatewayEnv(profile?: string): Record<string, string> {
   // become an env var, and the gateway never reads it directly.
   //
   // The result is a divergence: the desktop happily sends
-  // `Authorization: Bearer <key>` + `X-Hermes-Session-Id` for users
+  // `Authorization: Bearer <key>` + `X-Nastech-Session-Id` for users
   // whose key lives in `api_server.token`, while the gateway's
   // `self._api_key` is empty and returns 403 with
   //   "Session continuation requires API key authentication.
@@ -3124,12 +3124,12 @@ export function startGatewayDetailed(profile?: string): GatewayStartResult {
   // Defensive: the local gateway is never the right thing to spawn in
   // remote/SSH mode — the user is pointing at an off-machine server.
   // Callers should already gate, but several IPC handlers historically
-  // forgot to (issue #266), and reaching `spawn(HERMES_PYTHON, …)` when
-  // there's no local hermes-agent install produces an uncaught ENOENT
+  // forgot to (issue #266), and reaching `spawn(NASTECH_PYTHON, …)` when
+  // there's no local nastech-agent install produces an uncaught ENOENT
   // that pops a generic error dialog.  Refuse cleanly here.
   if (isRemoteMode()) {
     const error =
-      "The local gateway can only be started in local mode. Switch to local mode, or start the gateway on the remote Hermes host.";
+      "The local gateway can only be started in local mode. Switch to local mode, or start the gateway on the remote Nastech host.";
     console.warn(
       "[gateway] startGateway() called in remote/SSH mode — refusing local spawn",
     );
@@ -3173,13 +3173,13 @@ export function startGatewayDetailed(profile?: string): GatewayStartResult {
 
   // Target the specific profile via `--profile <name>` (placed before the
   // subcommand, as the CLI requires). The flag makes the CLI repoint
-  // HERMES_HOME at the profile's dir internally; the shared repo/venv stay
+  // NASTECH_HOME at the profile's dir internally; the shared repo/venv stay
   // put. The default profile takes no flag.
   const cliArgs = gatewayCliCommandArgs(profile, ["gateway"]);
   let proc: ChildProcess;
   try {
-    proc = spawn(HERMES_PYTHON, hermesCliArgs(cliArgs), {
-      cwd: HERMES_REPO,
+    proc = spawn(NASTECH_PYTHON, nastechCliArgs(cliArgs), {
+      cwd: NASTECH_REPO,
       env: gatewayEnv,
       stdio: ["ignore", "ignore", stderrFd >= 0 ? stderrFd : "ignore"],
       detached: true,
@@ -3268,9 +3268,9 @@ function parsePidFromFile(pidFile: string): number | null {
 }
 
 /**
- * The gateway.pid path for a profile. The hermes CLI writes it into the
- * profile's home directory (~/.hermes/gateway.pid for default,
- * ~/.hermes/profiles/<name>/gateway.pid for a named profile), so each
+ * The gateway.pid path for a profile. The nastech CLI writes it into the
+ * profile's home directory (~/.nastech/gateway.pid for default,
+ * ~/.nastech/profiles/<name>/gateway.pid for a named profile), so each
  * profile's gateway has its own PID file — that's what lets them coexist.
  */
 function gatewayPidPath(profile?: string): string {
@@ -3665,7 +3665,7 @@ async function restartGatewayViaCliOnce(
     const wasHealthyBeforeRestart = await isApiServerReady(profile);
     appendFileSync(
       logPath,
-      `\n[gateway:${key}] Desktop requested hermes gateway restart at ${new Date().toISOString()}\n`,
+      `\n[gateway:${key}] Desktop requested nastech gateway restart at ${new Date().toISOString()}\n`,
     );
 
     return await new Promise<boolean>((resolve) => {
@@ -3674,10 +3674,10 @@ async function restartGatewayViaCliOnce(
       try {
         stderrFd = openSync(logPath, "a");
         proc = spawn(
-          HERMES_PYTHON,
-          hermesCliArgs(gatewayCliCommandArgs(profile, ["gateway", "restart"])),
+          NASTECH_PYTHON,
+          nastechCliArgs(gatewayCliCommandArgs(profile, ["gateway", "restart"])),
           {
-            cwd: HERMES_REPO,
+            cwd: NASTECH_REPO,
             env: buildGatewayEnv(profile),
             stdio: ["ignore", "ignore", stderrFd >= 0 ? stderrFd : "ignore"],
             detached: true,

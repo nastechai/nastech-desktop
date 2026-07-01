@@ -2,7 +2,7 @@ param(
   [ValidateSet("init", "up", "down", "status", "logs", "configure-desktop", "clean")]
   [string]$Command = "status",
   [int]$Port = 19080,
-  [string]$Image = "hermes-two-remote-lab-agent:local",
+  [string]$Image = "nastech-two-remote-lab-agent:local",
   [string]$AgentRepo = ""
 )
 
@@ -10,15 +10,15 @@ $ErrorActionPreference = "Stop"
 
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..")
 $LabDir = Join-Path $Root ".sandbox\remote-lab"
-$LabHome = Join-Path $LabDir "hermes-home"
-$LabAgentBuildContext = Join-Path $LabDir "hermes-agent-build"
+$LabHome = Join-Path $LabDir "nastech-home"
+$LabAgentBuildContext = Join-Path $LabDir "nastech-agent-build"
 $EnvFile = Join-Path $LabDir ".env"
 $ComposeFile = Join-Path $Root "scripts\remote-lab\docker-compose.yml"
 $NginxConf = Join-Path $Root "scripts\remote-lab\nginx.conf"
-$DesktopHome = Join-Path $Root ".sandbox\hermes-home"
+$DesktopHome = Join-Path $Root ".sandbox\nastech-home"
 $DesktopConfig = Join-Path $DesktopHome "desktop.json"
 if (!$AgentRepo) {
-  $AgentRepo = Join-Path $DesktopHome "hermes-agent"
+  $AgentRepo = Join-Path $DesktopHome "nastech-agent"
 }
 
 function Convert-ToComposePath([string]$Path) {
@@ -68,14 +68,14 @@ function Write-LabEnv {
   New-Item -ItemType Directory -Force -Path $LabDir, $LabHome | Out-Null
   $openRouterKey = Get-DotEnvValue -Path (Join-Path $LabHome ".env") -Key "OPENROUTER_API_KEY"
   $lines = @(
-    "HERMES_LAB_HOME=$(Convert-ToComposePath $LabHome)",
-    "HERMES_LAB_NGINX_CONF=$(Convert-ToComposePath $NginxConf)",
-    "HERMES_LAB_AGENT_REPO=$(Convert-ToComposePath $LabAgentBuildContext)",
-    "HERMES_LAB_PROXY_PORT=$Port",
-    "HERMES_LAB_IMAGE=$Image",
-    "HERMES_LAB_TOKEN=$Token",
-    "HERMES_LAB_COMFYUI_HOST=http://host.docker.internal:49000",
-    "HERMES_LAB_OPENROUTER_API_KEY=$openRouterKey"
+    "NASTECH_LAB_HOME=$(Convert-ToComposePath $LabHome)",
+    "NASTECH_LAB_NGINX_CONF=$(Convert-ToComposePath $NginxConf)",
+    "NASTECH_LAB_AGENT_REPO=$(Convert-ToComposePath $LabAgentBuildContext)",
+    "NASTECH_LAB_PROXY_PORT=$Port",
+    "NASTECH_LAB_IMAGE=$Image",
+    "NASTECH_LAB_TOKEN=$Token",
+    "NASTECH_LAB_COMFYUI_HOST=http://host.docker.internal:49000",
+    "NASTECH_LAB_OPENROUTER_API_KEY=$openRouterKey"
   )
   Set-Content -LiteralPath $EnvFile -Value $lines -Encoding UTF8
 }
@@ -271,7 +271,7 @@ function Set-LabAuxiliaryVisionConfig {
 }
 
 function Copy-WorkingConfig {
-  $sourceHome = Join-Path $Root ".sandbox\hermes-home"
+  $sourceHome = Join-Path $Root ".sandbox\nastech-home"
   if (!(Test-Path $sourceHome)) { return }
   New-Item -ItemType Directory -Force -Path $LabHome | Out-Null
 
@@ -299,7 +299,7 @@ function Copy-WorkingConfig {
 
 function Sync-AgentBuildContext {
   if (!(Test-Path (Join-Path $AgentRepo "Dockerfile"))) {
-    throw "Hermes Agent checkout not found at $AgentRepo"
+    throw "Nastech Agent checkout not found at $AgentRepo"
   }
   Assert-UnderPath -Path $LabAgentBuildContext -Parent $LabDir
   New-Item -ItemType Directory -Force -Path $LabAgentBuildContext | Out-Null
@@ -402,7 +402,7 @@ function Set-LabComfyUiBridge {
   $skillPath = Join-Path $SkillDir "SKILL.md"
   if (Test-Path $skillPath) {
     $text = Get-Content -LiteralPath $skillPath -Raw
-    $marker = "## Hermes One Remote Lab Bridge"
+    $marker = "## Nastech One Remote Lab Bridge"
     if (!$text.Contains($marker)) {
       $note = @"
 $marker
@@ -411,12 +411,12 @@ This disposable lab copy is allowed to reach the connecting Windows host for
 regression testing. Use the host from `$COMFYUI_HOST` when present; the lab
 container sets it to `http://host.docker.internal:49000`, AI Playground's
 bundled ComfyUI endpoint on the Windows host. This is not normal remote
-Hermes behavior.
+Nastech behavior.
 
-When you create a container-local copy for display in Hermes One, write it
+When you create a container-local copy for display in Nastech One, write it
 under `/opt/data/images` and mention that path in the final answer, preferably
-as `MEDIA:/opt/data/images/<filename>.png`. Hermes Agent's dashboard media
-endpoint is intentionally restricted to the Hermes media roots.
+as `MEDIA:/opt/data/images/<filename>.png`. Nastech Agent's dashboard media
+endpoint is intentionally restricted to the Nastech media roots.
 
 "@
       $text = $text -replace "# ComfyUI\r?\n", "# ComfyUI`r`n`r`n$note"
@@ -428,7 +428,7 @@ endpoint is intentionally restricted to the Hermes media roots.
 function Ensure-Lab {
   New-Item -ItemType Directory -Force -Path $LabDir, $LabHome | Out-Null
   $envValues = Read-LabEnv
-  $token = $envValues["HERMES_LAB_TOKEN"]
+  $token = $envValues["NASTECH_LAB_TOKEN"]
   if (!$token) {
     $token = New-Token
   }
@@ -444,7 +444,7 @@ function Ensure-Lab {
 
 function Invoke-Compose {
   param([string[]]$ComposeArgs)
-  & docker compose --env-file $EnvFile -f $ComposeFile -p hermes-two-remote-lab @ComposeArgs
+  & docker compose --env-file $EnvFile -f $ComposeFile -p nastech-two-remote-lab @ComposeArgs
   if ($LASTEXITCODE -ne 0) {
     throw "docker compose $($ComposeArgs -join ' ') failed with exit code $LASTEXITCODE"
   }
@@ -452,7 +452,7 @@ function Invoke-Compose {
 
 function Get-LabToken {
   $envValues = Read-LabEnv
-  $token = $envValues["HERMES_LAB_TOKEN"]
+  $token = $envValues["NASTECH_LAB_TOKEN"]
   if (!$token) { throw "Lab is not initialized. Run: scripts\remote-lab.ps1 init" }
   return $token
 }
@@ -491,7 +491,7 @@ function Show-Status {
   $base = "http://127.0.0.1:$Port"
   Test-Endpoint "dashboard status" "$base/api/status"
   Test-Endpoint "dashboard sessions auth" "$base/api/sessions?limit=1" @{
-    "X-Hermes-Session-Token" = $token
+    "X-Nastech-Session-Token" = $token
   }
   Test-Endpoint "legacy OpenAI models auth" "$base/v1/models" @{
     "Authorization" = "Bearer $token"
@@ -512,7 +512,7 @@ function Configure-Desktop {
   $data["remoteChatTransport"] = "auto"
   $data["sshChatTransport"] = "auto"
   $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $DesktopConfig -Encoding UTF8
-  Write-Host "Hermes One sandbox desktop config now points to http://127.0.0.1:$Port in remote auto mode."
+  Write-Host "Nastech One sandbox desktop config now points to http://127.0.0.1:$Port in remote auto mode."
 }
 
 switch ($Command) {

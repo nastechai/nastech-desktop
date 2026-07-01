@@ -9,13 +9,13 @@ import { tmpdir } from "os";
  * secrets-add is picked up on the NEXT lookup instead of after the 5s TTL.
  */
 
-const TEST_DIR = join(tmpdir(), `hermes-test-secrets-invalidate-${Date.now()}`);
+const TEST_DIR = join(tmpdir(), `nastech-test-secrets-invalidate-${Date.now()}`);
 
 async function freshConfig(
   home: string,
 ): Promise<typeof import("../src/main/config")> {
   vi.resetModules();
-  process.env.HERMES_HOME = home;
+  process.env.NASTECH_HOME = home;
   return await import("../src/main/config");
 }
 
@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  delete process.env.HERMES_HOME;
+  delete process.env.NASTECH_HOME;
   delete process.env.API_SERVER_KEY;
   vi.restoreAllMocks();
   vi.resetModules();

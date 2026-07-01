@@ -19,7 +19,7 @@ async function loadDiscovery(): Promise<
   typeof import("../src/main/model-discovery")
 > {
   vi.resetModules();
-  vi.stubEnv("HERMES_HOME", testHome);
+  vi.stubEnv("NASTECH_HOME", testHome);
   const mod = await import("../src/main/model-discovery");
   mod._clearCache();
   return mod;
@@ -41,7 +41,7 @@ function close(): Promise<void> {
 
 describe("model-discovery", () => {
   beforeEach(() => {
-    testHome = mkdtempSync(join(tmpdir(), "hermes-discovery-"));
+    testHome = mkdtempSync(join(tmpdir(), "nastech-discovery-"));
   });
 
   afterEach(async () => {
@@ -176,9 +176,9 @@ describe("model-discovery", () => {
 
   it("returns status=unsupported for known no-discovery providers", async () => {
     const { discoverProviderModels } = await loadDiscovery();
-    // openai-codex / qwen-oauth / nous are no longer here — OAuth
-    // providers (including `nous` as of #367) are discovered via
-    // hermes-agent's provider_model_ids instead.
+    // openai-codex / qwen-oauth / nastechai are no longer here — OAuth
+    // providers (including `nastechai` as of #367) are discovered via
+    // nastech-agent's provider_model_ids instead.
     for (const provider of ["google", "xai"]) {
       const result = await discoverProviderModels(
         provider,
@@ -379,14 +379,14 @@ describe("model-discovery", () => {
     expect(receivedAuth).toBe(""); // confirms the canonical URL was used, not our test server
   });
 
-  // Issue #367 — Nous Portal model discovery routes through the
+  // Issue #367 — Nastechai Portal model discovery routes through the
   // OAuth path (provider_model_ids via Python) AND enriches the
   // result with a `freeModels` subset parsed from the live catalog
   // at `inference_base_url`. The Python call can be unreachable in
   // tests, but the live /v1/models fetch using the auth.json token
   // is testable end-to-end against the loopback server.
 
-  it("nous discovery flags free models from the live /v1/models pricing data (#367)", async () => {
+  it("nastechai discovery flags free models from the live /v1/models pricing data (#367)", async () => {
     let receivedAuth = "";
     server = http.createServer((req, res) => {
       receivedAuth = String(req.headers["authorization"] || "");
@@ -424,8 +424,8 @@ describe("model-discovery", () => {
       join(testHome, "auth.json"),
       JSON.stringify({
         providers: {
-          nous: {
-            access_token: "tok-nous-test",
+          nastechai: {
+            access_token: "tok-nastechai-test",
             inference_base_url: baseUrl,
           },
         },
@@ -434,14 +434,14 @@ describe("model-discovery", () => {
 
     const { discoverProviderModels } = await loadDiscovery();
     const result = await discoverProviderModels(
-      "nous",
+      "nastechai",
       undefined,
       undefined,
       undefined,
     );
 
     // Bearer header reached the live /v1/models endpoint
-    expect(receivedAuth).toBe("Bearer tok-nous-test");
+    expect(receivedAuth).toBe("Bearer tok-nastechai-test");
     // Free flag carries through, two free models found
     expect(result.freeModels).toBeDefined();
     expect(result.freeModels?.sort()).toEqual([
@@ -454,16 +454,16 @@ describe("model-discovery", () => {
     expect(result.status).toBe("ok");
   });
 
-  it("nous discovery returns empty freeModels when auth.json is missing", async () => {
+  it("nastechai discovery returns empty freeModels when auth.json is missing", async () => {
     server = http.createServer((_req, res) => {
       res.writeHead(404);
       res.end();
     });
     await listen();
-    // No auth.json planted in testHome — fetchNousFreeModelIds returns []
+    // No auth.json planted in testHome — fetchNastechaiFreeModelIds returns []
     const { discoverProviderModels } = await loadDiscovery();
     const result = await discoverProviderModels(
-      "nous",
+      "nastechai",
       undefined,
       undefined,
       undefined,

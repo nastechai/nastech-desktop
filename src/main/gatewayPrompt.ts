@@ -10,7 +10,7 @@ import { showPasswordDialog } from "./askpass";
  * (`showPasswordDialog`): CSP-locked `default-src 'none'`, sandboxed, ephemeral
  * data-URL, the value never persisted.
  *
- * Gateway protocol (NousResearch/hermes-agent, tui_gateway/server.py), keyed by
+ * Gateway protocol (NastechaiResearch/nastech-agent, tui_gateway/server.py), keyed by
  * request_id:
  *   sudo.request   {}                          -> sudo.respond   { request_id, password }
  *   secret.request { prompt, env_var, ... }     -> secret.respond { request_id, value }
@@ -40,7 +40,7 @@ export async function promptSudoPassword(): Promise<string> {
       "Your password is sent only to the local sudo prompt and is never stored.",
     {
       title: "Administrator Password Required",
-      heading: "Hermes needs your sudo password",
+      heading: "Nastech needs your sudo password",
     },
   );
   return value ?? "";
@@ -62,8 +62,8 @@ export async function promptSecretValue(
   const value = await showPasswordDialog(parent, detail, {
     title: "Secret Required",
     heading: envVar
-      ? `Hermes needs a value for ${envVar}`
-      : "Hermes needs a secret value",
+      ? `Nastech needs a value for ${envVar}`
+      : "Nastech needs a secret value",
   });
   return value ?? "";
 }

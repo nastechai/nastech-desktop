@@ -8,8 +8,8 @@ vi.mock("../../components/useI18n", () => ({
   }),
 }));
 
-vi.mock("../../components/common/HermesLogo", () => ({
-  default: (): React.JSX.Element => <div data-testid="hermes-logo" />,
+vi.mock("../../components/common/NastechLogo", () => ({
+  default: (): React.JSX.Element => <div data-testid="nastech-logo" />,
 }));
 
 // Agents reads the global profile modal via useProfileModal, which throws
@@ -40,7 +40,7 @@ interface ProfileInfo {
 function profile(name: string, isDefault = false): ProfileInfo {
   return {
     name,
-    path: isDefault ? "C:/hermes" : `C:/hermes/profiles/${name}`,
+    path: isDefault ? "C:/nastech" : `C:/nastech/profiles/${name}`,
     isDefault,
     isActive: isDefault,
     model: "",
@@ -52,7 +52,7 @@ function profile(name: string, isDefault = false): ProfileInfo {
   };
 }
 
-function installHermesAPI(): {
+function installNastechAPI(): {
   listProfiles: ReturnType<typeof vi.fn>;
   createProfile: ReturnType<typeof vi.fn>;
   deleteProfile: ReturnType<typeof vi.fn>;
@@ -64,7 +64,7 @@ function installHermesAPI(): {
     deleteProfile: vi.fn(),
     setActiveProfile: vi.fn(),
   };
-  Object.defineProperty(window, "hermesAPI", {
+  Object.defineProperty(window, "nastechAPI", {
     configurable: true,
     value: api,
   });
@@ -73,14 +73,14 @@ function installHermesAPI(): {
 
 describe("Agents profile creation", () => {
   it("refreshes profiles after a failed create so ambiguous successes appear", async () => {
-    const api = installHermesAPI();
+    const api = installNastechAPI();
     api.listProfiles
       .mockResolvedValueOnce([profile("default", true)])
       .mockResolvedValueOnce([profile("default", true), profile("test2")]);
     api.createProfile.mockResolvedValue({
       success: false,
       error:
-        "Error: Profile 'test2' already exists at C:/hermes/profiles/test2",
+        "Error: Profile 'test2' already exists at C:/nastech/profiles/test2",
     });
 
     render(

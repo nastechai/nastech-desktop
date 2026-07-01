@@ -16,8 +16,8 @@ export interface SectionDef {
 
 export const PROVIDERS = {
   // Ordered for the Providers / model-picker dropdown.  Each value must
-  // match a provider name `hermes-agent` recognises (see
-  // hermes_cli/auth.py::resolve_provider — _PROVIDER_ALIASES + PROVIDER_REGISTRY)
+  // match a provider name `nastech-agent` recognises (see
+  // nastech_cli/auth.py::resolve_provider — _PROVIDER_ALIASES + PROVIDER_REGISTRY)
   // so the gateway routes correctly when the user picks the entry.  The
   // catch-all `custom` stays last for unlisted OpenAI-compatible endpoints.
   options: [
@@ -45,7 +45,7 @@ export const PROVIDERS = {
     { value: "zai", label: "Z.ai / GLM" },
     { value: "qwen", label: "Qwen" },
     { value: "minimax", label: "MiniMax" },
-    { value: "nous", label: "constants.nousName" },
+    { value: "nastechai", label: "constants.nastechaiName" },
     // Local OpenAI-compatible servers. Keep these explicit so users
     // looking for "Ollama" or "LM Studio" do not have to discover the
     // generic custom-provider path first.
@@ -88,7 +88,7 @@ export const PROVIDERS = {
     zai: "Z.ai / GLM",
     qwen: "Qwen",
     minimax: "MiniMax",
-    nous: "constants.nousName",
+    nastechai: "constants.nastechaiName",
     lmstudio: "constants.lmstudio",
     atomicchat: "constants.atomicchat",
     ollama: "constants.ollama",
@@ -136,7 +136,7 @@ export const PROVIDERS = {
       url: "https://platform.openai.com/api-keys",
       placeholder: "sk-...",
       // Routed through the `custom` provider with an explicit base_url:
-      // hermes-agent's resolve_provider does not recognise a bare `openai`
+      // nastech-agent's resolve_provider does not recognise a bare `openai`
       // provider id (issue #294). The `custom` + api.openai.com path is
       // accepted, and the OpenAI key is picked up via the known-host
       // base-URL mapping.
@@ -205,14 +205,14 @@ export const PROVIDERS = {
       needsKey: true,
     },
     {
-      id: "nous",
-      name: "constants.nousName",
-      desc: "constants.nousDesc",
-      tag: "constants.nousTag",
+      id: "nastechai",
+      name: "constants.nastechaiName",
+      desc: "constants.nastechaiDesc",
+      tag: "constants.nastechaiTag",
       envKey: "",
       url: "",
       placeholder: "",
-      configProvider: "nous",
+      configProvider: "nastechai",
       baseUrl: "",
       needsKey: false,
     },
@@ -232,9 +232,9 @@ export const PROVIDERS = {
 };
 
 // Subscription / OAuth-plan providers — these authenticate through an
-// interactive browser login (`hermes auth add <id> --type oauth`) rather
+// interactive browser login (`nastech auth add <id> --type oauth`) rather
 // than a static API key. The Providers screen renders a "Sign in" card
-// for each. Values must match hermes-agent's provider registry.
+// for each. Values must match nastech-agent's provider registry.
 export interface OAuthProviderDef {
   id: string;
   name: string;
@@ -263,14 +263,14 @@ export const OAUTH_PROVIDERS: OAuthProviderDef[] = [
     name: "MiniMax (OAuth)",
     desc: "providers.oauth.minimaxDesc",
   },
-  // Nous Portal OAuth — issue #367 Bug 2. The engine's
-  // PROVIDER_REGISTRY registers `nous` with auth_type="oauth_device_code";
+  // Nastechai Portal OAuth — issue #367 Bug 2. The engine's
+  // PROVIDER_REGISTRY registers `nastechai` with auth_type="oauth_device_code";
   // without this card the only way to trigger the sign-in flow was
-  // `hermes auth add nous --type oauth` from PowerShell.
+  // `nastech auth add nastechai --type oauth` from PowerShell.
   {
-    id: "nous",
-    name: "Nous Portal (OAuth)",
-    desc: "providers.oauth.nousDesc",
+    id: "nastechai",
+    name: "Nastechai Portal (OAuth)",
+    desc: "providers.oauth.nastechaiDesc",
   },
 ];
 
@@ -303,20 +303,20 @@ export const PROVIDER_CARDS: { id: string; name: string }[] = [
   { id: "minimax", name: "MiniMax" },
   { id: "huggingface", name: "Hugging Face" },
   { id: "qwen", name: "Qwen" },
-  { id: "nous", name: "constants.nousName" },
+  { id: "nastechai", name: "constants.nastechaiName" },
   // "Local / Others" — this chip covers both local servers and any remote
   // OpenAI-compatible endpoint, so it isn't labelled just "Local".
   { id: "local", name: "Local / Others" },
 ];
 
 // Provider dropdown ids the bundled agent does NOT resolve natively — there is
-// no plugin in hermes-agent/plugins/model-providers/ and no alias in
-// resolve_provider (hermes_cli/auth.py), so passing the id raises
+// no plugin in nastech-agent/plugins/model-providers/ and no alias in
+// resolve_provider (nastech_cli/auth.py), so passing the id raises
 // "Unknown provider". They are OpenAI-compatible endpoints, so we route them
 // through the `custom` provider with this base_url; the gateway then
 // host-derives the API key (runtime_provider._host_derived_api_key), e.g.
 // api.groq.com -> GROQ_API_KEY. Native providers (openrouter, anthropic, xai,
-// deepseek, gemini/google, xiaomi, nvidia, zai, minimax, huggingface, nous,
+// deepseek, gemini/google, xiaomi, nvidia, zai, minimax, huggingface, nastechai,
 // ollama-cloud, openai-codex, lmstudio, …) are intentionally absent: the
 // gateway hardcodes their base_url.
 // Every id offered as a LOCAL_PRESETS chip must appear here so the Providers
@@ -477,7 +477,7 @@ export const THEME_OPTIONS = [
 export const DEFAULT_DARK_THEME = "dark";
 export const DEFAULT_LIGHT_THEME = "light";
 
-export const THEME_STORAGE_KEY = "hermes-theme";
+export const THEME_STORAGE_KEY = "nastech-theme";
 
 // ── Font ────────────────────────────────────────────────
 
@@ -507,7 +507,7 @@ export const FONT_OPTIONS: FontOption[] = [
 
 export const DEFAULT_FONT = "manrope";
 
-export const FONT_STORAGE_KEY = "hermes-font";
+export const FONT_STORAGE_KEY = "nastech-font";
 
 // ── Settings API Key Sections ───────────────────────────
 
@@ -569,14 +569,14 @@ export const SETTINGS_SECTIONS: SectionDef[] = [
         type: "password",
         hint: "constants.minimaxHint",
       },
-      // Nous Portal API-key variant — the OAuth variant has its own
+      // Nastechai Portal API-key variant — the OAuth variant has its own
       // card in the OAuth section below. Missing-API-key-card was
       // issue #367 Bug 1.
       {
-        key: "NOUS_API_KEY",
-        label: "constants.nousApiKey",
+        key: "NASTECHAIAPI_KEY",
+        label: "constants.nastechaiApiKey",
         type: "password",
-        hint: "constants.nousHint",
+        hint: "constants.nastechaiHint",
       },
       {
         key: "MINIMAX_CN_API_KEY",
@@ -1103,10 +1103,10 @@ export const GATEWAY_PLATFORMS: PlatformDef[] = [
 // ── Install ─────────────────────────────────────────────
 
 export const UNIX_INSTALL_CMD =
-  "curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash";
+  "curl -fsSL https://raw.githubusercontent.com/NastechaiResearch/nastech-agent/main/scripts/install.sh | bash";
 export const INSTALL_CMD_UNIX = UNIX_INSTALL_CMD;
 export const WINDOWS_INSTALL_CMD =
-  "powershell -NoProfile -ExecutionPolicy Bypass -c \"$hermesHome = Join-Path $env:USERPROFILE '.hermes'; $installDir = Join-Path $hermesHome 'hermes-agent'; $installer = [ScriptBlock]::Create((irm https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.ps1 -UseBasicParsing)); & $installer -SkipSetup -HermesHome $hermesHome -InstallDir $installDir\"";
+  "powershell -NoProfile -ExecutionPolicy Bypass -c \"$nastechHome = Join-Path $env:USERPROFILE '.nastech'; $installDir = Join-Path $nastechHome 'nastech-agent'; $installer = [ScriptBlock]::Create((irm https://raw.githubusercontent.com/NastechaiResearch/nastech-agent/main/scripts/install.ps1 -UseBasicParsing)); & $installer -SkipSetup -NastechHome $nastechHome -InstallDir $installDir\"";
 export const INSTALL_CMD =
   typeof window !== "undefined" &&
   window.electron?.process?.platform === "win32"

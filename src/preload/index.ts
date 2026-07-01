@@ -75,7 +75,7 @@ const electronAPI = {
   },
 };
 
-const hermesAPI = {
+const nastechAPI = {
   // Installation
   checkInstall: (): Promise<{
     installed: boolean;
@@ -90,16 +90,16 @@ const hermesAPI = {
 
   // Pre-install inspection + "use an existing installation" (issue #272)
   inspectInstallTarget: (): Promise<{
-    hermesHome: string;
+    nastechHome: string;
     repoPath: string;
     state: "fresh" | "update" | "replace";
   }> => ipcRenderer.invoke("inspect-install-target"),
 
-  validateHermesHome: (dir: string): Promise<boolean> =>
-    ipcRenderer.invoke("validate-hermes-home", dir),
+  validateNastechHome: (dir: string): Promise<boolean> =>
+    ipcRenderer.invoke("validate-nastech-home", dir),
 
-  adoptHermesHome: (dir: string): Promise<boolean> =>
-    ipcRenderer.invoke("adopt-hermes-home", dir),
+  adoptNastechHome: (dir: string): Promise<boolean> =>
+    ipcRenderer.invoke("adopt-nastech-home", dir),
 
   quitApp: (): Promise<void> => ipcRenderer.invoke("quit-app"),
 
@@ -129,15 +129,15 @@ const hermesAPI = {
     return () => ipcRenderer.removeListener("install-progress", handler);
   },
 
-  // Hermes engine info
-  getHermesVersion: (): Promise<string | null> =>
-    ipcRenderer.invoke("get-hermes-version"),
-  refreshHermesVersion: (): Promise<string | null> =>
-    ipcRenderer.invoke("refresh-hermes-version"),
-  runHermesDoctor: (): Promise<string> =>
-    ipcRenderer.invoke("run-hermes-doctor"),
-  runHermesUpdate: (): Promise<{ success: boolean; error?: string }> =>
-    ipcRenderer.invoke("run-hermes-update"),
+  // Nastech engine info
+  getNastechVersion: (): Promise<string | null> =>
+    ipcRenderer.invoke("get-nastech-version"),
+  refreshNastechVersion: (): Promise<string | null> =>
+    ipcRenderer.invoke("refresh-nastech-version"),
+  runNastechDoctor: (): Promise<string> =>
+    ipcRenderer.invoke("run-nastech-doctor"),
+  runNastechUpdate: (): Promise<{ success: boolean; error?: string }> =>
+    ipcRenderer.invoke("run-nastech-update"),
 
   // OpenClaw migration
   checkOpenClaw: (): Promise<{ found: boolean; path: string | null }> =>
@@ -205,8 +205,8 @@ const hermesAPI = {
   setConfig: (key: string, value: string, profile?: string): Promise<boolean> =>
     ipcRenderer.invoke("set-config", key, value, profile),
 
-  getHermesHome: (profile?: string): Promise<string> =>
-    ipcRenderer.invoke("get-hermes-home", profile),
+  getNastechHome: (profile?: string): Promise<string> =>
+    ipcRenderer.invoke("get-nastech-home", profile),
 
   getModelConfig: (
     profile?: string,
@@ -459,7 +459,7 @@ const hermesAPI = {
     status: "ok" | "no-key" | "error" | "unsupported" | "unknown-host";
     cached: boolean;
     /** Subset of `models` flagged as free per the provider catalog
-     *  (Nous Portal today). Optional — providers without pricing
+     *  (Nastechai Portal today). Optional — providers without pricing
      *  metadata return undefined. Issue #367. */
     freeModels?: string[];
   }> =>
@@ -1316,19 +1316,19 @@ const hermesAPI = {
     ipcRenderer.invoke("open-external", url),
 
   // Backup / Import
-  runHermesBackup: (
+  runNastechBackup: (
     profile?: string,
   ): Promise<{ success: boolean; path?: string; error?: string }> =>
-    ipcRenderer.invoke("run-hermes-backup", profile),
+    ipcRenderer.invoke("run-nastech-backup", profile),
 
-  runHermesImport: (
+  runNastechImport: (
     archivePath: string,
     profile?: string,
   ): Promise<{ success: boolean; error?: string }> =>
-    ipcRenderer.invoke("run-hermes-import", archivePath, profile),
+    ipcRenderer.invoke("run-nastech-import", archivePath, profile),
 
   // Debug dump
-  runHermesDump: (): Promise<string> => ipcRenderer.invoke("run-hermes-dump"),
+  runNastechDump: (): Promise<string> => ipcRenderer.invoke("run-nastech-dump"),
 
   // Memory providers
   discoverMemoryProviders: (
@@ -1448,7 +1448,7 @@ const hermesAPI = {
 if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld("electron", electronAPI);
-    contextBridge.exposeInMainWorld("hermesAPI", hermesAPI);
+    contextBridge.exposeInMainWorld("nastechAPI", nastechAPI);
   } catch (error) {
     console.error(error);
   }
@@ -1456,5 +1456,5 @@ if (process.contextIsolated) {
   // @ts-ignore (define in dts)
   window.electron = electronAPI;
   // @ts-ignore (define in dts)
-  window.hermesAPI = hermesAPI;
+  window.nastechAPI = nastechAPI;
 }

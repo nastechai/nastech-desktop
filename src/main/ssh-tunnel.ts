@@ -241,7 +241,7 @@ export async function ensureSshTunnel(config: SshConfig): Promise<void> {
   await startSshTunnel(config);
 }
 
-// Test SSH reachability + hermes health endpoint through a temporary tunnel
+// Test SSH reachability + nastech health endpoint through a temporary tunnel
 export function testSshConnection(config: SshConfig): Promise<boolean> {
   return findFreePort(config.localPort || 19642)
     .then(

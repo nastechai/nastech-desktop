@@ -5,7 +5,7 @@ import { getDbConnection } from "./db";
  * Desktop-owned, per-session store for the working folder the user links to a
  * conversation (issue #27). The folder is a desktop-only UI binding — the agent
  * receives it per message as a context-folder system message — so it isn't part
- * of hermes-agent's session schema. Persisting it here lets a re-opened session
+ * of nastech-agent's session schema. Persisting it here lets a re-opened session
  * restore its linked folder instead of losing it when the app restarts.
  *
  * Mirrors the [[src/main/session-continuation-store.ts]] pattern: a desktop

@@ -9,7 +9,7 @@ const OLLAMA_CLOUD_BASE_URL = "https://ollama.com/v1";
 
 /**
  * Named providers (deepseek, groq, anthropic, …) have a hardcoded canonical
- * base_url in hermes-agent's PROVIDER_REGISTRY, so a stored `baseUrl` on those
+ * base_url in nastech-agent's PROVIDER_REGISTRY, so a stored `baseUrl` on those
  * entries can be stale and would misroute the request. Keep the baseUrl only
  * for `custom` and `ollama-cloud` entries, where it is authoritative; clear it
  * otherwise so the backend falls back to the provider's canonical URL. Shared
@@ -118,8 +118,8 @@ export function useModelConfig(profile?: string): UseModelConfigResult {
   const reload = useCallback(async (): Promise<void> => {
     const seq = ++loadSeqRef.current;
     const [mc, savedModels] = await Promise.all([
-      window.hermesAPI.getModelConfig(profile),
-      window.hermesAPI.listModels(),
+      window.nastechAPI.getModelConfig(profile),
+      window.nastechAPI.listModels(),
     ]);
     if (seq !== loadSeqRef.current) return;
     setCurrentModel(mc.model);
@@ -139,14 +139,14 @@ export function useModelConfig(profile?: string): UseModelConfigResult {
   }, [modelsForPicker]);
 
   useEffect(() => {
-    return window.hermesAPI.onConnectionConfigChanged(() => {
+    return window.nastechAPI.onConnectionConfigChanged(() => {
       setModelGroups([]);
       void reload();
     });
   }, [reload]);
 
   useEffect(() => {
-    return window.hermesAPI.onModelLibraryChanged(() => {
+    return window.nastechAPI.onModelLibraryChanged(() => {
       void reload();
     });
   }, [reload]);
@@ -173,13 +173,13 @@ export function useModelConfig(profile?: string): UseModelConfigResult {
       }
       const seq = ++loadSeqRef.current;
       try {
-        await window.hermesAPI.setModelConfig(
+        await window.nastechAPI.setModelConfig(
           provider,
           model,
           effectiveBaseUrl,
           profile,
         );
-        const mc = await window.hermesAPI.getModelConfig(profile);
+        const mc = await window.nastechAPI.getModelConfig(profile);
         if (seq !== loadSeqRef.current) return;
         setCurrentModel(mc.model);
         setCurrentProvider(mc.provider);

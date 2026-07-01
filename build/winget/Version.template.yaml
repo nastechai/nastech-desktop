@@ -1,5 +1,5 @@
 # Generated from this template by scripts/generate-winget-manifests.mjs.
-PackageIdentifier: NousResearch.HermesDesktop
+PackageIdentifier: NastechaiResearch.NastechDesktop
 PackageVersion: { { VERSION } }
 DefaultLocale: en-US
 ManifestType: version

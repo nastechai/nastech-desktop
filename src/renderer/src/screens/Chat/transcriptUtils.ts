@@ -9,8 +9,8 @@ export type TranscriptFormat = "text" | "markdown";
 /**
  * Serialise a conversation into a clipboard-ready transcript (issue #298).
  *
- * - `text`     → plain `You: …` / `Hermes: …` blocks.
- * - `markdown` → `**You:**` / `**Hermes:**` headed blocks.
+ * - `text`     → plain `You: …` / `Nastech: …` blocks.
+ * - `markdown` → `**You:**` / `**Nastech:**` headed blocks.
  *
  * Blocks are separated by a blank line. Exported for unit testing.
  */
@@ -21,7 +21,7 @@ export function buildChatTranscript(
   return messages
     .filter(shouldCopyToTranscript)
     .map((m) => {
-      const speaker = m.role === "user" ? "You" : "Hermes";
+      const speaker = m.role === "user" ? "You" : "Nastech";
       const content = displayTextForTranscript(m);
       return format === "markdown"
         ? `**${speaker}:**\n\n${content}`

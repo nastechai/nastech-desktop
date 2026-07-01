@@ -10,13 +10,13 @@ const { TEST_HOME } = vi.hoisted(() => {
   return {
     TEST_HOME: path.join(
       os.tmpdir(),
-      `hermes-memory-limits-test-${Date.now()}`,
+      `nastech-memory-limits-test-${Date.now()}`,
     ),
   };
 });
 
 vi.mock("../src/main/installer", () => ({
-  HERMES_HOME: TEST_HOME,
+  NASTECH_HOME: TEST_HOME,
 }));
 
 vi.mock("better-sqlite3", () => ({

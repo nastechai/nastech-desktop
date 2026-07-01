@@ -8,12 +8,12 @@ const { TEST_HOME } = vi.hoisted(() => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const os = require("os");
   return {
-    TEST_HOME: path.join(os.tmpdir(), `hermes-platform-state-${Date.now()}`),
+    TEST_HOME: path.join(os.tmpdir(), `nastech-platform-state-${Date.now()}`),
   };
 });
 
 vi.mock("../src/main/installer", () => ({
-  HERMES_HOME: TEST_HOME,
+  NASTECH_HOME: TEST_HOME,
 }));
 
 vi.mock("../src/main/utils", () => ({

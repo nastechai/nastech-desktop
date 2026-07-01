@@ -8,7 +8,7 @@ import { join } from "path";
 import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import icon from "../../../resources/icon.png?asset";
 import { getPublicConnectionConfig } from "../config";
-import { stopHealthPolling } from "../hermes";
+import { stopHealthPolling } from "../nastech";
 import { stopAllDashboards } from "../dashboard";
 import { cleanupTempMediaFiles } from "../media";
 import { closeDbConnection } from "../db";
@@ -25,10 +25,10 @@ import { showChatContextMenu } from "./context-menu";
 import { buildMenu } from "./menu";
 import { setupUpdater } from "./updater";
 
-const APP_NAME = process.env.HERMES_DESKTOP_APP_NAME?.trim() || "Hermes One";
+const APP_NAME = process.env.NASTECH_DESKTOP_APP_NAME?.trim() || "Nastech One";
 const OPEN_DEVTOOLS_ON_START =
-  process.env.HERMES_OPEN_DEVTOOLS === "1" ||
-  process.env.HERMES_DESKTOP_OPEN_DEVTOOLS === "1";
+  process.env.NASTECH_OPEN_DEVTOOLS === "1" ||
+  process.env.NASTECH_DESKTOP_OPEN_DEVTOOLS === "1";
 
 let mainWindow: BrowserWindow | null = null;
 const activeRuns = new Map<string, () => void>();
@@ -53,7 +53,7 @@ export function startMainProcess(): void {
   setupUpdater({ getMainWindow: () => mainWindow });
 
   app.whenReady().then(() => {
-    electronApp.setAppUserModelId("com.hermes.desktop");
+    electronApp.setAppUserModelId("com.nastech.desktop");
 
     app.on("browser-window-created", (_, window) => {
       optimizer.watchWindowShortcuts(window);

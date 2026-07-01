@@ -1,7 +1,7 @@
 export default {
   title: "Ayarlar",
   sections: {
-    hermesAgent: "Hermes Agent",
+    nastechAgent: "Nastech Agent",
     appearance: "Görünüm",
     privacy: "Gizlilik",
     credentialPool: "Kimlik Bilgisi Havuzu",
@@ -9,7 +9,7 @@ export default {
   nav: {
     groups: {
       general: "Genel",
-      hermes: "Hermes One",
+      nastech: "Nastech One",
     },
     appearance: "Görünüm",
     language: "Dil",
@@ -50,21 +50,21 @@ export default {
   },
   analytics: {
     label: "Anonim kullanım istatistikleri gönder",
-    hint: "Hermes One'ı iyileştirmeye yardımcı olmak için anonim, toplulaştırılmış kullanım verilerini projenin analiz hizmetine gönderir. İstediğiniz zaman kapatabilirsiniz.",
+    hint: "Nastech One'ı iyileştirmeye yardımcı olmak için anonim, toplulaştırılmış kullanım verilerini projenin analiz hizmetine gönderir. İstediğiniz zaman kapatabilirsiniz.",
     disclosure: {
       uuid: "Yalnızca bu cihazda saklanan rastgele bir kurulum tanımlayıcısı (ad, e-posta veya hesap bilgisi yok).",
       platform: "İşletim sisteminiz, Electron sürümü ve Node.js sürümü.",
       navigation:
         "Uygulama içinde hangi ekranları ziyaret ettiğiniz (örn. Sohbet, Oturumlar, Ayarlar). Sohbet içeriği, komutlar, model yanıtları veya dosya içerikleri toplanmaz.",
       endpoint:
-        "Veriler Hermes analiz hizmetine gönderilir (analytics.hermesone.org). Oturum kayıtları ve sayfa görüntüleme otomatik yakalaması devre dışıdır.",
+        "Veriler Nastech analiz hizmetine gönderilir (analytics.nastechone.org). Oturum kayıtları ve sayfa görüntüleme otomatik yakalaması devre dışıdır.",
       notCollected:
         "Asla toplanmaz: sohbet mesajları, dosya yolları, API anahtarları, model yapılandırması, hesap bilgileri.",
     },
   },
   notDetected: "Algılanmadı",
   updatedSuccessfully: "Başarıyla güncellendi!",
-  updateSuccess: "Hermes başarıyla güncellendi.",
+  updateSuccess: "Nastech başarıyla güncellendi.",
   updateFailed: "Güncelleme başarısız.",
   version: "v{{version}}",
   proxyPlaceholder: "örn. socks5://127.0.0.1:1080 veya http://proxy:8080",
@@ -93,14 +93,14 @@ export default {
     "Sağlayıcının model listesine ulaşılamadı — yine de bir model adı yazabilirsiniz",
   customBaseUrlHint: "OpenAI uyumlu API endpoint'i",
   poolHint:
-    "Otomatik dönüşüm ve yük dengelemesi için aynı sağlayıcıya birden çok API Anahtarı ekleyin. Hermes bunlar arasında geçiş yapacaktır.",
+    "Otomatik dönüşüm ve yük dengelemesi için aynı sağlayıcıya birden çok API Anahtarı ekleyin. Nastech bunlar arasında geçiş yapacaktır.",
   add: "Ekle",
   remove: "Kaldır",
   keyLabel: "Anahtar",
   empty: "(boş)",
   dataSection: "Veri",
   dataHint:
-    "Hermes yapılandırmanızı, oturumlarınızı, yeteneklerinizi ve belleğinizi dışa veya içe aktarın.",
+    "Nastech yapılandırmanızı, oturumlarınızı, yeteneklerinizi ve belleğinizi dışa veya içe aktarın.",
   backingUp: "Yedekleniyor...",
   exportBackup: "Yedek Dışa Aktar",
   importing: "İçe aktarılıyor...",
@@ -117,10 +117,10 @@ export default {
   debugDump: "Hata Ayıklama Dökümü",
   migrationDetected: "OpenClaw Kurulumu Bulundu",
   migrationDesc:
-    "<code>{{path}}</code> adresinde OpenClaw bulundu. Yapılandırmanızı, API anahtarlarınızı, oturumlarınızı ve yeteneklerinizi Hermes'e taşıyabilirsiniz.",
+    "<code>{{path}}</code> adresinde OpenClaw bulundu. Yapılandırmanızı, API anahtarlarınızı, oturumlarınızı ve yeteneklerinizi Nastech'e taşıyabilirsiniz.",
   migrationDismiss: "Tekrar gösterme",
   migrating: "Taşınıyor...",
-  migrateToHermes: "Hermes'e Taşı",
+  migrateToNastech: "Nastech'e Taşı",
   skip: "Geç",
   appearanceHint: "Tercih ettiğiniz arayüz görünümünü seçin",
   apiKeyPlaceholder: "API Anahtarı",
@@ -128,12 +128,12 @@ export default {
   connectionSection: "Bağlantı",
   modeLocal: "Yerel",
   modeRemote: "Uzak",
-  modeLocalHint: "Bu cihazda yüklü Hermes kullanılıyor",
+  modeLocalHint: "Bu cihazda yüklü Nastech kullanılıyor",
   modeRemoteHint:
-    "Ağınızdaki veya buluttaki bir Hermes API sunucusuna bağlanın",
+    "Ağınızdaki veya buluttaki bir Nastech API sunucusuna bağlanın",
   remoteUrl: "Uzak URL",
   remoteUrlHint:
-    "Hermes API sunucusu URL'si (/health ve /v1/chat/completions endpoint'lerini sunmalıdır)",
+    "Nastech API sunucusu URL'si (/health ve /v1/chat/completions endpoint'lerini sunmalıdır)",
   remoteApiKey: "API Anahtarı",
   remoteApiKeyHint:
     "Uzak sunucudaki API_SERVER_KEY ile eşleşir. Sunucu kimlik doğrulamasız istekleri kabul ediyorsa boş bırakın.",
@@ -142,20 +142,20 @@ export default {
   save: "Kaydet",
   serverConfigTitle: "Sunucu Yapılandırması",
   serverConfigHint:
-    "Uzak bir Hermes sunucusuna bağlandınız. Model seçimi, sağlayıcı API anahtarları ve kimlik bilgileri sunucunun <code>~/.hermes/.env</code> ve <code>config.yaml</code> dosyalarında yönetilir. Bunları ana bilgisayarda düzenleyin (örn. <code>docker exec -it hermes vi /opt/data/.env</code>) ve kabı yeniden başlatın.",
+    "Uzak bir Nastech sunucusuna bağlandınız. Model seçimi, sağlayıcı API anahtarları ve kimlik bilgileri sunucunun <code>~/.nastech/.env</code> ve <code>config.yaml</code> dosyalarında yönetilir. Bunları ana bilgisayarda düzenleyin (örn. <code>docker exec -it nastech vi /opt/data/.env</code>) ve kabı yeniden başlatın.",
   connectionMode: "Mod",
   switchedToLocal: "Yerel moda geçildi",
 
   // Community
   communityTitle: "Topluluk",
   communityHint:
-    "Sorular sormak, sorunları bildirmek ve diğer Hermes kullanıcılarıyla sohbet etmek için Discord kanalımıza katılın.",
+    "Sorular sormak, sorunları bildirmek ve diğer Nastech kullanıcılarıyla sohbet etmek için Discord kanalımıza katılın.",
   joinDiscord: "Discord Kanalına Katıl",
 
   // SSH & Server Config
   modeSsh: "SSH Tüneli",
   modeSshHint:
-    "SSH üzerinden uzak bir Hermes'e tünel oluşturun — açık bağlantı noktası veya API anahtarı gerekmez.",
+    "SSH üzerinden uzak bir Nastech'e tünel oluşturun — açık bağlantı noktası veya API anahtarı gerekmez.",
   sessionDisabledTitle:
     "Oturum geçmişi devre dışı — API_SERVER_KEY ayarlanmadı",
   sessionDisabledDesc:
@@ -164,15 +164,15 @@ export default {
   generating: "Üretiliyor…",
   remoteEnvTitle: "Uzak sunucuda API_SERVER_KEY değerini ayarlayın",
   remoteEnvSshDesc:
-    "SSH modu: uzak sunucudaki ~/.hermes/profiles/<profile>/.env dosyasına API_SERVER_KEY=<anahtarınız> ekleyin, ardından oradaki gateway'i yeniden başlatın.",
+    "SSH modu: uzak sunucudaki ~/.nastech/profiles/<profile>/.env dosyasına API_SERVER_KEY=<anahtarınız> ekleyin, ardından oradaki gateway'i yeniden başlatın.",
   remoteEnvDesc:
-    "Uzak mod: uzak Hermes sunucunuzdaki .env dosyasına API_SERVER_KEY=<anahtarınız> ekleyin, ardından gateway'i yeniden başlatın.",
+    "Uzak mod: uzak Nastech sunucunuzdaki .env dosyasına API_SERVER_KEY=<anahtarınız> ekleyin, ardından gateway'i yeniden başlatın.",
   sshHost: "SSH Sunucusu",
   sshPort: "SSH Portu",
   sshUsername: "Kullanıcı Adı",
   sshKeyPath: "Özel Anahtar Yolu",
   sshKeyPathOptional: "(isteğe bağlı, varsayılan ~/.ssh/id_rsa)",
-  sshRemotePort: "Uzak Hermes Portu",
+  sshRemotePort: "Uzak Nastech Portu",
   sshRemotePortDefault: "(varsayılan 8642)",
   sshHint:
     "Parola istemi olmadan ssh {{cmd}} komutunu çalıştırabildiğinizden emin olun. İlk bağlantı ana bilgisayar anahtarına güvenir ve bunu ~/.ssh/known_hosts dosyasına kaydeder; bu anahtar daha sonra değişirse SSH bağlantıyı reddedecektir.",
@@ -183,17 +183,17 @@ export default {
   connectSsh: "SSH ile Bağlan",
   sshTitle: "SSH ile Bağlan",
   sshSubtitle:
-    "SSH üzerinden uzak bir Hermes'e tünel oluşturun — açık bağlantı noktası veya API anahtarı gerekmez.",
+    "SSH üzerinden uzak bir Nastech'e tünel oluşturun — açık bağlantı noktası veya API anahtarı gerekmez.",
   sshHostPlaceholder: "192.168.1.100 veya sunucum.local",
-  sshUsernamePlaceholder: "hermes",
+  sshUsernamePlaceholder: "nastech",
   sshErrorRequired: "Sunucu ve kullanıcı adı gereklidir.",
   sshErrorConnection:
-    "SSH üzerinden bağlanılamadı veya uzaktaki Hermes'e ulaşılamadı. Şunlardan emin olun:\n• SSH anahtarı doğru (veya varsayılan ~/.ssh/id_rsa çalışıyor)\n• Uzak sunucuda Hermes gateway'i çalışıyor\n• Uzak port doğru (varsayılan 8642)",
+    "SSH üzerinden bağlanılamadı veya uzaktaki Nastech'e ulaşılamadı. Şunlardan emin olun:\n• SSH anahtarı doğru (veya varsayılan ~/.ssh/id_rsa çalışıyor)\n• Uzak sunucuda Nastech gateway'i çalışıyor\n• Uzak port doğru (varsayılan 8642)",
   sshErrorFailed: "SSH bağlantı testi başarısız oldu: {{msg}}",
   sshErrorFailedSimple: "SSH bağlantı testi başarısız oldu.",
   remoteErrorUrl: "Lütfen bir URL girin.",
   remoteErrorConnection:
-    "Bu URL'deki Hermes'e ulaşılamadı. URL'yi ve API anahtarını kontrol edin.\n\nSunucu kimlik doğrulaması gerektirmeyen istekleri kabul ediyorsa (örn. localhost'a SSH tüneli üzerinden) anahtarı boş bırakın.",
+    "Bu URL'deki Nastech'e ulaşılamadı. URL'yi ve API anahtarını kontrol edin.\n\nSunucu kimlik doğrulaması gerektirmeyen istekleri kabul ediyorsa (örn. localhost'a SSH tüneli üzerinden) anahtarı boş bırakın.",
   remoteErrorFailed: "Bağlantı testi başarısız oldu.",
   sshSuccess: "SSH tüneli bağlandı!",
   sshErrorRequiredSimple: "Sunucu ve kullanıcı adı gereklidir",

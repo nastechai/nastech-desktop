@@ -75,7 +75,7 @@ export default {
   categoryAgent: "Agente",
   categoryTools: "Herramientas",
   categoryInfo: "Información",
-  noUsageData: "Todavía no hay datos de uso. Envía primero un mensaje.",
+  nastechaiageData: "Todavía no hay datos de uso. Envía primero un mensaje.",
   media: {
     open: "Abrir",
     saveAs: "Guardar como…",
@@ -104,7 +104,7 @@ export default {
     model: "Mostrar o cambiar el modelo actual",
     memory: "Mostrar la memoria del agente",
     persona: "Mostrar la personalidad actual",
-    version: "Mostrar la versión de Hermes",
+    version: "Mostrar la versión de Nastech",
   },
   queued: "{{count}} mensaje(s) en cola — se enviará cuando el agente termine",
   queuedCancel: "Quitar de la cola",

@@ -11,7 +11,7 @@ import {
   testMessagingPlatformStatus,
   validateMessagingPlatformUpdate,
 } from "../shared/messaging-platforms";
-import { getApiUrl, getRemoteAuthHeader } from "./hermes";
+import { getApiUrl, getRemoteAuthHeader } from "./nastech";
 
 export function buildDesktopMessagingPlatforms(
   env: Record<string, string>,
@@ -52,7 +52,7 @@ export function readLocalGatewayPlatformStates(
       readFileSync(statePath, "utf-8"),
     ) as GatewayStateFile;
     // The caller already passed the local gateway liveness check. Avoid doing
-    // another synchronous process lookup here; on Windows that can block the
+    // another synchronastechaiprocess lookup here; on Windows that can block the
     // Electron main process during the Gateway screen's refresh loop.
     if (parsed.gateway_state && parsed.gateway_state !== "running") return {};
     const platforms = parsed.platforms ?? {};

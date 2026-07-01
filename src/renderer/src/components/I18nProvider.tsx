@@ -12,7 +12,7 @@ import { I18nContext, type I18nContextValue } from "./I18nContext";
 
 void sharedI18n.use(initReactI18next);
 
-const STORAGE_KEY = "hermes-locale";
+const STORAGE_KEY = "nastech-locale";
 
 // Mirror the whole UI for right-to-left languages (e.g. Hebrew) by
 // setting the document's dir/lang. Kept in sync with the active locale.
@@ -46,7 +46,7 @@ export function I18nProvider({
 }): React.JSX.Element {
   const [locale, setLocaleState] = useState<AppLocale>(initialLocale);
   const [mainLocaleLoaded, setMainLocaleLoaded] = useState(
-    () => !window.hermesAPI?.getLocale,
+    () => !window.nastechAPI?.getLocale,
   );
   const userSelectedLocale = useRef(false);
 
@@ -57,7 +57,7 @@ export function I18nProvider({
 
   useEffect(() => {
     let cancelled = false;
-    const getMainLocale = window.hermesAPI?.getLocale;
+    const getMainLocale = window.nastechAPI?.getLocale;
 
     if (!getMainLocale) {
       return;
@@ -89,7 +89,7 @@ export function I18nProvider({
       setSharedLocale(locale);
     }
     applyDocumentLocale(locale);
-    void window.hermesAPI?.setLocale?.(locale).catch(() => {
+    void window.nastechAPI?.setLocale?.(locale).catch(() => {
       /* ignore */
     });
     try {

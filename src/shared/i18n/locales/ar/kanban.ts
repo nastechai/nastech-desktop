@@ -19,7 +19,7 @@ export default {
 
   // Remote-mode unsupported notice
   remoteUnsupportedTitle:
-    "يتطلب كانبان تثبيت Hermes محلي أو وضع نفق SSH.",
+    "يتطلب كانبان تثبيت Nastech محلي أو وضع نفق SSH.",
   remoteUnsupportedHint:
     "الوضع البعيد العادي (HTTP + مفتاح API) لا يعرض API كانبان بعد. انتقل إلى الوضع المحلي أو نفق SSH في الإعدادات لإدارة اللوحة.",
 

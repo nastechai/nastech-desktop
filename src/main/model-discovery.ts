@@ -6,8 +6,8 @@
  * Providers UI Model field and the Models page Add/Edit dialog so users
  * don't have to type the exact id from memory.
  *
- * Upstream `hermes-agent` has an equivalent helper at
- * ``hermes_cli/models.py::fetch_api_models`` used by the TUI's /model
+ * Upstream `nastech-agent` has an equivalent helper at
+ * ``nastech_cli/models.py::fetch_api_models`` used by the TUI's /model
  * picker; this mirrors that flow on the desktop side without going
  * through the Python CLI.
  */
@@ -21,9 +21,9 @@ import { readEnv, getModelContextLengthOverride } from "./config";
 import { profileHome } from "./utils";
 import {
   expectedEnvKeyForModel,
-  HERMES_PYTHON,
-  HERMES_REPO,
-  HERMES_HOME,
+  NASTECH_PYTHON,
+  NASTECH_REPO,
+  NASTECH_HOME,
   getEnhancedPath,
 } from "./installer";
 // PROVIDER_BASE_URLS lives in its own module so `config.ts` can use the
@@ -46,9 +46,9 @@ const NON_DISCOVERABLE_PROVIDERS = new Set<string>([
 ]);
 
 /** OAuth/subscription providers — no static-key `/v1/models` endpoint.
- *  Their model lists come from hermes-agent's `provider_model_ids`
+ *  Their model lists come from nastech-agent's `provider_model_ids`
  *  (live + account-aware for Codex), reached via a short Python call.
- *  `nous` is included here since the desktop now exposes its OAuth
+ *  `nastechai` is included here since the desktop now exposes its OAuth
  *  sign-in surface (issue #367). */
 const OAUTH_DISCOVERY_PROVIDERS = new Set<string>([
   "openai-codex",
@@ -56,11 +56,11 @@ const OAUTH_DISCOVERY_PROVIDERS = new Set<string>([
   "qwen-oauth",
   "google-gemini-cli",
   "minimax-oauth",
-  "nous",
+  "nastechai",
 ]);
 
-/** Curated fallback model lists, mirrored from hermes-agent's
- *  `hermes_cli/models.py` (`_PROVIDER_MODELS`) and `codex_models.py`
+/** Curated fallback model lists, mirrored from nastech-agent's
+ *  `nastech_cli/models.py` (`_PROVIDER_MODELS`) and `codex_models.py`
  *  (`DEFAULT_CODEX_MODELS`). Used only when the Python call below is
  *  unavailable (agent not installed, import error, timeout). The live
  *  call is always preferred — these will drift as new models ship. */
@@ -90,24 +90,24 @@ const OAUTH_PROVIDER_CURATED: Record<string, string[]> = {
   "qwen-oauth": [],
 };
 
-// One-liner that prints hermes-agent's model list for a provider as a
+// One-liner that prints nastech-agent's model list for a provider as a
 // JSON array. `provider_model_ids` does the heavy lifting — curated
 // lists for most, plus a live account-aware query for openai-codex.
 const PROVIDER_MODELS_SNIPPET =
-  "import json,sys; from hermes_cli.models import provider_model_ids; " +
+  "import json,sys; from nastech_cli.models import provider_model_ids; " +
   "print(json.dumps(list(provider_model_ids(sys.argv[1]))))";
 
-/** Ask hermes-agent's `provider_model_ids` for a provider's models by
+/** Ask nastech-agent's `provider_model_ids` for a provider's models by
  *  running a short Python snippet against the bundled venv. Returns the
  *  parsed list, or null on any failure (so the caller can fall back). */
 function runProviderModelIdsPython(provider: string): Promise<string[] | null> {
   return new Promise((resolve) => {
     execFile(
-      HERMES_PYTHON,
+      NASTECH_PYTHON,
       ["-c", PROVIDER_MODELS_SNIPPET, provider],
       {
-        cwd: HERMES_REPO,
-        env: { ...process.env, PATH: getEnhancedPath(), HERMES_HOME },
+        cwd: NASTECH_REPO,
+        env: { ...process.env, PATH: getEnhancedPath(), NASTECH_HOME },
         timeout: 20_000,
         windowsHide: true,
       },
@@ -131,7 +131,7 @@ function runProviderModelIdsPython(provider: string): Promise<string[] | null> {
   });
 }
 
-/** Resolve an OAuth provider's models: hermes-agent's live list first,
+/** Resolve an OAuth provider's models: nastech-agent's live list first,
  *  curated fallback when that's unavailable. */
 async function discoverOAuthModels(provider: string): Promise<string[]> {
   const live = await runProviderModelIdsPython(provider);
@@ -140,18 +140,18 @@ async function discoverOAuthModels(provider: string): Promise<string[]> {
 }
 
 /**
- * Fetch the Nous Portal `/v1/models` catalogue with the OAuth token
+ * Fetch the Nastechai Portal `/v1/models` catalogue with the OAuth token
  * stored in `auth.json`, and return the IDs of models whose prompt +
  * completion pricing are both zero — i.e. the free tier. Issue #367
- * found that a free-subscription user picking the default Nous model
- * (Hermes-4-405B) gets a billing error. Surfacing free models in the
+ * found that a free-subscription user picking the default Nastechai model
+ * (Nastech-4-405B) gets a billing error. Surfacing free models in the
  * autocomplete makes the right choice discoverable.
  *
  * Returns [] on any failure (no token, no inference_base_url, HTTP
  * error, parse error). Best-effort enrichment — never blocks the
  * main discovery call.
  */
-async function fetchNousFreeModelIds(
+async function fetchNastechaiFreeModelIds(
   profile: string | undefined,
 ): Promise<string[]> {
   try {
@@ -159,11 +159,11 @@ async function fetchNousFreeModelIds(
     if (!existsSync(authPath)) return [];
     const auth = JSON.parse(readFileSync(authPath, "utf-8")) as {
       providers?: {
-        nous?: { access_token?: string; inference_base_url?: string };
+        nastechai?: { access_token?: string; inference_base_url?: string };
       };
     };
-    const token = (auth.providers?.nous?.access_token || "").trim();
-    const base = (auth.providers?.nous?.inference_base_url || "").trim();
+    const token = (auth.providers?.nastechai?.access_token || "").trim();
+    const base = (auth.providers?.nastechai?.inference_base_url || "").trim();
     if (!token || !base) return [];
 
     const url = `${base.replace(/\/+$/, "")}/models`;
@@ -503,7 +503,7 @@ export interface DiscoverModelsResult {
   /** ``true`` when the result came from the in-memory cache. */
   cached: boolean;
   /** Subset of `models` flagged as free (no cost per token). Populated
-   *  for providers whose catalog exposes pricing — Nous Portal today,
+   *  for providers whose catalog exposes pricing — Nastechai Portal today,
    *  others as we add them. Empty when no pricing info is available
    *  (everything is treated as paid by default in the UI). */
   freeModels?: string[];
@@ -520,7 +520,7 @@ export async function discoverProviderModels(
   const lowerProvider = (provider || "").trim().toLowerCase();
 
   // OAuth/subscription providers don't have a static-key /v1/models
-  // endpoint — route them through hermes-agent's provider_model_ids.
+  // endpoint — route them through nastech-agent's provider_model_ids.
   if (OAUTH_DISCOVERY_PROVIDERS.has(lowerProvider)) {
     const hit = fromCache(lowerProvider, "");
     if (hit) {
@@ -536,15 +536,15 @@ export async function discoverProviderModels(
     }
     const models = await discoverOAuthModels(lowerProvider);
     setCache(lowerProvider, "", models);
-    // Nous Portal exposes pricing in its catalog — enrich with the
+    // Nastechai Portal exposes pricing in its catalog — enrich with the
     // subset of models that are free, so the renderer can badge them.
     // Other OAuth providers have no equivalent yet.
     let freeModels: string[] = [];
-    if (lowerProvider === "nous") {
-      const allFree = await fetchNousFreeModelIds(profile);
+    if (lowerProvider === "nastechai") {
+      const allFree = await fetchNastechaiFreeModelIds(profile);
       // Keep only the free IDs that are actually in the curated list
       // we're surfacing — avoids confusing the user with names that
-      // wouldn't autocomplete anyway. If hermes-agent's list misses
+      // wouldn't autocomplete anyway. If nastech-agent's list misses
       // some free ones, fall back to the full live list.
       const inCurated = allFree.filter((id) => models.includes(id));
       freeModels = inCurated.length > 0 ? inCurated : allFree;

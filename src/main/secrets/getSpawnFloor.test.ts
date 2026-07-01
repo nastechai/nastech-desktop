@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // cache + MIN_SPAWN_INTERVAL floor, but the single-key get() path called
 // `provider.get()` directly. The consumer-wiring PR resolves keys PER KEY at
 // gateway-spawn time, so a caller loop (or a buggy/compromised renderer) could
-// spawn the command helper once per call — each a SYNCHRONOUS `/bin/sh -c` of
+// spawn the command helper once per call — each a SYNCHRONASTECHAI`/bin/sh -c` of
 // up to 3s on the Electron main process, wedging the UI.
 //
 // The fix: route getSecret() through getSecretSafe(), a per-(profile,key) hard

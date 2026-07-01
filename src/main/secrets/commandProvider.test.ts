@@ -206,7 +206,7 @@ describe("CommandSecretsProvider", () => {
     mockedGetConfigValue.mockReset();
   });
   afterEach(() => {
-    delete process.env.HERMES_TEST_MARKER;
+    delete process.env.NASTECH_TEST_MARKER;
   });
 
   it("returns null when no command is configured", () => {
@@ -219,25 +219,25 @@ describe("CommandSecretsProvider", () => {
     expect(provider.get("SOME_KEY")).toBe("resolved-value");
   });
 
-  it("passes the requested key via $HERMES_SECRET_KEY, not the shell string", () => {
+  it("passes the requested key via $NASTECH_SECRET_KEY, not the shell string", () => {
     // The command echoes the env var; if the key were interpolated into the
     // command string this would differ. It must arrive as data via the env.
-    mockedGetConfigValue.mockReturnValue('printf "%s" "$HERMES_SECRET_KEY"');
+    mockedGetConfigValue.mockReturnValue('printf "%s" "$NASTECH_SECRET_KEY"');
     expect(provider.get("MY_LOOKUP_KEY")).toBe("MY_LOOKUP_KEY");
   });
 
   it("is injection-safe: a hostile key name cannot execute", () => {
     // If the key were interpolated into the shell, this would try to run `id`.
     // Because it's passed as data, the command just echoes the literal string.
-    mockedGetConfigValue.mockReturnValue('printf "%s" "$HERMES_SECRET_KEY"');
+    mockedGetConfigValue.mockReturnValue('printf "%s" "$NASTECH_SECRET_KEY"');
     const hostile = '"; id; echo "';
     expect(provider.get(hostile)).toBe(hostile);
   });
 
   it("does not let a hostile key name run a side-effect command", () => {
     // A command that would only set the marker if the injected payload executed.
-    mockedGetConfigValue.mockReturnValue('printf "%s" "$HERMES_SECRET_KEY"');
-    const hostile = "$(touch /tmp/hermes-injection-canary-should-not-exist)";
+    mockedGetConfigValue.mockReturnValue('printf "%s" "$NASTECH_SECRET_KEY"');
+    const hostile = "$(touch /tmp/nastech-injection-canary-should-not-exist)";
     const out = provider.get(hostile);
     // The literal string is echoed back; the subshell never ran.
     expect(out).toBe(hostile);

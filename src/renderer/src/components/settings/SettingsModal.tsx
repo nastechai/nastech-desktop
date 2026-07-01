@@ -33,7 +33,7 @@ export type SettingsSection =
   | "community"
   | "logs";
 
-type NavGroup = "general" | "hermes";
+type NavGroup = "general" | "nastech";
 
 /** Left-nav sections, grouped. Each renders into the right-hand content pane. */
 const SETTINGS_NAV: ReadonlyArray<{
@@ -72,15 +72,15 @@ const SETTINGS_NAV: ReadonlyArray<{
     labelKey: "settings.nav.data",
     Icon: Database,
   },
-  { group: "hermes", id: "about", labelKey: "settings.nav.about", Icon: Info },
+  { group: "nastech", id: "about", labelKey: "settings.nav.about", Icon: Info },
   {
-    group: "hermes",
+    group: "nastech",
     id: "community",
     labelKey: "settings.nav.community",
     Icon: Users,
   },
   {
-    group: "hermes",
+    group: "nastech",
     id: "logs",
     labelKey: "settings.nav.logs",
     Icon: FileText,
@@ -89,13 +89,13 @@ const SETTINGS_NAV: ReadonlyArray<{
 
 const NAV_GROUP_ORDER: { id: NavGroup; labelKey: string }[] = [
   { id: "general", labelKey: "settings.nav.groups.general" },
-  { id: "hermes", labelKey: "settings.nav.groups.hermes" },
+  { id: "nastech", labelKey: "settings.nav.groups.nastech" },
 ];
 
 /** Map a `/settings <name>` argument (and legacy anchor names) to a nav id. */
 function resolveSection(name?: string): SettingsSection {
   const key = (name || "").trim().toLowerCase();
-  if (key === "hermesagent") return "about";
+  if (key === "nastechagent") return "about";
   // Network merged into Connection — keep the old `/settings network` working.
   if (key === "network") return "connection";
   const match = SETTINGS_NAV.find((s) => s.id === key);

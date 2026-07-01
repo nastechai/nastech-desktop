@@ -13,12 +13,12 @@ let testHome: string;
 
 async function loadModels(): Promise<typeof import("../src/main/models")> {
   vi.resetModules();
-  vi.stubEnv("HERMES_HOME", testHome);
+  vi.stubEnv("NASTECH_HOME", testHome);
   return import("../src/main/models");
 }
 
 beforeEach(() => {
-  testHome = mkdtempSync(join(tmpdir(), "hermes-models-ctx-"));
+  testHome = mkdtempSync(join(tmpdir(), "nastech-models-ctx-"));
 });
 
 afterEach(() => {

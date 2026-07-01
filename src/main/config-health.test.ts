@@ -35,7 +35,7 @@ vi.mock("./utils", async () => {
   return {
     ...actual,
     profilePaths: vi.fn((profile?: string) => ({
-      home: "/fake/home/.hermes",
+      home: "/fake/home/.nastech",
       // Use a real checkout file so the config-existence gate stays true
       // even when another test imports config-health before this fs mock is
       // installed in the worker.

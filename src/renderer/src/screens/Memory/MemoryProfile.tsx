@@ -22,7 +22,7 @@ export function MemoryProfile({
 
   async function handleSave(): Promise<void> {
     setError("");
-    const result = await window.hermesAPI.writeUserProfile(
+    const result = await window.nastechAPI.writeUserProfile(
       userContent,
       profile,
     );

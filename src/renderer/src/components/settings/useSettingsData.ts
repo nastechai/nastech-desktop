@@ -28,9 +28,9 @@ export type { RemoteChatTransport, TransportProbe };
 // eslint-disable-next-line @typescript-eslint/explicit-function-return-type
 export function useSettingsData(profile?: string) {
   const { t } = useI18n();
-  const [hermesHome, setHermesHome] = useState("");
+  const [nastechHome, setNastechHome] = useState("");
 
-  const [hermesVersion, setHermesVersion] = useState<string | null>(null);
+  const [nastechVersion, setNastechVersion] = useState<string | null>(null);
   const [appVersion, setAppVersion] = useState("");
   const [doctorOutput, setDoctorOutput] = useState<string | null>(null);
   const [doctorRunning, setDoctorRunning] = useState(false);
@@ -51,7 +51,7 @@ export function useSettingsData(profile?: string) {
     cachedClaw?.path ?? null,
   );
   const [migrationDismissed, setMigrationDismissed] = useState(
-    () => localStorage.getItem("hermes-openclaw-dismissed") === "true",
+    () => localStorage.getItem("nastech-openclaw-dismissed") === "true",
   );
   const [migrating, setMigrating] = useState(false);
   const [migrationLog, setMigrationLog] = useState("");
@@ -117,7 +117,7 @@ export function useSettingsData(profile?: string) {
   );
 
   // Desktop app (Electron) auto-update — a *separate* update channel from the
-  // Hermes Agent engine update above: this ships the desktop shell itself via
+  // Nastech Agent engine update above: this ships the desktop shell itself via
   // electron-updater / GitHub releases. Mirrors the sidebar-footer updater so
   // the About pane can check/download/restart on its own.
   const [desktopUpdateState, setDesktopUpdateState] = useState<
@@ -143,21 +143,21 @@ export function useSettingsData(profile?: string) {
 
   const loadConfig = useCallback(async (): Promise<void> => {
     const requestId = ++loadConfigRequestRef.current;
-    setHermesHome("");
-    setHermesVersion(null);
+    setNastechHome("");
+    setNastechVersion(null);
 
     // Load fast config first (cached in main process)
     const [aVersion, conn, keyStatus, autoUpgrade] = await Promise.all([
-      window.hermesAPI.getAppVersion(),
-      window.hermesAPI.getConnectionConfig(),
-      window.hermesAPI.getApiServerKeyStatus(profile),
-      window.hermesAPI.getAutoUpgradeEnabled(),
+      window.nastechAPI.getAppVersion(),
+      window.nastechAPI.getConnectionConfig(),
+      window.nastechAPI.getApiServerKeyStatus(profile),
+      window.nastechAPI.getAutoUpgradeEnabled(),
     ]);
 
     if (requestId !== loadConfigRequestRef.current) return;
 
     const cacheKey = versionCacheKey(conn, profile);
-    setHermesVersion(getCachedVersion(cacheKey));
+    setNastechVersion(getCachedVersion(cacheKey));
     setAppVersion(aVersion);
     setConnMode(conn.mode);
     setConnRemoteUrl(conn.remoteUrl);
@@ -178,13 +178,13 @@ export function useSettingsData(profile?: string) {
     connLoaded.current = true;
 
     const homeResult = await Promise.resolve()
-      .then(() => window.hermesAPI.getHermesHome(profile))
+      .then(() => window.nastechAPI.getNastechHome(profile))
       .then(
         (value) => ({ status: "fulfilled" as const, value }),
         (reason) => ({ status: "rejected" as const, reason }),
       );
     const versionResult = await Promise.resolve()
-      .then(() => window.hermesAPI.getHermesVersion())
+      .then(() => window.nastechAPI.getNastechVersion())
       .then(
         (value) => ({ status: "fulfilled" as const, value }),
         (reason) => ({ status: "rejected" as const, reason }),
@@ -192,29 +192,29 @@ export function useSettingsData(profile?: string) {
 
     if (requestId !== loadConfigRequestRef.current) return;
 
-    setHermesHome(homeResult.status === "fulfilled" ? homeResult.value : "");
+    setNastechHome(homeResult.status === "fulfilled" ? homeResult.value : "");
     const version =
       versionResult.status === "fulfilled" ? versionResult.value : null;
-    setHermesVersion(version);
+    setNastechVersion(version);
     if (version) setCachedVersion(cacheKey, version);
 
     // Load network settings from config.yaml
-    window.hermesAPI.getConfig("network.force_ipv4", profile).then((v) => {
+    window.nastechAPI.getConfig("network.force_ipv4", profile).then((v) => {
       setForceIpv4(v === "true" || v === "True");
     });
-    window.hermesAPI.getConfig("network.proxy", profile).then((v) => {
+    window.nastechAPI.getConfig("network.proxy", profile).then((v) => {
       const loadedProxy = v || "";
       setHttpProxy(loadedProxy);
       httpProxyRef.current = loadedProxy;
       savedHttpProxyRef.current = loadedProxy.trim();
     });
 
-    if (localStorage.getItem("hermes-openclaw-dismissed") !== "true") {
-      window.hermesAPI.checkOpenClaw().then((claw) => {
+    if (localStorage.getItem("nastech-openclaw-dismissed") !== "true") {
+      window.nastechAPI.checkOpenClaw().then((claw) => {
         setOpenclawFound(claw.found);
         setOpenclawPath(claw.path);
         try {
-          localStorage.setItem("hermes-openclaw-cache", JSON.stringify(claw));
+          localStorage.setItem("nastech-openclaw-cache", JSON.stringify(claw));
         } catch {
           /* ignore */
         }
@@ -227,7 +227,7 @@ export function useSettingsData(profile?: string) {
   }, [loadConfig]);
 
   useEffect(() => {
-    const unsubscribe = window.hermesAPI.onConnectionConfigChanged(() => {
+    const unsubscribe = window.nastechAPI.onConnectionConfigChanged(() => {
       void loadConfig();
     });
     return unsubscribe;
@@ -236,24 +236,24 @@ export function useSettingsData(profile?: string) {
   // Track desktop-app update lifecycle events (the same ones the sidebar-footer
   // upgrade button listens to) so the About pane reflects live progress.
   useEffect(() => {
-    const cleanupAvailable = window.hermesAPI.onUpdateAvailable((info) => {
+    const cleanupAvailable = window.nastechAPI.onUpdateAvailable((info) => {
       setDesktopUpdateState("available");
       setDesktopUpdateVersion(info.version);
       setDesktopUpdateError(null);
     });
-    const cleanupProgress = window.hermesAPI.onUpdateDownloadProgress(
+    const cleanupProgress = window.nastechAPI.onUpdateDownloadProgress(
       (info) => {
         setDesktopUpdateState("downloading");
         setDesktopUpdatePercent(info.percent);
         setDesktopUpdateError(null);
       },
     );
-    const cleanupDownloaded = window.hermesAPI.onUpdateDownloaded(() => {
+    const cleanupDownloaded = window.nastechAPI.onUpdateDownloaded(() => {
       setDesktopUpdateState("ready");
       setDesktopUpdatePercent(null);
       setDesktopUpdateError(null);
     });
-    const cleanupError = window.hermesAPI.onUpdateError((message) => {
+    const cleanupError = window.nastechAPI.onUpdateError((message) => {
       setDesktopUpdateState("error");
       setDesktopUpdateError(message);
     });
@@ -269,7 +269,7 @@ export function useSettingsData(profile?: string) {
     setDesktopUpdateState("checking");
     setDesktopUpdateError(null);
     try {
-      const version = await window.hermesAPI.checkForUpdates();
+      const version = await window.nastechAPI.checkForUpdates();
       if (version) {
         setDesktopUpdateState("available");
         setDesktopUpdateVersion(version);
@@ -284,7 +284,7 @@ export function useSettingsData(profile?: string) {
 
   async function handleDesktopUpdate(): Promise<void> {
     if (desktopUpdateState === "ready") {
-      await window.hermesAPI.installUpdate();
+      await window.nastechAPI.installUpdate();
       return;
     }
     // "available" or "error" → (re)start the download. Set downloading state
@@ -293,7 +293,7 @@ export function useSettingsData(profile?: string) {
     setDesktopUpdatePercent(null);
     setDesktopUpdateError(null);
     try {
-      const ok = await window.hermesAPI.downloadUpdate();
+      const ok = await window.nastechAPI.downloadUpdate();
       if (!ok) setDesktopUpdateState("error");
     } catch (err) {
       setDesktopUpdateError(err instanceof Error ? err.message : String(err));
@@ -304,7 +304,7 @@ export function useSettingsData(profile?: string) {
   const saveHttpProxy = useCallback(async (): Promise<void> => {
     const trimmed = httpProxyRef.current.trim();
     if (trimmed === savedHttpProxyRef.current) return;
-    await window.hermesAPI.setConfig("network.proxy", trimmed, profile);
+    await window.nastechAPI.setConfig("network.proxy", trimmed, profile);
     savedHttpProxyRef.current = trimmed;
     setNetworkSaved(true);
     setTimeout(() => setNetworkSaved(false), 2000);
@@ -332,12 +332,12 @@ export function useSettingsData(profile?: string) {
     setMigrationLog("");
     setMigrationResult(null);
 
-    const cleanup = window.hermesAPI.onInstallProgress((p) => {
+    const cleanup = window.nastechAPI.onInstallProgress((p) => {
       setMigrationLog(p.log);
     });
 
     try {
-      const result = await window.hermesAPI.runClawMigrate();
+      const result = await window.nastechAPI.runClawMigrate();
       cleanup();
       if (result.success) {
         setMigrationResult(t("settings.migrationComplete"));
@@ -358,7 +358,7 @@ export function useSettingsData(profile?: string) {
   }
 
   function handleDismissMigration(): void {
-    localStorage.setItem("hermes-openclaw-dismissed", "true");
+    localStorage.setItem("nastech-openclaw-dismissed", "true");
     setMigrationDismissed(true);
   }
 
@@ -376,7 +376,7 @@ export function useSettingsData(profile?: string) {
   }
 
   async function saveSshConnectionMode(): Promise<void> {
-    await window.hermesAPI.setSshConfig(
+    await window.nastechAPI.setSshConfig(
       sshHost.trim(),
       parseInt(sshPort, 10) || 22,
       sshUser.trim(),
@@ -414,7 +414,7 @@ export function useSettingsData(profile?: string) {
     }));
 
     try {
-      const status = await window.hermesAPI.dashboardStatus(profile);
+      const status = await window.nastechAPI.dashboardStatus(profile);
       if (status.running && status.connection?.baseUrl) {
         setTransportProbe({
           label:
@@ -458,7 +458,7 @@ export function useSettingsData(profile?: string) {
       await saveSshConnectionMode();
     } else {
       const apiKey = getConnectionApiKeyForSave();
-      await window.hermesAPI.setConnectionConfig(
+      await window.nastechAPI.setConnectionConfig(
         connMode,
         connRemoteUrl,
         apiKey,
@@ -475,7 +475,7 @@ export function useSettingsData(profile?: string) {
         }
       }
     }
-    await window.hermesAPI.setConnectionChatTransports(
+    await window.nastechAPI.setConnectionChatTransports(
       remoteChatTransport,
       sshChatTransport,
     );
@@ -496,7 +496,7 @@ export function useSettingsData(profile?: string) {
     } else {
       setSshChatTransport(transport);
     }
-    await window.hermesAPI.setConnectionChatTransports(nextRemote, nextSsh);
+    await window.nastechAPI.setConnectionChatTransports(nextRemote, nextSsh);
     setConnStatus("Saved");
     setTimeout(() => setConnStatus(null), 2000);
     void refreshTransportProbe();
@@ -510,7 +510,7 @@ export function useSettingsData(profile?: string) {
       }
       setConnTesting(true);
       setConnStatus(null);
-      const ok = await window.hermesAPI.testSshConnection(
+      const ok = await window.nastechAPI.testSshConnection(
         sshHost.trim(),
         parseInt(sshPort, 10) || 22,
         sshUser.trim(),
@@ -529,7 +529,7 @@ export function useSettingsData(profile?: string) {
       }
       setConnTesting(true);
       setConnStatus(null);
-      const ok = await window.hermesAPI.testRemoteConnection(
+      const ok = await window.nastechAPI.testRemoteConnection(
         url,
         getConnectionApiKeyForSave(),
       );
@@ -544,7 +544,7 @@ export function useSettingsData(profile?: string) {
 
   async function handleSwitchToLocal(): Promise<void> {
     setConnMode("local");
-    await window.hermesAPI.setConnectionConfig(
+    await window.nastechAPI.setConnectionConfig(
       "local",
       connRemoteUrl.trim(),
       undefined,
@@ -559,12 +559,12 @@ export function useSettingsData(profile?: string) {
     if (!connLoaded.current) return;
 
     const apiKey = getConnectionApiKeyForSave();
-    await window.hermesAPI.setConnectionConfig(
+    await window.nastechAPI.setConnectionConfig(
       "remote",
       connRemoteUrl.trim(),
       apiKey,
     );
-    await window.hermesAPI.setConnectionChatTransports(
+    await window.nastechAPI.setConnectionChatTransports(
       remoteChatTransport,
       sshChatTransport,
     );
@@ -589,7 +589,7 @@ export function useSettingsData(profile?: string) {
     setConnMode("ssh");
     if (!connLoaded.current) return;
     await saveSshConnectionMode();
-    await window.hermesAPI.setConnectionChatTransports(
+    await window.nastechAPI.setConnectionChatTransports(
       remoteChatTransport,
       sshChatTransport,
     );
@@ -602,7 +602,7 @@ export function useSettingsData(profile?: string) {
   async function handleBackup(): Promise<void> {
     setBackingUp(true);
     setBackupResult(null);
-    const result = await window.hermesAPI.runHermesBackup(profile);
+    const result = await window.nastechAPI.runNastechBackup(profile);
     setBackingUp(false);
     if (result.success) {
       setBackupResult(`Backup created: ${result.path || "success"}`);
@@ -620,8 +620,8 @@ export function useSettingsData(profile?: string) {
       if (!file) return;
       setImporting(true);
       setImportResult(null);
-      const filePath = window.hermesAPI.getPathForFile(file);
-      const result = await window.hermesAPI.runHermesImport(filePath, profile);
+      const filePath = window.nastechAPI.getPathForFile(file);
+      const result = await window.nastechAPI.runNastechImport(filePath, profile);
       setImporting(false);
       if (result.success) {
         setImportResult(t("settings.migrationComplete"));
@@ -633,7 +633,7 @@ export function useSettingsData(profile?: string) {
   }
 
   async function loadLogs(): Promise<void> {
-    const result = await window.hermesAPI.readLogs(logFile, 300);
+    const result = await window.nastechAPI.readLogs(logFile, 300);
     setLogContent(result.content);
     setLogPath(result.path);
   }
@@ -641,7 +641,7 @@ export function useSettingsData(profile?: string) {
   async function handleDoctor(): Promise<void> {
     setDoctorRunning(true);
     setDoctorOutput(null);
-    const output = await window.hermesAPI.runHermesDoctor();
+    const output = await window.nastechAPI.runNastechDoctor();
     setDoctorOutput(output);
     setDoctorRunning(false);
   }
@@ -649,27 +649,27 @@ export function useSettingsData(profile?: string) {
   // Helper to fetch fresh version, clear backend cache, and update localStorage
   function refreshVersion(): void {
     const requestId = ++loadConfigRequestRef.current;
-    setHermesVersion(null);
-    window.hermesAPI
+    setNastechVersion(null);
+    window.nastechAPI
       .getConnectionConfig()
       .then((conn) => {
         const cacheKey = versionCacheKey(conn, profile);
-        return window.hermesAPI.refreshHermesVersion().then((version) => ({
+        return window.nastechAPI.refreshNastechVersion().then((version) => ({
           cacheKey,
           version,
         }));
       })
       .then(({ cacheKey, version }) => {
         if (requestId !== loadConfigRequestRef.current) return;
-        setHermesVersion(version);
+        setNastechVersion(version);
         if (version) setCachedVersion(cacheKey, version);
       });
   }
 
-  async function handleUpdateHermes(): Promise<void> {
+  async function handleUpdateNastech(): Promise<void> {
     setUpdating(true);
     setUpdateResult(null);
-    const result = await window.hermesAPI.runHermesUpdate();
+    const result = await window.nastechAPI.runNastechUpdate();
     setUpdating(false);
     if (result.success) {
       setUpdateResult(t("settings.updateSuccess"));
@@ -683,15 +683,15 @@ export function useSettingsData(profile?: string) {
 
   async function handleAutoUpgradeChange(enabled: boolean): Promise<void> {
     setAutoUpgradeEnabled(enabled);
-    await window.hermesAPI.setAutoUpgradeEnabled(enabled);
+    await window.nastechAPI.setAutoUpgradeEnabled(enabled);
     setAutoUpgradeSaved(true);
     setTimeout(() => setAutoUpgradeSaved(false), 2000);
   }
 
-  // Parse "Hermes Agent v0.7.0 (2026.4.3) Project: ... Python: 3.11.15 OpenAI SDK: 2.30.0 Update available: ..."
+  // Parse "Nastech Agent v0.7.0 (2026.4.3) Project: ... Python: 3.11.15 OpenAI SDK: 2.30.0 Update available: ..."
   const parsedVersion = (() => {
-    if (!hermesVersion) return null;
-    const v = hermesVersion;
+    if (!nastechVersion) return null;
+    const v = nastechVersion;
     const version = v.match(/v([\d.]+)/)?.[1] || "";
     const date = v.match(/\(([\d.]+)\)/)?.[1] || "";
     const python = v.match(/Python:\s*([\d.]+)/)?.[1] || "";
@@ -704,8 +704,8 @@ export function useSettingsData(profile?: string) {
   return {
     profile,
     // version / agent
-    hermesHome,
-    hermesVersion,
+    nastechHome,
+    nastechVersion,
     appVersion,
     parsedVersion,
     doctorOutput,
@@ -719,7 +719,7 @@ export function useSettingsData(profile?: string) {
     dumpRunning,
     setDumpOutput,
     setDumpRunning,
-    handleUpdateHermes,
+    handleUpdateNastech,
     handleDoctor,
     handleAutoUpgradeChange,
     // desktop app (Electron) update — separate channel from the engine update

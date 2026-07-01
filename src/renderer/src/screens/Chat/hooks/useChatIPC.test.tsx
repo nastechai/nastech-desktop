@@ -17,7 +17,7 @@ interface ChatIpcCallbacks {
   usage?: Callback<[string, UsageState]>;
 }
 
-function installHermesApi(callbacks: ChatIpcCallbacks): {
+function installNastechApi(callbacks: ChatIpcCallbacks): {
   getSessionMessages: ReturnType<typeof vi.fn>;
 } {
   const getSessionMessages = vi.fn(async (sessionId: string) => {
@@ -30,7 +30,7 @@ function installHermesApi(callbacks: ChatIpcCallbacks): {
     return [];
   });
 
-  Object.defineProperty(window, "hermesAPI", {
+  Object.defineProperty(window, "nastechAPI", {
     configurable: true,
     value: {
       getSessionMessages,
@@ -79,7 +79,7 @@ function Harness({
   sessionScopeId: string | null;
 }): React.JSX.Element {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [, setHermesSessionId] = useState<string | null>(sessionScopeId);
+  const [, setNastechSessionId] = useState<string | null>(sessionScopeId);
   const [, setToolProgress] = useState<string | null>(null);
   const [, setIsLoading] = useState(false);
   const [, setUsage] = useState<UsageState | null>(null);
@@ -89,7 +89,7 @@ function Harness({
     runId: "run-1",
     sessionScopeId,
     setMessages,
-    setHermesSessionId,
+    setNastechSessionId,
     setToolProgress,
     setIsLoading,
     setUsage,
@@ -105,13 +105,13 @@ function Harness({
 
 afterEach(() => {
   cleanup();
-  Reflect.deleteProperty(window, "hermesAPI");
+  Reflect.deleteProperty(window, "nastechAPI");
 });
 
 describe("useChatIPC session scoping", () => {
   it("ignores late DB refreshes from an old session after the visible chat is cleared", async () => {
     const callbacks: ChatIpcCallbacks = {};
-    const api = installHermesApi(callbacks);
+    const api = installNastechApi(callbacks);
     const view = render(<Harness sessionScopeId="old-session" />);
 
     view.rerender(<Harness sessionScopeId={null} />);
@@ -126,7 +126,7 @@ describe("useChatIPC session scoping", () => {
 
   it("accepts DB refreshes for the visible session", async () => {
     const callbacks: ChatIpcCallbacks = {};
-    const api = installHermesApi(callbacks);
+    const api = installNastechApi(callbacks);
     render(<Harness sessionScopeId="old-session" />);
 
     await act(async () => {

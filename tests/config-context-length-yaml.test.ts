@@ -9,12 +9,12 @@ async function load_(
   home: string,
 ): Promise<typeof import("../src/main/config")> {
   vi.resetModules();
-  process.env.HERMES_HOME = home;
+  process.env.NASTECH_HOME = home;
   return import("../src/main/config");
 }
 beforeEach(() => mkdirSync(DIR, { recursive: true }));
 afterEach(() => {
-  delete process.env.HERMES_HOME;
+  delete process.env.NASTECH_HOME;
   vi.resetModules();
   rmSync(DIR, { recursive: true, force: true });
 });

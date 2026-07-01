@@ -42,7 +42,7 @@ export const ContextFolderChip = memo(function ContextFolderChip({
   useEffect(() => {
     if (!isOpen) return;
     let cancelled = false;
-    void window.hermesAPI
+    void window.nastechAPI
       .listRecentSessionContextFolders(20)
       .then((list) => {
         if (!cancelled && Array.isArray(list)) setRecentFolders(list);

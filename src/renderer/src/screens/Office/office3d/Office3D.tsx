@@ -39,7 +39,7 @@ const CAMERA_TARGET: [number, number, number] = [0, 0, -14.6];
 
 /**
  * The native, in-renderer 3D office. Replaces the old webview that pointed at a
- * separately-cloned hermes-office dev server. Each agent corresponds to a
+ * separately-cloned nastech-office dev server. Each agent corresponds to a
  * desktop profile.
  */
 export default function Office3D({

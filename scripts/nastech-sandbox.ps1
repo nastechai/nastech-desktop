@@ -11,40 +11,40 @@ $ErrorActionPreference = "Stop"
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $SandboxRoot = Join-Path $RepoRoot ".sandbox"
-$HermesHome = Join-Path $SandboxRoot "hermes-home"
+$NastechHome = Join-Path $SandboxRoot "nastech-home"
 $ElectronUserData = Join-Path $SandboxRoot "electron-user-data"
 $PortsFile = Join-Path $SandboxRoot "ports.json"
 
-function Looks-LikeHermesHome([string]$Path) {
+function Looks-LikeNastechHome([string]$Path) {
   if (-not (Test-Path -LiteralPath $Path)) { return $false }
   return (
     (Test-Path -LiteralPath (Join-Path $Path "config.yaml")) -or
     (Test-Path -LiteralPath (Join-Path $Path ".env")) -or
     (Test-Path -LiteralPath (Join-Path $Path "auth.json")) -or
-    (Test-Path -LiteralPath (Join-Path $Path "hermes-agent")) -or
+    (Test-Path -LiteralPath (Join-Path $Path "nastech-agent")) -or
     (Test-Path -LiteralPath (Join-Path $Path "desktop.json"))
   )
 }
 
-function Resolve-SourceHermesHome {
+function Resolve-SourceNastechHome {
   $candidates = @()
-  if ($env:HERMES_HOME) { $candidates += $env:HERMES_HOME }
-  if ($env:LOCALAPPDATA) { $candidates += (Join-Path $env:LOCALAPPDATA "hermes") }
-  $candidates += (Join-Path $HOME ".hermes")
+  if ($env:NASTECH_HOME) { $candidates += $env:NASTECH_HOME }
+  if ($env:LOCALAPPDATA) { $candidates += (Join-Path $env:LOCALAPPDATA "nastech") }
+  $candidates += (Join-Path $HOME ".nastech")
 
   foreach ($candidate in $candidates) {
-    if (Looks-LikeHermesHome $candidate) {
+    if (Looks-LikeNastechHome $candidate) {
       return (Resolve-Path -LiteralPath $candidate).Path
     }
   }
 
-  throw "Could not find a source Hermes home. Set HERMES_HOME and rerun."
+  throw "Could not find a source Nastech home. Set NASTECH_HOME and rerun."
 }
 
 function Ensure-SandboxHome {
-  New-Item -ItemType Directory -Force -Path $SandboxRoot, $HermesHome, $ElectronUserData | Out-Null
+  New-Item -ItemType Directory -Force -Path $SandboxRoot, $NastechHome, $ElectronUserData | Out-Null
 
-  $desktopConfig = Join-Path $HermesHome "desktop.json"
+  $desktopConfig = Join-Path $NastechHome "desktop.json"
   if (-not (Test-Path -LiteralPath $desktopConfig)) {
     @{
       connectionMode = "local"
@@ -56,10 +56,10 @@ function Ensure-SandboxHome {
 
 function Clear-CopiedRuntimeState {
   $runtimeTargets = @(
-    (Join-Path $HermesHome "desktop\sessions.json"),
-    (Join-Path $HermesHome "sessions"),
-    (Join-Path $HermesHome "audio_cache"),
-    (Join-Path $HermesHome "image_cache")
+    (Join-Path $NastechHome "desktop\sessions.json"),
+    (Join-Path $NastechHome "sessions"),
+    (Join-Path $NastechHome "audio_cache"),
+    (Join-Path $NastechHome "image_cache")
   )
 
   foreach ($target in $runtimeTargets) {
@@ -121,10 +121,10 @@ function Set-SandboxPorts {
   $rendererPort = Find-FreePort ($apiPort + 240)
   $claw3dPort = Find-FreePort ($apiPort + 360)
 
-  $env:HERMES_DESKTOP_DEFAULT_API_PORT = [string]$apiPort
-  $env:HERMES_DESKTOP_PORT_RANGE_START = [string]($apiPort + 1)
-  $env:HERMES_DESKTOP_PORT_RANGE_END = [string]($apiPort + 99)
-  $env:HERMES_DESKTOP_RENDERER_PORT = [string]$rendererPort
+  $env:NASTECH_DESKTOP_DEFAULT_API_PORT = [string]$apiPort
+  $env:NASTECH_DESKTOP_PORT_RANGE_START = [string]($apiPort + 1)
+  $env:NASTECH_DESKTOP_PORT_RANGE_END = [string]($apiPort + 99)
+  $env:NASTECH_DESKTOP_RENDERER_PORT = [string]$rendererPort
 
   @{
     apiPort = $apiPort
@@ -135,7 +135,7 @@ function Set-SandboxPorts {
     claw3dPort = $claw3dPort
   } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $PortsFile -Encoding UTF8
 
-  $desktopConfig = Join-Path $HermesHome "desktop.json"
+  $desktopConfig = Join-Path $NastechHome "desktop.json"
   $desktop = @{}
   if (Test-Path -LiteralPath $desktopConfig) {
     try {
@@ -155,14 +155,14 @@ function Set-SandboxPorts {
   $desktop.ssh.localPort = $sshLocalPort
   $desktop | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $desktopConfig -Encoding UTF8
 
-  Set-Content -LiteralPath (Join-Path $HermesHome "claw3d-port") -Value ([string]$claw3dPort) -Encoding UTF8
+  Set-Content -LiteralPath (Join-Path $NastechHome "claw3d-port") -Value ([string]$claw3dPort) -Encoding UTF8
 
-  Write-Host "[hermes-sandbox] ports: api=$apiPort profiles=$($apiPort + 1)-$($apiPort + 99) renderer=$rendererPort ssh-local=$sshLocalPort claw3d=$claw3dPort"
+  Write-Host "[nastech-sandbox] ports: api=$apiPort profiles=$($apiPort + 1)-$($apiPort + 99) renderer=$rendererPort ssh-local=$sshLocalPort claw3d=$claw3dPort"
 }
 
 function Sync-Config {
   Ensure-SandboxHome
-  $source = Resolve-SourceHermesHome
+  $source = Resolve-SourceNastechHome
 
   $excludedDirs = @(
     "audio_cache",
@@ -171,9 +171,9 @@ function Sync-Config {
     "desktop",
     "desktop-staging",
     "gateway-service",
-    "hermes-agent",
-    "hermes-agent-backup-*",
-    "hermes-office",
+    "nastech-agent",
+    "nastech-agent-backup-*",
+    "nastech-office",
     "image_cache",
     "logs",
     "lsp",
@@ -190,17 +190,17 @@ function Sync-Config {
     "*.lock",
     "*.log",
     "*.pid",
-    ".hermes_history",
+    ".nastech_history",
     ".restart_last_processed.json",
     ".update_check",
-    "HermesGateway.task-backup.xml",
+    "NastechGateway.task-backup.xml",
     "sessions.json",
     "tmp_*.json"
   )
 
   $robocopyArgs = @(
     $source,
-    $HermesHome,
+    $NastechHome,
     "/E",
     "/NFL",
     "/NDL",
@@ -217,32 +217,32 @@ function Sync-Config {
   }
 
   Clear-CopiedRuntimeState
-  $env:HERMES_HOME = $HermesHome
+  $env:NASTECH_HOME = $NastechHome
   Set-SandboxPorts
-  Write-Host "[hermes-sandbox] copied config from $source"
-  Write-Host "[hermes-sandbox] sandbox HERMES_HOME=$HermesHome"
+  Write-Host "[nastech-sandbox] copied config from $source"
+  Write-Host "[nastech-sandbox] sandbox NASTECH_HOME=$NastechHome"
 }
 
 function Use-SandboxEnv {
   Ensure-SandboxHome
-  $env:HERMES_HOME = $HermesHome
-  $env:HERMES_DESKTOP_SANDBOX = "1"
-  $env:HERMES_DESKTOP_APP_NAME = "Hermes One"
-  $env:HERMES_DESKTOP_USER_DATA_DIR = $ElectronUserData
-  $env:VITE_HERMES_DESKTOP_APP_NAME = "Hermes One"
+  $env:NASTECH_HOME = $NastechHome
+  $env:NASTECH_DESKTOP_SANDBOX = "1"
+  $env:NASTECH_DESKTOP_APP_NAME = "Nastech One"
+  $env:NASTECH_DESKTOP_USER_DATA_DIR = $ElectronUserData
+  $env:VITE_NASTECH_DESKTOP_APP_NAME = "Nastech One"
   Set-SandboxPorts
-  Write-Host "[hermes-sandbox] HERMES_HOME=$HermesHome"
-  Write-Host "[hermes-sandbox] userData=$ElectronUserData"
-  Write-Host "[hermes-sandbox] app name=Hermes One"
-  Write-Host "[hermes-sandbox] dashboard chat=default-on"
+  Write-Host "[nastech-sandbox] NASTECH_HOME=$NastechHome"
+  Write-Host "[nastech-sandbox] userData=$ElectronUserData"
+  Write-Host "[nastech-sandbox] app name=Nastech One"
+  Write-Host "[nastech-sandbox] dashboard chat=default-on"
 }
 
 function Repair-SandboxUserEnvironment {
-  $sandboxVenv = Join-Path $HermesHome "hermes-agent\venv\Scripts"
-  $userHermesHome = [Environment]::GetEnvironmentVariable("HERMES_HOME", "User")
-  if ($userHermesHome -and ($userHermesHome.TrimEnd("\") -ieq $HermesHome.TrimEnd("\"))) {
-    [Environment]::SetEnvironmentVariable("HERMES_HOME", $null, "User")
-    Write-Host "[hermes-sandbox] removed sandbox HERMES_HOME from user environment"
+  $sandboxVenv = Join-Path $NastechHome "nastech-agent\venv\Scripts"
+  $userNastechHome = [Environment]::GetEnvironmentVariable("NASTECH_HOME", "User")
+  if ($userNastechHome -and ($userNastechHome.TrimEnd("\") -ieq $NastechHome.TrimEnd("\"))) {
+    [Environment]::SetEnvironmentVariable("NASTECH_HOME", $null, "User")
+    Write-Host "[nastech-sandbox] removed sandbox NASTECH_HOME from user environment"
   }
 
   $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
@@ -258,7 +258,7 @@ function Repair-SandboxUserEnvironment {
     }
     if ($hadSandboxPath) {
       [Environment]::SetEnvironmentVariable("Path", ($parts -join ";"), "User")
-      Write-Host "[hermes-sandbox] removed sandbox venv from user PATH"
+      Write-Host "[nastech-sandbox] removed sandbox venv from user PATH"
     }
   }
 }

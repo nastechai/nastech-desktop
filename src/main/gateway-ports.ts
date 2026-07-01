@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, statSync } from "fs";
 import { join } from "path";
-import { HERMES_HOME } from "./installer";
+import { NASTECH_HOME } from "./installer";
 import { normalizeProfileName } from "./utils";
 import { getConfigValue, setConfigValue } from "./config";
 
@@ -13,23 +13,23 @@ function envPort(name: string, fallback: number): number {
 
 // The default profile keeps the historical port so existing installs and
 // docs (curl examples, etc.) keep working. Sandbox/dev runners can override
-// these via env vars to avoid colliding with a user's running Hermes gateway.
+// these via env vars to avoid colliding with a user's running Nastech gateway.
 export const DEFAULT_API_SERVER_PORT = envPort(
-  "HERMES_DESKTOP_DEFAULT_API_PORT",
+  "NASTECH_DESKTOP_DEFAULT_API_PORT",
   8642,
 );
 const PORT_RANGE_START = envPort(
-  "HERMES_DESKTOP_PORT_RANGE_START",
+  "NASTECH_DESKTOP_PORT_RANGE_START",
   DEFAULT_API_SERVER_PORT + 1,
 );
 const PORT_RANGE_END = Math.max(
   PORT_RANGE_START,
-  envPort("HERMES_DESKTOP_PORT_RANGE_END", PORT_RANGE_START + 99),
+  envPort("NASTECH_DESKTOP_PORT_RANGE_END", PORT_RANGE_START + 99),
 );
 const API_SERVER_PORT_PATH = "platforms.api_server.extra.port";
 
 function listNamedProfiles(): string[] {
-  const dir = join(HERMES_HOME, "profiles");
+  const dir = join(NASTECH_HOME, "profiles");
   if (!existsSync(dir)) return [];
   try {
     return readdirSync(dir).filter((name) => {

@@ -33,7 +33,7 @@ describe("remote session REST bridge", () => {
         requests.push({
           method: req.method || "GET",
           url: req.url || "",
-          token: String(req.headers["x-hermes-session-token"] || ""),
+          token: String(req.headers["x-nastech-session-token"] || ""),
           body,
         });
 
@@ -313,7 +313,7 @@ describe("remote session REST bridge", () => {
       requests.push({
         method: req.method || "GET",
         url: req.url || "",
-        token: String(req.headers["x-hermes-session-token"] || ""),
+        token: String(req.headers["x-nastech-session-token"] || ""),
         body: "",
       });
 
@@ -397,7 +397,7 @@ describe("remote session REST bridge", () => {
     });
   });
 
-  it("rehydrates remote pasted-image prompts from Hermes vision fallback text", async () => {
+  it("rehydrates remote pasted-image prompts from Nastech vision fallback text", async () => {
     const items = await remoteGetSessionMessages(config(), "sess-image");
     const user = items[0];
 

@@ -22,7 +22,7 @@ import type { MemoryData } from "../../screens/Memory/types";
 import { AppModal, AppModalTitle } from "../modal/AppModal";
 import ProfileWalletPane from "./ProfileWalletPane";
 
-/** Mirrors the entry shape returned by `window.hermesAPI.listProfiles()`. */
+/** Mirrors the entry shape returned by `window.nastechAPI.listProfiles()`. */
 interface ProfileInfo {
   name: string;
   path: string;
@@ -102,7 +102,7 @@ export default function ProfileModal({
 
   const load = useCallback(async (): Promise<void> => {
     try {
-      const list = await window.hermesAPI.listProfiles();
+      const list = await window.nastechAPI.listProfiles();
       setProfile(list.find((p) => p.name === name) ?? null);
     } catch {
       /* keep last-known profile */
@@ -118,7 +118,7 @@ export default function ProfileModal({
     setMemoryLoading(true);
     setMemoryError("");
     try {
-      const data = await window.hermesAPI.readMemory(profile.name);
+      const data = await window.nastechAPI.readMemory(profile.name);
       setMemoryData(data as MemoryData);
     } catch {
       setMemoryError(t("memory.loadFailed"));
@@ -145,7 +145,7 @@ export default function ProfileModal({
 
   async function handlePickColor(color: string): Promise<void> {
     setProfile((cur) => (cur ? { ...cur, color } : cur));
-    const result = await window.hermesAPI.setProfileColor(name, color);
+    const result = await window.nastechAPI.setProfileColor(name, color);
     if (!result.success) setError(result.error || t("agents.appearanceFailed"));
     await afterMutation();
   }
@@ -158,7 +158,7 @@ export default function ProfileModal({
     if (!file) return;
     try {
       const dataUrl = await fileToAvatarDataUrl(file);
-      const result = await window.hermesAPI.setProfileAvatar(name, dataUrl);
+      const result = await window.nastechAPI.setProfileAvatar(name, dataUrl);
       if (!result.success)
         setError(result.error || t("agents.uploadImageFailed"));
     } catch {
@@ -168,7 +168,7 @@ export default function ProfileModal({
   }
 
   async function handleRemoveAvatar(): Promise<void> {
-    const result = await window.hermesAPI.removeProfileAvatar(name);
+    const result = await window.nastechAPI.removeProfileAvatar(name);
     if (!result.success) setError(result.error || t("agents.appearanceFailed"));
     await afterMutation();
   }
@@ -176,7 +176,7 @@ export default function ProfileModal({
   async function handleDelete(): Promise<void> {
     setConfirmDelete(false);
     setError("");
-    const result = await window.hermesAPI.deleteProfile(name);
+    const result = await window.nastechAPI.deleteProfile(name);
     if (result.success) {
       onDeleted?.(name);
       onChanged?.();

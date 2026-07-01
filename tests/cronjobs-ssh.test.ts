@@ -4,7 +4,7 @@ const { connectionRef, fetchSpy, sshConfig, sshRunCronSpy } = vi.hoisted(() => {
   const sshConfig = {
     host: "example.test",
     port: 22,
-    username: "hermes",
+    username: "nastech",
     keyPath: "/tmp/id_ed25519",
     remotePort: 8642,
     localPort: 18642,
@@ -26,7 +26,7 @@ vi.mock("../src/main/config", () => ({
   getConnectionConfig: () => connectionRef.value,
 }));
 
-vi.mock("../src/main/hermes", () => ({
+vi.mock("../src/main/nastech", () => ({
   isRemoteMode: () => true,
   getApiUrl: () => "http://127.0.0.1:18642",
   getRemoteAuthHeader: () => ({}),
@@ -34,9 +34,9 @@ vi.mock("../src/main/hermes", () => ({
 }));
 
 vi.mock("../src/main/installer", () => ({
-  HERMES_HOME: "C:/hermes",
-  HERMES_PYTHON: "C:/hermes/hermes-agent/venv/Scripts/pythonw.exe",
-  hermesCliArgs: (args: string[] = []) => ["-m", "hermes_cli.main", ...args],
+  NASTECH_HOME: "C:/nastech",
+  NASTECH_PYTHON: "C:/nastech/nastech-agent/venv/Scripts/pythonw.exe",
+  nastechCliArgs: (args: string[] = []) => ["-m", "nastech_cli.main", ...args],
 }));
 
 vi.mock("../src/main/process-options", () => ({
@@ -48,7 +48,7 @@ vi.mock("../src/main/ssh-remote", () => ({
 }));
 
 vi.mock("../src/main/utils", () => ({
-  profileHome: () => "C:/hermes",
+  profileHome: () => "C:/nastech",
 }));
 
 beforeEach(() => {
@@ -58,7 +58,7 @@ beforeEach(() => {
 });
 
 describe("SSH profile cron jobs", () => {
-  it("lists named-profile jobs through the remote Hermes launcher instead of the default API", async () => {
+  it("lists named-profile jobs through the remote Nastech launcher instead of the default API", async () => {
     sshRunCronSpy.mockResolvedValue({
       success: true,
       stdout: `
@@ -88,7 +88,7 @@ describe("SSH profile cron jobs", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("creates named-profile jobs through the remote Hermes launcher", async () => {
+  it("creates named-profile jobs through the remote Nastech launcher", async () => {
     sshRunCronSpy.mockResolvedValue({ success: true, stdout: "created\n" });
 
     const { createCronJob } = await import("../src/main/cronjobs");

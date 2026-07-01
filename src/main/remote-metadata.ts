@@ -6,7 +6,7 @@ type RemoteRecord = Record<string, unknown>;
 
 function normalizeRemoteDashboardBaseUrl(value: string): string {
   const raw = value.trim();
-  if (!raw) throw new Error("Remote Hermes dashboard URL is not configured.");
+  if (!raw) throw new Error("Remote Nastech dashboard URL is not configured.");
   const url = new URL(raw);
   url.hash = "";
   url.search = "";
@@ -37,7 +37,7 @@ function remoteStatus(config: RemoteSessionConfig): Promise<RemoteRecord> {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { "X-Hermes-Session-Token": token } : {}),
+          ...(token ? { "X-Nastech-Session-Token": token } : {}),
         },
       },
       (res) => {
@@ -62,20 +62,20 @@ function remoteStatus(config: RemoteSessionConfig): Promise<RemoteRecord> {
     );
     req.on("error", reject);
     req.setTimeout(30_000, () => {
-      req.destroy(new Error("Timed out connecting to remote Hermes dashboard"));
+      req.destroy(new Error("Timed out connecting to remote Nastech dashboard"));
     });
     req.end();
   });
 }
 
-export async function remoteGetHermesHome(
+export async function remoteGetNastechHome(
   config: RemoteSessionConfig,
 ): Promise<string> {
   const status = await remoteStatus(config);
-  return stringValue(status.hermes_home) || stringValue(status.home) || "";
+  return stringValue(status.nastech_home) || stringValue(status.home) || "";
 }
 
-export async function remoteGetHermesVersion(
+export async function remoteGetNastechVersion(
   config: RemoteSessionConfig,
 ): Promise<string | null> {
   const status = await remoteStatus(config);
@@ -95,7 +95,7 @@ export async function remoteGetHermesVersion(
     stringValue(status.update_available) || stringValue(status.update_info);
 
   const lines = [
-    `Hermes Agent v${version}${releaseDate ? ` (${releaseDate})` : ""}`,
+    `Nastech Agent v${version}${releaseDate ? ` (${releaseDate})` : ""}`,
     project ? `Project: ${project}` : "",
     python ? `Python: ${python}` : "",
     sdk ? `OpenAI SDK: ${sdk}` : "",

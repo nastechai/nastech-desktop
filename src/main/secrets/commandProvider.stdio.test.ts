@@ -66,7 +66,7 @@ describe("CommandSecretsProvider stdio hygiene (F6)", () => {
     const options = helperExecOptions("SOME_KEY");
     expect(options.stdio).toEqual(["ignore", "pipe", "pipe"]);
     // The key still rides along as data via the env, never the shell string.
-    expect((options.env as Record<string, string>).HERMES_SECRET_KEY).toBe(
+    expect((options.env as Record<string, string>).NASTECH_SECRET_KEY).toBe(
       "SOME_KEY",
     );
   });

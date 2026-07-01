@@ -60,7 +60,7 @@ export function useLocalCommands({
           return true;
 
         case "/memory": {
-          const mem = await window.hermesAPI.readMemory(profile);
+          const mem = await window.nastechAPI.readMemory(profile);
           const lines: string[] = ["**Agent Memory**\n"];
           if (mem.memory.exists && mem.memory.content.trim()) {
             lines.push(mem.memory.content.trim());
@@ -75,7 +75,7 @@ export function useLocalCommands({
         }
 
         case "/tools": {
-          const tools = await window.hermesAPI.getToolsets(profile);
+          const tools = await window.nastechAPI.getToolsets(profile);
           if (!tools.length) {
             addAgentMessage(t("memory.noToolsetsFound"));
           } else {
@@ -91,7 +91,7 @@ export function useLocalCommands({
         }
 
         case "/skills": {
-          const skills = await window.hermesAPI.listInstalledSkills(profile);
+          const skills = await window.nastechAPI.listInstalledSkills(profile);
           if (!skills.length) {
             addAgentMessage("No skills installed.");
           } else {
@@ -104,7 +104,7 @@ export function useLocalCommands({
         }
 
         case "/persona": {
-          const soul = await window.hermesAPI.readSoul(profile);
+          const soul = await window.nastechAPI.readSoul(profile);
           addAgentMessage(
             soul.trim()
               ? `**Current Persona**\n\n${soul.trim()}`
@@ -114,18 +114,18 @@ export function useLocalCommands({
         }
 
         case "/version": {
-          const [hermesVer, appVer] = await Promise.all([
-            window.hermesAPI.getHermesVersion(),
-            window.hermesAPI.getAppVersion(),
+          const [nastechVer, appVer] = await Promise.all([
+            window.nastechAPI.getNastechVersion(),
+            window.nastechAPI.getAppVersion(),
           ]);
           addAgentMessage(
-            `**Hermes Agent:** ${hermesVer || "unknown"}\n**Hermes One:** v${appVer}`,
+            `**Nastech Agent:** ${nastechVer || "unknown"}\n**Nastech One:** v${appVer}`,
           );
           return true;
         }
 
         case "/fast": {
-          const current = await window.hermesAPI.getConfig(
+          const current = await window.nastechAPI.getConfig(
             "agent.service_tier",
             profile,
           );

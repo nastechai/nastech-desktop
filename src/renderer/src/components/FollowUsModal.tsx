@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { useI18n } from "./useI18n";
 
-const STORAGE_KEY = "hermes-follow-x-dismissed";
-const X_URL = "https://x.com/HermesOneApp";
+const STORAGE_KEY = "nastech-follow-x-dismissed";
+const X_URL = "https://x.com/NastechOneApp";
 
 /** Inline X (Twitter) logo — lucide-react removed the Twitter icon. */
 function XLogo({
@@ -39,7 +39,7 @@ function FollowUsModal(): React.JSX.Element | null {
   }, []);
 
   const handleFollow = (): void => {
-    void window.hermesAPI.openExternal(X_URL);
+    void window.nastechAPI.openExternal(X_URL);
     handleDismiss();
   };
 

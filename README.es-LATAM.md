@@ -1,16 +1,16 @@
-<img width="100%" alt="HERMES DESKTOP" src="previews/header.webp" />
+<img width="100%" alt="NASTECH DESKTOP" src="previews/header.webp" />
 
 <br/>
 <p align="center">
-  <a href="https://x.com/HermesOneApp"><img src="https://img.shields.io/badge/Síguenos-000000?style=for-the-badge&logo=x" alt="Twitter/X"></a>
+  <a href="https://x.com/NastechOneApp"><img src="https://img.shields.io/badge/Síguenos-000000?style=for-the-badge&logo=x" alt="Twitter/X"></a>
   <a href="https://discord.gg/Fqu72h8z"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
-  <a href="https://github.com/fathah/hermes-desktop/blob/main/LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-green?style=for-the-badge" alt="Licencia: MIT"></a>
-  <a href="https://hermesagents.cc/"><img src="https://img.shields.io/badge/Descargar-Releases-FF6600?style=for-the-badge" alt="Releases"></a>
-  <a href="https://github.com/fathah/hermes-desktop/stargazers">
-  <img src="https://img.shields.io/github/stars/fathah/hermes-desktop?style=for-the-badge&color=FFD700&label=Estrellas" alt="Estrellas">
+  <a href="https://github.com/nastechai/nastech-desktop/blob/main/LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-green?style=for-the-badge" alt="Licencia: MIT"></a>
+  <a href="https://nastechagents.cc/"><img src="https://img.shields.io/badge/Descargar-Releases-FF6600?style=for-the-badge" alt="Releases"></a>
+  <a href="https://github.com/nastechai/nastech-desktop/stargazers">
+  <img src="https://img.shields.io/github/stars/nastechai/nastech-desktop?style=for-the-badge&color=FFD700&label=Estrellas" alt="Estrellas">
 </a>
-  <a href="https://github.com/fathah/hermes-desktop/releases/">
-  <img src="https://img.shields.io/github/downloads/fathah/hermes-desktop/total?style=for-the-badge&color=00B496&label=Descargas%20Totales" alt="Descargas">
+  <a href="https://github.com/nastechai/nastech-desktop/releases/">
+  <img src="https://img.shields.io/github/downloads/nastechai/nastech-desktop/total?style=for-the-badge&color=00B496&label=Descargas%20Totales" alt="Descargas">
 </a>
   <a href="https://bankr.bot/launches/0xfda75f77a22b4f4b783bbbb21915ef64d149bba3">
   <img src="https://img.shields.io/badge/Token-$HD-purple?style=for-the-badge&logo=ethereum" alt="Token $HD">
@@ -25,32 +25,32 @@
 </p>
 
 <p align="center">
- <a href="https://www.star-history.com/fathah/hermes-desktop">
+ <a href="https://www.star-history.com/nastechai/nastech-desktop">
   <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=fathah/hermes-desktop&theme=dark" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=fathah/hermes-desktop" />
-   <img alt="Star History Rank" src="https://api.star-history.com/badge?repo=fathah/hermes-desktop" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=nastechai/nastech-desktop&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/badge?repo=nastechai/nastech-desktop" />
+   <img alt="Star History Rank" src="https://api.star-history.com/badge?repo=nastechai/nastech-desktop" />
   </picture>
  </a>
 </p>
 
-> **Este proyecto está en desarrollo activo.** Las funciones pueden cambiar y algunas cosas podrían no funcionar perfectamente. Si encuentras un problema o tienes una idea, [abre un issue](https://github.com/fathah/hermes-desktop/issues). ¡Las contribuciones son bienvenidas!
+> **Este proyecto está en desarrollo activo.** Las funciones pueden cambiar y algunas cosas podrían no funcionar perfectamente. Si encuentras un problema o tienes una idea, [abre un issue](https://github.com/nastechai/nastech-desktop/issues). ¡Las contribuciones son bienvenidas!
 
-Hermes Desktop es una aplicación nativa de escritorio para instalar, configurar y chatear con [Hermes Agent](https://github.com/NousResearch/hermes-agent) — un asistente de IA con autoaprendizaje, uso de herramientas, mensajería multiplataforma y un ciclo de aprendizaje cerrado.
+Nastech Desktop es una aplicación nativa de escritorio para instalar, configurar y chatear con [Nastech Agent](https://github.com/NastechaiResearch/nastech-agent) — un asistente de IA con autoaprendizaje, uso de herramientas, mensajería multiplataforma y un ciclo de aprendizaje cerrado.
 
-En lugar de manejar el CLI a mano, la app guía todo el proceso de instalación, configuración de proveedores y uso diario en un solo lugar. Usa el script oficial de instalación de Hermes, guarda los archivos en `~/.hermes` y te da una GUI para chat, sesiones, perfiles, memoria, habilidades, herramientas, tareas programadas, gateways de mensajería y más.
+En lugar de manejar el CLI a mano, la app guía todo el proceso de instalación, configuración de proveedores y uso diario en un solo lugar. Usa el script oficial de instalación de Nastech, guarda los archivos en `~/.nastech` y te da una GUI para chat, sesiones, perfiles, memoria, habilidades, herramientas, tareas programadas, gateways de mensajería y más.
 
 ## Patrocinadores
 
-<a href="https://www.atlascloud.ai/?utm_source=github&utm_medium=link&utm_campaign=hermes-desktop" target="_blank" rel="noopener noreferrer">
+<a href="https://www.atlascloud.ai/?utm_source=github&utm_medium=link&utm_campaign=nastech-desktop" target="_blank" rel="noopener noreferrer">
     <img src="src/renderer/src/assets/logos/atlascloud.svg" alt="Atlas Cloud" height="100" style="display: block;">
   </a>
 
-  > **[Atlas Cloud](https://www.atlascloud.ai/?utm_source=github&utm_medium=link&utm_campaign=hermes-desktop)** es una plataforma de inferencia de IA full-modal compatible con OpenAI (DeepSeek, Qwen, GLM, Kimi, MiniMax y más). Úsala en Hermes Desktop seleccionando **Atlas Cloud** como tu proveedor — la URL base se configura automáticamente.
+  > **[Atlas Cloud](https://www.atlascloud.ai/?utm_source=github&utm_medium=link&utm_campaign=nastech-desktop)** es una plataforma de inferencia de IA full-modal compatible con OpenAI (DeepSeek, Qwen, GLM, Kimi, MiniMax y más). Úsala en Nastech Desktop seleccionando **Atlas Cloud** como tu proveedor — la URL base se configura automáticamente.
 
 ## Instalación
 
-<a href="https://hermesagents.cc/"><img width="380" alt="Descargar ahora" src="previews/download.webp" /></a>
+<a href="https://nastechagents.cc/"><img width="380" alt="Descargar ahora" src="previews/download.webp" /></a>
 
 ### Windows
 
@@ -59,17 +59,17 @@ En lugar de manejar el CLI a mano, la app guía todo el proceso de instalación,
 > **Usuarios de WSL:** Si el instalador se queda colgado en `Switching to root user to install dependencies...`, Playwright está esperando una contraseña de sudo que no tiene TTY para leerla. Otorga sudo sin contraseña para la instalación y reviértelo al terminar:
 >
 > ```bash
-> echo "$USER ALL=(ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/hermes-install
+> echo "$USER ALL=(ALL) NOPASSWD: ALL" | sudo tee /etc/sudoers.d/nastech-install
 > # …vuelve a ejecutar el instalador; cuando termine:
-> sudo rm /etc/sudoers.d/hermes-install
+> sudo rm /etc/sudoers.d/nastech-install
 > ```
 >
-> Seguimiento en [#109](https://github.com/fathah/hermes-desktop/issues/109).
+> Seguimiento en [#109](https://github.com/nastechai/nastech-desktop/issues/109).
 
 ### Fedora (RPM)
 
 ```bash
-sudo dnf install ./hermes-desktop-<version>.rpm
+sudo dnf install ./nastech-desktop-<version>.rpm
 ```
 
 > **Usuarios de Fedora:** El `.rpm` no tiene firma GPG. Si tu sistema exige verificación de firma, agrega `--nogpgcheck` al comando de instalación. La actualización automática no está disponible para builds `.rpm` (limitación de `electron-updater`); reinstala el nuevo `.rpm` para actualizar.
@@ -105,21 +105,21 @@ sudo dnf install ./hermes-desktop-<version>.rpm
 
 ## Funcionalidades
 
-- **Instalación guiada en el primer uso** de Hermes Agent con seguimiento de progreso y resolución de dependencias
-- **Backend local o remoto** — ejecuta Hermes localmente en `127.0.0.1:8642`, o conecta la app a un servidor remoto con URL + clave API
-- **Soporte multi-proveedor** — OpenRouter, Anthropic, OpenAI, Google (Gemini), xAI (Grok), Nous Portal, Qwen, MiniMax, Hugging Face, Groq y endpoints compatibles con OpenAI (LM Studio, Atomic Chat, Ollama, vLLM, llama.cpp)
+- **Instalación guiada en el primer uso** de Nastech Agent con seguimiento de progreso y resolución de dependencias
+- **Backend local o remoto** — ejecuta Nastech localmente en `127.0.0.1:8642`, o conecta la app a un servidor remoto con URL + clave API
+- **Soporte multi-proveedor** — OpenRouter, Anthropic, OpenAI, Google (Gemini), xAI (Grok), Nastechai Portal, Qwen, MiniMax, Hugging Face, Groq y endpoints compatibles con OpenAI (LM Studio, Atomic Chat, Ollama, vLLM, llama.cpp)
 - **UI de chat con streaming** con SSE, indicadores de progreso de herramientas, renderizado de Markdown y resaltado de sintaxis
 - **Seguimiento de tokens** — conteo en tiempo real de tokens de entrada/salida y costo en el pie del chat, más el comando `/usage`
 - **22 comandos slash** — `/new`, `/clear`, `/fast`, `/web`, `/image`, `/browse`, `/code`, `/shell`, `/usage`, `/help`, `/tools`, `/skills`, `/model`, `/memory`, `/persona`, `/version`, `/compact`, `/compress`, `/undo`, `/retry`, `/debug`, `/status` y más
 - **Gestión de sesiones** — búsqueda de texto completo (SQLite FTS5), historial agrupado por fecha, reanudar y buscar conversaciones
-- **Cambio de perfiles** — crea, elimina y cambia entre entornos Hermes con configuración aislada
+- **Cambio de perfiles** — crea, elimina y cambia entre entornos Nastech con configuración aislada
 - **14 conjuntos de herramientas** — web, navegador, terminal, archivos, ejecución de código, visión, generación de imágenes, TTS, habilidades, memoria, búsqueda de sesiones, clarificación, delegación, MoA y planificación de tareas
 - **Sistema de memoria** — ver/editar entradas de memoria, perfil de usuario, seguimiento de capacidad y proveedores de memoria (Honcho, Hindsight, Mem0, RetainDB, Supermemory, ByteRover)
 - **Editor de Persona** — edita y restablece el archivo SOUL.md de personalidad de tu agente
 - **Modelos guardados** — gestión CRUD de configuraciones de modelos por proveedor
 - **Tareas programadas** — constructor de cron jobs (minutos, cada hora, diario, semanal, cron personalizado) con 15 destinos de entrega
 - **16 gateways de mensajería** — Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Mattermost, Email (IMAP/SMTP), SMS (Twilio/Vonage), iMessage (BlueBubbles), DingTalk, Feishu/Lark, WeCom, WeChat (iLink Bot), Webhooks, Home Assistant
-- **Hermes Office (Claw3d)** — interfaz visual 3D con servidor de desarrollo y gestión de adaptadores
+- **Nastech Office (Claw3d)** — interfaz visual 3D con servidor de desarrollo y gestión de adaptadores
 - **Backup, importar y diagnóstico** — respaldo/restauración completa y diagnóstico del sistema desde Configuración
 - **Visor de logs** — visualiza logs de gateway y agente directamente desde la pantalla de Configuración
 - **Actualizador automático** — verifica e instala actualizaciones vía electron-updater
@@ -130,11 +130,11 @@ sudo dnf install ./hermes-desktop-<version>.rpm
 
 Al primer lanzamiento, la app:
 
-1. Pregunta si deseas ejecutar Hermes **localmente** o conectarte a un **servidor remoto**.
-2. **Modo local:** verifica si Hermes ya está instalado en `~/.hermes`; si no, ejecuta el instalador oficial con resolución de dependencias (Git, uv, Python 3.11+).
+1. Pregunta si deseas ejecutar Nastech **localmente** o conectarte a un **servidor remoto**.
+2. **Modo local:** verifica si Nastech ya está instalado en `~/.nastech`; si no, ejecuta el instalador oficial con resolución de dependencias (Git, uv, Python 3.11+).
 3. **Modo remoto:** solicita la URL de la API remota y la clave API, valida la conexión y omite la instalación local.
 4. Solicita un proveedor de API o endpoint de modelo local.
-5. Guarda la configuración del proveedor y las claves API en los archivos de configuración de Hermes.
+5. Guarda la configuración del proveedor y las claves API en los archivos de configuración de Nastech.
 6. Lanza el workspace principal una vez completada la configuración.
 
 En modo local, las solicitudes de chat van por `http://127.0.0.1:8642` con streaming SSE. En modo remoto, la app se comunica con tu URL remota configurada con el mismo protocolo de streaming. La app parsea el stream en tiempo real, renderizando progreso de herramientas, contenido Markdown y uso de tokens a medida que llegan.
@@ -145,7 +145,7 @@ En modo local, las solicitudes de chat van por `http://127.0.0.1:8642` con strea
 | ----------------- | -------------------------------------------------------------------------------------------------- |
 | **Chat**          | UI de conversación con streaming, comandos slash, progreso de herramientas y seguimiento de tokens |
 | **Sesiones**      | Navega, busca y reanuda conversaciones pasadas                                                     |
-| **Agentes**       | Crea, elimina y cambia entre perfiles de Hermes                                                    |
+| **Agentes**       | Crea, elimina y cambia entre perfiles de Nastech                                                    |
 | **Habilidades**   | Navega, instala y gestiona habilidades incluidas e instaladas                                      |
 | **Modelos**       | Gestiona configuraciones de modelos guardadas por proveedor                                        |
 | **Memoria**       | Ver/editar entradas de memoria, perfil de usuario y configurar proveedores de memoria              |
@@ -162,7 +162,7 @@ En modo local, las solicitudes de chat van por `http://127.0.0.1:8642` con strea
 
 | Proveedor       | Notas                                                                                                                                                                               |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Atlas Cloud** | Gateway compatible con OpenAI — DeepSeek, Qwen, GLM, Kimi, MiniMax y más ([atlascloud.ai](https://www.atlascloud.ai/?utm_source=github&utm_medium=link&utm_campaign=hermes-desktop)) |
+| **Atlas Cloud** | Gateway compatible con OpenAI — DeepSeek, Qwen, GLM, Kimi, MiniMax y más ([atlascloud.ai](https://www.atlascloud.ai/?utm_source=github&utm_medium=link&utm_campaign=nastech-desktop)) |
 
 ### Proveedores de LLM
 
@@ -173,7 +173,7 @@ En modo local, las solicitudes de chat van por `http://127.0.0.1:8642` con strea
 | **OpenAI**          | Acceso directo a GPT                            |
 | **Google (Gemini)** | Google AI Studio                                |
 | **xAI (Grok)**      | Modelos Grok                                    |
-| **Nous Portal**     | Capa gratuita disponible                        |
+| **Nastechai Portal**     | Capa gratuita disponible                        |
 | **Qwen**            | Modelos QwenAI                                  |
 | **MiniMax**         | Endpoints globales y de China                   |
 | **Hugging Face**    | 20+ modelos abiertos vía HF Inference           |
@@ -195,8 +195,8 @@ Exa Search, Parallel API, Tavily, Firecrawl, FAL.ai (generación de imágenes), 
 ### Requisitos previos
 
 - Node.js y npm
-- Un entorno tipo Unix para el instalador de Hermes
-- Acceso a internet para descargar Hermes en la primera instalación
+- Un entorno tipo Unix para el instalador de Nastech
+- Acceso a internet para descargar Nastech en la primera instalación
 
 ### Instalar dependencias
 
@@ -241,7 +241,7 @@ npm run build:rpm    # Solo .rpm para Fedora/RHEL
 
 ## Configuración inicial
 
-Cuando la app se abre por primera vez, detectará una instalación existente de Hermes o se ofrecerá a instalarla.
+Cuando la app se abre por primera vez, detectará una instalación existente de Nastech o se ofrecerá a instalarla.
 
 Rutas de configuración soportadas en la UI:
 
@@ -258,29 +258,29 @@ Los presets locales incluyen:
 - vLLM
 - llama.cpp
 
-Los archivos de Hermes se gestionan en:
+Los archivos de Nastech se gestionan en:
 
-- `~/.hermes`
-- `~/.hermes/.env`
-- `~/.hermes/config.yaml`
-- `~/.hermes/hermes-agent`
-- `~/.hermes/profiles/` — directorios de perfiles con nombre
-- `~/.hermes/state.db` — base de datos del historial de sesiones
-- `~/.hermes/cron/jobs.json` — tareas programadas
+- `~/.nastech`
+- `~/.nastech/.env`
+- `~/.nastech/config.yaml`
+- `~/.nastech/nastech-agent`
+- `~/.nastech/profiles/` — directorios de perfiles con nombre
+- `~/.nastech/state.db` — base de datos del historial de sesiones
+- `~/.nastech/cron/jobs.json` — tareas programadas
 
 ## Proveedor de secretos
 
-Por defecto, las claves API viven en `~/.hermes/.env` (el proveedor **env**). No se necesita configuración — este es el comportamiento histórico y nada cambia para ti.
+Por defecto, las claves API viven en `~/.nastech/.env` (el proveedor **env**). No se necesita configuración — este es el comportamiento histórico y nada cambia para ti.
 
 Si prefieres no guardar claves en un `.env` en texto plano, el proveedor **command** (de activación opcional) las resuelve ejecutando un comando auxiliar que tú configuras. El orden de resolución en todos lados es: `process.env` → `.env` → proveedor → no definida.
 
-Helper por clave (el nombre de la clave solicitada llega como `$HERMES_SECRET_KEY`):
+Helper por clave (el nombre de la clave solicitada llega como `$NASTECH_SECRET_KEY`):
 
 ```yaml
-# ~/.hermes/config.yaml
+# ~/.nastech/config.yaml
 secrets:
   provider: command
-  command: secret-tool lookup hermes "$HERMES_SECRET_KEY"
+  command: secret-tool lookup nastech "$NASTECH_SECRET_KEY"
 ```
 
 O un helper que vuelca un bloque dotenv (por ejemplo, un vault que se descifra en tmpfs):
@@ -288,29 +288,29 @@ O un helper que vuelca un bloque dotenv (por ejemplo, un vault que se descifra e
 ```yaml
 secrets:
   provider: command
-  command: "cat /run/user/1000/hermes-secrets.env"
+  command: "cat /run/user/1000/nastech-secrets.env"
 ```
 
 La salida del helper puede ser un valor único (helpers por clave) o líneas `KEY=VALUE` (volcados dotenv); ambos formatos se detectan automáticamente.
 
 ### Integración con vault / gestor de secretos (sin TPM requerido)
 
-El proveedor `command` es **agnóstico al vault** — ejecuta el helper que configures y lee su stdout. El helper es lo único que necesita comunicarse con tu almacén de secretos. Si no tienes un keyfile sellado con TPM, cualquiera de estas opciones funciona sin cambios en el código de Hermes:
+El proveedor `command` es **agnóstico al vault** — ejecuta el helper que configures y lee su stdout. El helper es lo único que necesita comunicarse con tu almacén de secretos. Si no tienes un keyfile sellado con TPM, cualquiera de estas opciones funciona sin cambios en el código de Nastech:
 
-- **KeePassXC (BD solo con contraseña, sin keyfile):** apunta `secrets.command` a un pequeño script `kpxc-export.sh` que hace `keepassxc-cli ls ~/secrets/hermes.kdbx <<<"$KPXC_PASSWORD"` y vuelca el grupo relevante como dotenv. Pide la contraseña maestra una vez por sesión.
+- **KeePassXC (BD solo con contraseña, sin keyfile):** apunta `secrets.command` a un pequeño script `kpxc-export.sh` que hace `keepassxc-cli ls ~/secrets/nastech.kdbx <<<"$KPXC_PASSWORD"` y vuelca el grupo relevante como dotenv. Pide la contraseña maestra una vez por sesión.
 - **GnuPG con clave solo de contraseña:** `gpg --batch --passphrase-fd 0 --decrypt ~/.keys/api-keys.gpg` funciona directamente como valor de `command`. Pasa la contraseña vía descriptor de archivo o variable de entorno, nunca como argumento.
-- **`pass` (el gestor de contraseñas unix estándar):** `command: "pass show hermes/$HERMES_SECRET_KEY"` para helper por clave, o un script wrapper para volcado dotenv.
-- **`secret-tool` (libsecret/Gnome Keyring):** `command: "secret-tool lookup hermes $HERMES_SECRET_KEY"` (ya mostrado arriba como ejemplo canónico por clave).
-- **Bitwarden CLI:** `bw get item "$HERMES_SECRET_KEY" | jq -r .notes` (después de `bw unlock` en la sesión).
-- **1Password CLI:** `op read "op://vault/$HERMES_SECRET_KEY/credential"`.
-- **Archivo env plano con permisos gestionados:** `command: "cat ~/.config/hermes/secrets.env"` con `chmod 600` y el archivo propiedad de tu usuario. No tan seguro como un vault, pero mejor que un `.env` legible por todos.
+- **`pass` (el gestor de contraseñas unix estándar):** `command: "pass show nastech/$NASTECH_SECRET_KEY"` para helper por clave, o un script wrapper para volcado dotenv.
+- **`secret-tool` (libsecret/Gnome Keyring):** `command: "secret-tool lookup nastech $NASTECH_SECRET_KEY"` (ya mostrado arriba como ejemplo canónico por clave).
+- **Bitwarden CLI:** `bw get item "$NASTECH_SECRET_KEY" | jq -r .notes` (después de `bw unlock` en la sesión).
+- **1Password CLI:** `op read "op://vault/$NASTECH_SECRET_KEY/credential"`.
+- **Archivo env plano con permisos gestionados:** `command: "cat ~/.config/nastech/secrets.env"` con `chmod 600` y el archivo propiedad de tu usuario. No tan seguro como un vault, pero mejor que un `.env` legible por todos.
 
-El punto: **cualquier helper que imprima un valor (por clave) o un bloque dotenv (modo lista) en stdout funcionará**, y Hermes impone un timeout de 3 segundos y un límite de 1 MiB de salida al helper. El proveedor no hace suposiciones sobre TPM, FIDO2, tarjetas inteligentes ni keychains de plataforma.
+El punto: **cualquier helper que imprima un valor (por clave) o un bloque dotenv (modo lista) en stdout funcionará**, y Nastech impone un timeout de 3 segundos y un límite de 1 MiB de salida al helper. El proveedor no hace suposiciones sobre TPM, FIDO2, tarjetas inteligentes ni keychains de plataforma.
 
 Modelo de seguridad:
 
 - El string de comando es tu propia configuración — mismo nivel de confianza que `.env`. Se ejecuta vía `/bin/sh -c`, por lo que el proveedor command es solo POSIX (Linux/macOS); Windows se mantiene en el proveedor env.
-- El helper hereda el entorno del proceso más `HERMES_SECRET_KEY`; el nombre de la clave se pasa como dato, nunca interpolado en el string del shell.
+- El helper hereda el entorno del proceso más `NASTECH_SECRET_KEY`; el nombre de la clave se pasa como dato, nunca interpolado en el string del shell.
 - Timeout fijo de 3 segundos, límite de 1 MiB de salida, y stderr se descarta.
 - Los valores resueltos nunca se registran ni se escriben en disco; los fallos degradan a "clave no definida", registrando solo el código de salida/señal.
 - El broadcast de inicio de gateway usa una única llamada `list()`, nunca un loop de helper por clave.
@@ -330,20 +330,20 @@ Fuente de verdad: [`src/main/secrets/`](src/main/secrets/).
 
 ## Notas
 
-- La app de escritorio depende del proyecto upstream Hermes Agent para el comportamiento del agente y la ejecución de herramientas.
-- El instalador integrado ejecuta el script oficial de instalación de Hermes con `--skip-setup`, luego completa la configuración del proveedor en la GUI.
+- La app de escritorio depende del proyecto upstream Nastech Agent para el comportamiento del agente y la ejecución de herramientas.
+- El instalador integrado ejecuta el script oficial de instalación de Nastech con `--skip-setup`, luego completa la configuración del proveedor en la GUI.
 - Los proveedores de modelos locales no requieren clave API, pero el servidor compatible debe estar ejecutándose.
 - Las rutas alternativas de registro npm son compatibles para entornos con acceso restringido a internet.
 
 ## Contribuir
 
-¡Las contribuciones son bienvenidas! Consulta la [Guía de contribución](CONTRIBUTING.md) para comenzar. Si no sabes por dónde empezar, mira los [issues abiertos](https://github.com/fathah/hermes-desktop/issues). ¿Encontraste un bug o tienes una solicitud de funcionalidad? [Abre un issue](https://github.com/fathah/hermes-desktop/issues/new).
+¡Las contribuciones son bienvenidas! Consulta la [Guía de contribución](CONTRIBUTING.md) para comenzar. Si no sabes por dónde empezar, mira los [issues abiertos](https://github.com/nastechai/nastech-desktop/issues). ¿Encontraste un bug o tienes una solicitud de funcionalidad? [Abre un issue](https://github.com/nastechai/nastech-desktop/issues/new).
 
 ## Proyecto relacionado
 
-Para el agente central, documentación y flujos de trabajo CLI, consulta el repositorio principal de Hermes Agent:
+Para el agente central, documentación y flujos de trabajo CLI, consulta el repositorio principal de Nastech Agent:
 
-- https://github.com/NousResearch/hermes-agent
+- https://github.com/NastechaiResearch/nastech-agent
 
 ---
 

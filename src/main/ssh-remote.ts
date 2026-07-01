@@ -1,5 +1,5 @@
 /**
- * SSH-proxied implementations of all hermes operations.
+ * SSH-proxied implementations of all nastech operations.
  * Used when connection mode is "ssh" — every feature that normally reads/writes
  * local files is instead executed on the remote host via SSH.
  */
@@ -251,7 +251,7 @@ export async function sshListInstalledSkills(
 import os, json, sys
 payload = json.load(sys.stdin)
 profile = payload.get("profile")
-skills_dir = os.path.expanduser(f"~/.hermes/profiles/{profile}/skills" if profile and profile != "default" else "~/.hermes/skills")
+skills_dir = os.path.expanduser(f"~/.nastech/profiles/{profile}/skills" if profile and profile != "default" else "~/.nastech/skills")
 skills = []
 
 def read_meta(skill_path):
@@ -321,7 +321,7 @@ export async function sshInstallSkill(
   try {
     const stdout = await sshExec(
       config,
-      `hermes skills install ${shellQuote(identifier)} --yes 2>&1`,
+      `nastech skills install ${shellQuote(identifier)} --yes 2>&1`,
       undefined,
       120000,
     );
@@ -338,13 +338,13 @@ export async function sshUninstallSkill(
   try {
     const stdout = await sshExec(
       config,
-      `hermes skills uninstall ${shellQuote(name)} --yes 2>&1`,
+      `nastech skills uninstall ${shellQuote(name)} --yes 2>&1`,
     );
     const result = classifySkillCliOutput(stdout ?? "");
     if (result.success) return result;
 
     // CLI didn't find it — try direct filesystem removal on the remote.
-    // Walk ~/.hermes/skills/*/ to find a directory whose SKILL.md frontmatter
+    // Walk ~/.nastech/skills/*/ to find a directory whose SKILL.md frontmatter
     // name or directory basename matches `name`.
     await sshExec(
       config,
@@ -352,7 +352,7 @@ export async function sshUninstallSkill(
 import os, sys
 name = ${shellQuote(name)}
 home = os.path.expanduser("~")
-skills_dir = os.path.join(home, ".hermes", "skills")
+skills_dir = os.path.join(home, ".nastech", "skills")
 if not os.path.isdir(skills_dir):
     sys.exit(0)
 for cat in os.listdir(skills_dir):
@@ -402,7 +402,7 @@ export async function sshSearchSkills(
   try {
     const out = await sshExec(
       config,
-      `hermes skills browse --query ${shellQuote(query)} --json 2>/dev/null || echo "[]"`,
+      `nastech skills browse --query ${shellQuote(query)} --json 2>/dev/null || echo "[]"`,
     );
     const parsed = JSON.parse(out.trim() || "[]");
     if (Array.isArray(parsed)) {
@@ -448,16 +448,16 @@ function serializeEntries(
 
 function remoteMemoryPath(profile?: string): string {
   if (profile && profile !== "default") {
-    return `~/.hermes/profiles/${profile}/memories/MEMORY.md`;
+    return `~/.nastech/profiles/${profile}/memories/MEMORY.md`;
   }
-  return "~/.hermes/memories/MEMORY.md";
+  return "~/.nastech/memories/MEMORY.md";
 }
 
 function remoteUserPath(profile?: string): string {
   if (profile && profile !== "default") {
-    return `~/.hermes/profiles/${profile}/memories/USER.md`;
+    return `~/.nastech/profiles/${profile}/memories/USER.md`;
   }
-  return "~/.hermes/memories/USER.md";
+  return "~/.nastech/memories/USER.md";
 }
 
 async function sshReadMemoryLimits(
@@ -476,7 +476,7 @@ async function sshGetSessionStats(
 import sqlite3, json, os, sys
 payload = json.load(sys.stdin)
 profile = payload.get("profile")
-db = os.path.expanduser(f"~/.hermes/profiles/{profile}/state.db" if profile and profile != "default" else "~/.hermes/state.db")
+db = os.path.expanduser(f"~/.nastech/profiles/{profile}/state.db" if profile and profile != "default" else "~/.nastech/state.db")
 if not os.path.exists(db):
     print(json.dumps({"totalSessions": 0, "totalMessages": 0}))
     sys.exit(0)
@@ -613,7 +613,7 @@ export async function sshWriteUserProfile(
 
 // ── Soul ─────────────────────────────────────────────────────────────────────
 
-const DEFAULT_SOUL = `You are Hermes, a helpful AI assistant. You are friendly, knowledgeable, and always eager to help.
+const DEFAULT_SOUL = `You are Nastech, a helpful AI assistant. You are friendly, knowledgeable, and always eager to help.
 
 You communicate clearly and concisely. When asked to perform tasks, you think step-by-step and explain your reasoning. You are honest about your limitations and ask for clarification when needed.
 
@@ -622,8 +622,8 @@ You strive to be helpful while being safe and responsible. You respect the user'
 
 function remoteSoulPath(profile?: string): string {
   if (profile && profile !== "default")
-    return `~/.hermes/profiles/${profile}/SOUL.md`;
-  return "~/.hermes/SOUL.md";
+    return `~/.nastech/profiles/${profile}/SOUL.md`;
+  return "~/.nastech/SOUL.md";
 }
 
 export async function sshReadSoul(
@@ -782,8 +782,8 @@ function localizeToolDefs(
 
 function remoteConfigPath(profile?: string): string {
   if (profile && profile !== "default")
-    return `$HOME/.hermes/profiles/${profile}/config.yaml`;
-  return `$HOME/.hermes/config.yaml`;
+    return `$HOME/.nastech/profiles/${profile}/config.yaml`;
+  return `$HOME/.nastech/config.yaml`;
 }
 
 export async function sshGetToolsets(
@@ -928,8 +928,8 @@ async function sshSetPlatformToolsetEnabled(
 
 function remoteEnvPath(profile?: string): string {
   if (profile && profile !== "default")
-    return `~/.hermes/profiles/${profile}/.env`;
-  return "~/.hermes/.env";
+    return `~/.nastech/profiles/${profile}/.env`;
+  return "~/.nastech/.env";
 }
 
 export async function sshReadEnv(
@@ -951,7 +951,7 @@ export async function sshReadEnv(
       v = v.slice(1, -1);
     if (v) result[k] = v;
   }
-  // Home Assistant has accumulated three naming conventions across hermes
+  // Home Assistant has accumulated three naming conventions across nastech
   // versions: HASS_* (what gateway/config.py currently reads), HOMEASSISTANT_*
   // (legacy), and HA_* (older desktop builds). Mirror all three so the UI
   // can display the value regardless of which one the remote server uses.
@@ -1224,9 +1224,9 @@ export async function sshSetConfigValue(
   await sshWriteFile(config, configPath, updated);
 }
 
-export function sshGetHermesHome(_config: SshConfig, profile?: string): string {
-  if (profile && profile !== "default") return `~/.hermes/profiles/${profile}`;
-  return "~/.hermes";
+export function sshGetNastechHome(_config: SshConfig, profile?: string): string {
+  if (profile && profile !== "default") return `~/.nastech/profiles/${profile}`;
+  return "~/.nastech";
 }
 
 export async function sshGetModelConfig(
@@ -1290,7 +1290,7 @@ payload = json.load(sys.stdin)
 profile = payload.get("profile")
 limit = max(1, min(200, int(payload.get("limit") or 30)))
 offset = max(0, int(payload.get("offset") or 0))
-db = os.path.expanduser(f"~/.hermes/profiles/{profile}/state.db" if profile and profile != "default" else "~/.hermes/state.db")
+db = os.path.expanduser(f"~/.nastech/profiles/{profile}/state.db" if profile and profile != "default" else "~/.nastech/state.db")
 if not os.path.exists(db):
     print("[]"); sys.exit(0)
 conn = sqlite3.connect(db)
@@ -1338,7 +1338,7 @@ import sqlite3, json, os, sys
 payload = json.load(sys.stdin)
 profile = payload.get("profile")
 session_id = payload.get("sessionId") or ""
-db = os.path.expanduser(f"~/.hermes/profiles/{profile}/state.db" if profile and profile != "default" else "~/.hermes/state.db")
+db = os.path.expanduser(f"~/.nastech/profiles/{profile}/state.db" if profile and profile != "default" else "~/.nastech/state.db")
 if not os.path.exists(db):
     print("[]"); sys.exit(0)
 conn = sqlite3.connect(db)
@@ -1584,7 +1584,7 @@ payload = json.load(sys.stdin)
 profile = payload.get("profile")
 query = payload.get("query") or ""
 limit = max(1, min(200, int(payload.get("limit") or 20)))
-db = os.path.expanduser(f"~/.hermes/profiles/{profile}/state.db" if profile and profile != "default" else "~/.hermes/state.db")
+db = os.path.expanduser(f"~/.nastech/profiles/{profile}/state.db" if profile and profile != "default" else "~/.nastech/state.db")
 if not os.path.exists(db):
     print("[]"); sys.exit(0)
 conn = sqlite3.connect(db)
@@ -1641,7 +1641,7 @@ export interface SshProfileInfo {
   gatewayRunning: boolean;
 }
 
-export function parseHermesProfileListOutput(output: string): SshProfileInfo[] {
+export function parseNastechProfileListOutput(output: string): SshProfileInfo[] {
   const profiles: SshProfileInfo[] = [];
 
   for (const rawLine of output.split(/\r?\n/)) {
@@ -1662,7 +1662,7 @@ export function parseHermesProfileListOutput(output: string): SshProfileInfo[] {
 
     profiles.push({
       name,
-      path: name === "default" ? "~/.hermes" : `~/.hermes/profiles/${name}`,
+      path: name === "default" ? "~/.nastech" : `~/.nastech/profiles/${name}`,
       isDefault: name === "default",
       isActive: active,
       model: model === "—" ? "" : model,
@@ -1683,18 +1683,18 @@ export function parseHermesProfileListOutput(output: string): SshProfileInfo[] {
 }
 
 // Per-user launcher hooks a managed deployment can drop in to wrap the real
-// Hermes CLI (custom HERMES_HOME, service user, unusual filesystem layout).
-// Kept in sync with the launcher probe order in buildRemoteHermesCmd.
-const REMOTE_HERMES_LAUNCHER_CANDIDATES = [
-  "$HOME/.config/hermes-desktop/remote-hermes",
-  "$HOME/.hermes/desktop-remote-hermes",
+// Nastech CLI (custom NASTECH_HOME, service user, unusual filesystem layout).
+// Kept in sync with the launcher probe order in buildRemoteNastechCmd.
+const REMOTE_NASTECH_LAUNCHER_CANDIDATES = [
+  "$HOME/.config/nastech-desktop/remote-nastech",
+  "$HOME/.nastech/desktop-remote-nastech",
 ];
 
-const LAUNCHER_PRESENT_SENTINEL = "__HERMES_REMOTE_LAUNCHER__";
+const LAUNCHER_PRESENT_SENTINEL = "__NASTECH_REMOTE_LAUNCHER__";
 
 export interface LauncherProfileResult {
   // Whether an executable launcher hook actually exists on the remote. This is
-  // distinct from "the CLI returned profiles": the regular hermes binary on
+  // distinct from "the CLI returned profiles": the regular nastech binary on
   // PATH can answer `profile list` even with no launcher configured, so count
   // heuristics cannot tell the two apart — only this flag can.
   present: boolean;
@@ -1703,12 +1703,12 @@ export interface LauncherProfileResult {
 
 // Detect whether a remote launcher hook exists and, if so, list its profiles in
 // a single round trip. When no launcher is configured the loop exits without
-// invoking the Hermes CLI, so ordinary installs stay cheap and fall through to
+// invoking the Nastech CLI, so ordinary installs stay cheap and fall through to
 // the richer filesystem scan in sshListProfiles.
 async function sshDetectLauncherProfiles(
   config: SshConfig,
 ): Promise<LauncherProfileResult> {
-  const list = REMOTE_HERMES_LAUNCHER_CANDIDATES.map((p) => `"${p}"`).join(" ");
+  const list = REMOTE_NASTECH_LAUNCHER_CANDIDATES.map((p) => `"${p}"`).join(" ");
   // Echo the sentinel BEFORE exec so it is flushed even though exec replaces
   // the shell; `exec` then streams the launcher's `profile list` to the same
   // stdout. No launcher → no sentinel, empty output.
@@ -1730,15 +1730,15 @@ async function sshDetectLauncherProfiles(
       .split(/\r?\n/)
       .filter((line) => line.trim() !== LAUNCHER_PRESENT_SENTINEL)
       .join("\n");
-    return { present: true, profiles: parseHermesProfileListOutput(cleaned) };
+    return { present: true, profiles: parseNastechProfileListOutput(cleaned) };
   } catch {
     return { present: false, profiles: [] };
   }
 }
 
 // Decide which profile list represents the actual remote runtime. A configured
-// launcher runs against the deployment's real HERMES_HOME and is authoritative;
-// the filesystem scan always assumes ~/.hermes. Prefer the launcher whenever it
+// launcher runs against the deployment's real NASTECH_HOME and is authoritative;
+// the filesystem scan always assumes ~/.nastech. Prefer the launcher whenever it
 // is present and returned profiles — even when it reports the SAME number of
 // profiles as the scan — so Office/Agents reflect the live runtime instead of
 // stale home-directory state. Exported for unit testing the decision in
@@ -1758,8 +1758,8 @@ export async function sshListProfiles(
 ): Promise<SshProfileInfo[]> {
   const script = `
 import os, json
-hermes_home = os.path.expanduser("~/.hermes")
-profiles_dir = os.path.join(hermes_home, "profiles")
+nastech_home = os.path.expanduser("~/.nastech")
+profiles_dir = os.path.join(nastech_home, "profiles")
 profiles = []
 
 def read_config(path):
@@ -1797,14 +1797,14 @@ def gw_running(path):
         return False
 
 # Default profile
-model, provider = read_config(hermes_home)
+model, provider = read_config(nastech_home)
 profiles.append({
-    "name": "default", "path": hermes_home, "isDefault": True, "isActive": True,
+    "name": "default", "path": nastech_home, "isDefault": True, "isActive": True,
     "model": model, "provider": provider,
-    "hasEnv": os.path.exists(os.path.join(hermes_home, ".env")),
-    "hasSoul": os.path.exists(os.path.join(hermes_home, "SOUL.md")),
-    "skillCount": count_skills(hermes_home),
-    "gatewayRunning": gw_running(hermes_home)
+    "hasEnv": os.path.exists(os.path.join(nastech_home, ".env")),
+    "hasSoul": os.path.exists(os.path.join(nastech_home, "SOUL.md")),
+    "skillCount": count_skills(nastech_home),
+    "gatewayRunning": gw_running(nastech_home)
 })
 
 if os.path.isdir(profiles_dir):
@@ -1838,7 +1838,7 @@ print(json.dumps(profiles))
     return [
       {
         name: "default",
-        path: "~/.hermes",
+        path: "~/.nastech",
         isDefault: true,
         isActive: true,
         model: "",
@@ -1868,7 +1868,7 @@ export async function sshCreateProfile(
       // keys, or skills. sshExec rejects on a non-zero exit, caught below.
       await sshExec(
         config,
-        `hermes profiles create ${quoted} --clone-from ${shellQuote(
+        `nastech profiles create ${quoted} --clone-from ${shellQuote(
           safeSource,
         )}`,
       );
@@ -1877,7 +1877,7 @@ export async function sshCreateProfile(
       // remote CLI lacks the subcommand is an acceptable, lossless result.
       await sshExec(
         config,
-        `hermes profiles create ${quoted} 2>&1 || mkdir -p ~/.hermes/profiles/${quoted}`,
+        `nastech profiles create ${quoted} 2>&1 || mkdir -p ~/.nastech/profiles/${quoted}`,
       );
     }
     return { success: true };
@@ -1899,7 +1899,7 @@ export async function sshDeleteProfile(
     const quoted = shellQuote(safe);
     await sshExec(
       config,
-      `hermes profiles delete ${quoted} --yes 2>&1 || rm -rf ~/.hermes/profiles/${quoted}`,
+      `nastech profiles delete ${quoted} --yes 2>&1 || rm -rf ~/.nastech/profiles/${quoted}`,
     );
     return true;
   } catch {
@@ -1909,7 +1909,7 @@ export async function sshDeleteProfile(
 
 // ── Gateway ───────────────────────────────────────────────────────────────────
 //
-// In SSH mode the remote gateway may be owned by a systemd `hermes.service`
+// In SSH mode the remote gateway may be owned by a systemd `nastech.service`
 // unit — the standard VPS installer sets this up. Starting our own detached
 // `nohup` gateway then strands that unit in a restart crash-loop (issue
 // #285). Each operation below therefore asks the remote, in a single shell
@@ -1919,19 +1919,19 @@ export async function sshDeleteProfile(
 // tested without a live host.
 
 /**
- * Shell test that succeeds when a systemd `hermes.service` unit file is
+ * Shell test that succeeds when a systemd `nastech.service` unit file is
  * installed on the remote. Safe on hosts without systemd: a missing
  * `systemctl` yields empty output, so the test simply fails and callers
  * fall back to the plain (`nohup` / pidfile) path.
  */
-const SYSTEMD_HERMES_UNIT_TEST =
-  "systemctl list-unit-files hermes.service 2>/dev/null | " +
-  "grep -q '^hermes\\.service'";
+const SYSTEMD_NASTECH_UNIT_TEST =
+  "systemctl list-unit-files nastech.service 2>/dev/null | " +
+  "grep -q '^nastech\\.service'";
 
 /**
  * Command to start the remote gateway (issue #285). When a systemd
- * `hermes.service` exists it owns the lifecycle, so the request is handed
- * to systemd — `hermes.service` is a system unit, so `sudo` is tried first,
+ * `nastech.service` exists it owns the lifecycle, so the request is handed
+ * to systemd — `nastech.service` is a system unit, so `sudo` is tried first,
  * then a direct call for when the SSH user is root. If neither works the
  * command does nothing on purpose: an unmanaged `nohup` orphan that
  * crash-loops the systemd unit is worse than a gateway that simply did not
@@ -1940,61 +1940,61 @@ const SYSTEMD_HERMES_UNIT_TEST =
  */
 function remoteGatewayPidPath(profile?: string): string {
   return profile && profile !== "default"
-    ? `$HOME/.hermes/profiles/${profile}/gateway.pid`
-    : "$HOME/.hermes/gateway.pid";
+    ? `$HOME/.nastech/profiles/${profile}/gateway.pid`
+    : "$HOME/.nastech/gateway.pid";
 }
 
 function remoteGatewayLogPath(profile?: string): string {
   return profile && profile !== "default"
-    ? `$HOME/.hermes/profiles/${profile}/gateway.log`
-    : "$HOME/.hermes/gateway.log";
+    ? `$HOME/.nastech/profiles/${profile}/gateway.log`
+    : "$HOME/.nastech/gateway.log";
 }
 
 export function buildGatewayStartCommand(profile?: string): string {
   if (profile && profile !== "default") {
     return (
-      `mkdir -p $HOME/.hermes/profiles/${profile}; ` +
-      `(nohup ${buildRemoteHermesCmd(
+      `mkdir -p $HOME/.nastech/profiles/${profile}; ` +
+      `(nohup ${buildRemoteNastechCmd(
         ["--profile", profile, "gateway", "start"],
         ` > ${remoteGatewayLogPath(profile)} 2>&1`,
       )} &);`
     );
   }
   return (
-    `if ${SYSTEMD_HERMES_UNIT_TEST}; then ` +
-    `sudo -n systemctl start hermes.service 2>/dev/null || ` +
-    `systemctl start hermes.service 2>/dev/null || true; ` +
+    `if ${SYSTEMD_NASTECH_UNIT_TEST}; then ` +
+    `sudo -n systemctl start nastech.service 2>/dev/null || ` +
+    `systemctl start nastech.service 2>/dev/null || true; ` +
     `else ` +
-    `(nohup hermes gateway start > $HOME/.hermes/gateway.log 2>&1 &); ` +
+    `(nohup nastech gateway start > $HOME/.nastech/gateway.log 2>&1 &); ` +
     `fi`
   );
 }
 
 /**
  * Command to stop the remote gateway (issue #285). Routed through systemd
- * when a `hermes.service` unit exists, so the unit is left cleanly inactive
+ * when a `nastech.service` unit exists, so the unit is left cleanly inactive
  * rather than the desktop killing a process systemd would just restart;
- * otherwise it falls back to `hermes gateway stop` and, last resort, the
+ * otherwise it falls back to `nastech gateway stop` and, last resort, the
  * recorded pid.
  */
 export function buildGatewayStopCommand(profile?: string): string {
   if (profile && profile !== "default") {
     const pidPath = remoteGatewayPidPath(profile);
     return (
-      `${buildRemoteHermesCmd(["--profile", profile, "gateway", "stop"], " 2>/dev/null")} || ` +
+      `${buildRemoteNastechCmd(["--profile", profile, "gateway", "stop"], " 2>/dev/null")} || ` +
       `(if [ -f ${pidPath} ]; then ` +
       `pid=$(python3 -c "import json; d=json.load(open('${pidPath}')); print(d['pid'] if isinstance(d,dict) else d)" 2>/dev/null); ` +
       `[ -n "$pid" ] && kill $pid 2>/dev/null; fi); true`
     );
   }
   return (
-    `if ${SYSTEMD_HERMES_UNIT_TEST}; then ` +
-    `sudo -n systemctl stop hermes.service 2>/dev/null || ` +
-    `systemctl stop hermes.service 2>/dev/null || true; ` +
+    `if ${SYSTEMD_NASTECH_UNIT_TEST}; then ` +
+    `sudo -n systemctl stop nastech.service 2>/dev/null || ` +
+    `systemctl stop nastech.service 2>/dev/null || true; ` +
     `else ` +
-    `hermes gateway stop 2>/dev/null || ` +
-    `(if [ -f $HOME/.hermes/gateway.pid ]; then ` +
-    `pid=$(python3 -c "import json; d=json.load(open('$HOME/.hermes/gateway.pid')); print(d['pid'] if isinstance(d,dict) else d)" 2>/dev/null); ` +
+    `nastech gateway stop 2>/dev/null || ` +
+    `(if [ -f $HOME/.nastech/gateway.pid ]; then ` +
+    `pid=$(python3 -c "import json; d=json.load(open('$HOME/.nastech/gateway.pid')); print(d['pid'] if isinstance(d,dict) else d)" 2>/dev/null); ` +
     `[ -n "$pid" ] && kill $pid 2>/dev/null; fi); true; ` +
     `fi`
   );
@@ -2017,11 +2017,11 @@ export function buildGatewayStatusCommand(profile?: string): string {
     );
   }
   return (
-    `if ${SYSTEMD_HERMES_UNIT_TEST}; then ` +
-    `systemctl is-active hermes.service 2>/dev/null || true; ` +
+    `if ${SYSTEMD_NASTECH_UNIT_TEST}; then ` +
+    `systemctl is-active nastech.service 2>/dev/null || true; ` +
     `else ` +
-    `if [ -f $HOME/.hermes/gateway.pid ]; then ` +
-    `pid=$(python3 -c "import json,sys; d=json.load(open('$HOME/.hermes/gateway.pid')); print(d.get('pid',d) if isinstance(d,dict) else d)" 2>/dev/null || cat $HOME/.hermes/gateway.pid); ` +
+    `if [ -f $HOME/.nastech/gateway.pid ]; then ` +
+    `pid=$(python3 -c "import json,sys; d=json.load(open('$HOME/.nastech/gateway.pid')); print(d.get('pid',d) if isinstance(d,dict) else d)" 2>/dev/null || cat $HOME/.nastech/gateway.pid); ` +
     `kill -0 $pid 2>/dev/null && echo "running" || echo "stopped"; ` +
     `else echo "stopped"; fi; ` +
     `fi`
@@ -2075,7 +2075,7 @@ import json, os, re, sys
 payload = json.loads(sys.stdin.read() or "{}")
 profile = payload.get("profile")
 fallback_port = int(payload.get("fallbackPort") or 8642)
-home = os.path.expanduser("~/.hermes")
+home = os.path.expanduser("~/.nastech")
 profiles_dir = os.path.join(home, "profiles")
 
 def config_path(name):
@@ -2220,17 +2220,17 @@ export async function sshReadRemoteApiKey(config: SshConfig): Promise<string> {
 
 // ── Versions ──────────────────────────────────────────────────────────────────
 
-export async function sshGetHermesVersion(
+export async function sshGetNastechVersion(
   config: SshConfig,
 ): Promise<string | null> {
   try {
     // Use the venv-probe path so the version string is the real multi-line
     // output (Engine / Released / Python / OpenAI SDK) the Settings UI
-    // parses, not an empty string when the /usr/local/bin/hermes wrapper
-    // refuses to run as the hermes user. See buildRemoteHermesCmd notes.
+    // parses, not an empty string when the /usr/local/bin/nastech wrapper
+    // refuses to run as the nastech user. See buildRemoteNastechCmd notes.
     const out = await sshExec(
       config,
-      buildRemoteHermesCmd(["--version"], " 2>/dev/null"),
+      buildRemoteNastechCmd(["--version"], " 2>/dev/null"),
     );
     return out.trim() || null;
   } catch {
@@ -2238,7 +2238,7 @@ export async function sshGetHermesVersion(
   }
 }
 
-// Run a Hermes Kanban CLI subcommand over SSH and return a structured result.
+// Run a Nastech Kanban CLI subcommand over SSH and return a structured result.
 export interface SshKanbanResult<T = unknown> {
   success: boolean;
   data?: T;
@@ -2256,7 +2256,7 @@ export async function sshRunKanban<T = unknown>(
     cliArgs.push("-p", opts.profile);
   }
   cliArgs.push("kanban", ...args);
-  const cmd = buildRemoteHermesCmd(cliArgs);
+  const cmd = buildRemoteNastechCmd(cliArgs);
   try {
     const stdout = await sshExec(
       config,
@@ -2270,7 +2270,7 @@ export async function sshRunKanban<T = unknown>(
       } catch (err) {
         return {
           success: false,
-          error: `Failed to parse JSON from remote 'hermes kanban': ${(err as Error).message}`,
+          error: `Failed to parse JSON from remote 'nastech kanban': ${(err as Error).message}`,
           stdout,
         };
       }
@@ -2303,7 +2303,7 @@ export async function sshRunCron(
   try {
     const stdout = await sshExec(
       config,
-      buildRemoteHermesCmd(cliArgs),
+      buildRemoteNastechCmd(cliArgs),
       undefined,
       opts.timeoutMs ?? 15000,
     );
@@ -2318,11 +2318,11 @@ export async function sshRunCron(
 
 // ── Claw3D HQ board (read-only) ───────────────────────────────────────────────
 //
-// Claw3D ("hermes-office") maintains its own headquarters task board independent
-// of `hermes kanban`. It stores tasks at
+// Claw3D ("nastech-office") maintains its own headquarters task board independent
+// of `nastech kanban`. It stores tasks at
 // `<state-dir>/claw3d/task-manager/tasks.json`, where <state-dir> resolves to
 // `~/.openclaw` (new) or `~/.clawdbot` / `~/.moltbot` (legacy) — see
-// hermes-office/src/lib/clawdbot/paths.ts. We surface it as a virtual,
+// nastech-office/src/lib/clawdbot/paths.ts. We surface it as a virtual,
 // read-only second board in the desktop's Kanban tab so the Claw3D HQ cards
 // are visible alongside the agent dispatcher's own board.
 
@@ -2381,7 +2381,7 @@ function mapClaw3dTaskToKanbanTask(raw: Claw3dSharedTaskRecord): KanbanTask {
   };
 }
 
-// Candidate state dirs mirror hermes-office's resolveStateDir() precedence:
+// Candidate state dirs mirror nastech-office's resolveStateDir() precedence:
 // new `.openclaw` first, then legacy `.clawdbot` / `.moltbot`.
 const CLAW3D_TASKS_PATHS = [
   "~/.openclaw/claw3d/task-manager/tasks.json",
@@ -2443,7 +2443,7 @@ export async function sshReadLogs(
 ): Promise<{ content: string; path: string }> {
   const allowed = ["agent.log", "errors.log", "gateway.log"];
   const file = logFile && allowed.includes(logFile) ? logFile : "agent.log";
-  const remotePath = `$HOME/.hermes/logs/${file}`;
+  const remotePath = `$HOME/.nastech/logs/${file}`;
   try {
     const safeLines = Math.max(
       1,
@@ -2453,9 +2453,9 @@ export async function sshReadLogs(
       config,
       `sh -c 'case "$2" in "~/"*) p="$HOME/\${2#~/}" ;; "\\$HOME/"*) p="$HOME/\${2#\\$HOME/}" ;; *) p="$2" ;; esac; tail -n "$1" -- "$p" 2>/dev/null || echo ""' -- ${shellQuote(String(safeLines))} ${shellQuote(remotePath)}`,
     );
-    return { content: content.trim(), path: `~/.hermes/logs/${file}` };
+    return { content: content.trim(), path: `~/.nastech/logs/${file}` };
   } catch {
-    return { content: "", path: `~/.hermes/logs/${file}` };
+    return { content: "", path: `~/.nastech/logs/${file}` };
   }
 }
 
@@ -2498,7 +2498,7 @@ export async function sshGetPlatformEnabled(
 ): Promise<Record<string, boolean>> {
   void profile;
   try {
-    const raw = await sshReadFile(config, "$HOME/.hermes/gateway_state.json");
+    const raw = await sshReadFile(config, "$HOME/.nastech/gateway_state.json");
     if (raw.trim()) {
       const state = JSON.parse(raw);
       const platforms = state.platforms || {};
@@ -2583,43 +2583,43 @@ export async function sshListCachedSessions(
 
 // ── Doctor / diagnostics ──────────────────────────────────────────────────────
 
-// Build a remote shell command that invokes the Hermes CLI, bypassing the
-// common `/usr/local/bin/hermes` sudo-wrapper that production installs ship.
-// That wrapper does `sudo -u hermes <venv>/bin/hermes "$@"`, and the sudoers
-// policy refuses to let the hermes service user run it as itself ("Sorry,
-// user hermes is not allowed to execute … as hermes"). The wrapper writes the
-// refusal to stderr and exits non-zero, breaking `hermes doctor`,
-// `hermes update`, `hermes dump`, and `hermes --version` when called over
-// SSH as the hermes user.
+// Build a remote shell command that invokes the Nastech CLI, bypassing the
+// common `/usr/local/bin/nastech` sudo-wrapper that production installs ship.
+// That wrapper does `sudo -u nastech <venv>/bin/nastech "$@"`, and the sudoers
+// policy refuses to let the nastech service user run it as itself ("Sorry,
+// user nastech is not allowed to execute … as nastech"). The wrapper writes the
+// refusal to stderr and exits non-zero, breaking `nastech doctor`,
+// `nastech update`, `nastech dump`, and `nastech --version` when called over
+// SSH as the nastech user.
 //
-// Probe the well-known venv install paths first; fall back to bare `hermes`
+// Probe the well-known venv install paths first; fall back to bare `nastech`
 // on PATH only if none of those exist, preserving the old behavior for
 // non-installer deployments.
 //
 // Each install base is probed with both `.venv` and `venv` — the venv
 // directory name is not fixed, and an install that uses the un-dotted
 // `venv` was otherwise invisible even when fully working (issue #284).
-// `~/.local/bin/hermes` is also probed, where `pip install --user` flows
+// `~/.local/bin/nastech` is also probed, where `pip install --user` flows
 // place a wrapper. Before those default install paths, probe explicit
 // per-user launcher hooks. They let managed deployments provide their own
 // executable wrapper for unusual filesystem layouts, service users, or
-// HERMES_HOME requirements without baking deployment-specific paths into the
+// NASTECH_HOME requirements without baking deployment-specific paths into the
 // desktop.
-// `command -v hermes` alone is not enough: the desktop's non-interactive SSH
+// `command -v nastech` alone is not enough: the desktop's non-interactive SSH
 // does not source `~/.profile`/`~/.bashrc`, so any PATH additions made there
 // are not visible.
 //
 // Exported for unit testing the probe list without a live remote host.
-export function buildRemoteHermesCmd(args: string[], extraShell = ""): string {
-  const launcherCandidates = REMOTE_HERMES_LAUNCHER_CANDIDATES;
+export function buildRemoteNastechCmd(args: string[], extraShell = ""): string {
+  const launcherCandidates = REMOTE_NASTECH_LAUNCHER_CANDIDATES;
   const candidates = [
-    "$HOME/hermes-agent/.venv/bin/hermes",
-    "$HOME/hermes-agent/venv/bin/hermes",
-    "$HOME/.hermes/hermes-agent/.venv/bin/hermes",
-    "$HOME/.hermes/hermes-agent/venv/bin/hermes",
-    "/opt/hermes/hermes-agent/.venv/bin/hermes",
-    "/opt/hermes/hermes-agent/venv/bin/hermes",
-    "$HOME/.local/bin/hermes",
+    "$HOME/nastech-agent/.venv/bin/nastech",
+    "$HOME/nastech-agent/venv/bin/nastech",
+    "$HOME/.nastech/nastech-agent/.venv/bin/nastech",
+    "$HOME/.nastech/nastech-agent/venv/bin/nastech",
+    "/opt/nastech/nastech-agent/.venv/bin/nastech",
+    "/opt/nastech/nastech-agent/venv/bin/nastech",
+    "$HOME/.local/bin/nastech",
   ];
   const quotedArgs = args.map((a) => shellQuote(a)).join(" ");
   const launcherProbe = launcherCandidates
@@ -2628,18 +2628,18 @@ export function buildRemoteHermesCmd(args: string[], extraShell = ""): string {
   const probe = candidates
     .map((p) => `[ -x ${p} ] && exec ${p} ${quotedArgs}${extraShell}`)
     .join("; ");
-  const script = `${launcherProbe}; ${probe}; command -v hermes >/dev/null && exec hermes ${quotedArgs}${extraShell}; echo "ERR: hermes CLI not found on remote PATH, configured launcher, or in any known venv location" >&2; exit 1`;
+  const script = `${launcherProbe}; ${probe}; command -v nastech >/dev/null && exec nastech ${quotedArgs}${extraShell}; echo "ERR: nastech CLI not found on remote PATH, configured launcher, or in any known venv location" >&2; exit 1`;
   return `sh -c ${shellQuote(script)}`;
 }
 
 export async function sshRunDoctor(config: SshConfig): Promise<string> {
   try {
-    // `hermes doctor` writes diagnostics to stdout; redirect stderr too so
+    // `nastech doctor` writes diagnostics to stdout; redirect stderr too so
     // any wrapper-refusal output is visible to the user rather than silently
     // dropped.
     const out = await sshExec(
       config,
-      buildRemoteHermesCmd(["doctor"], " 2>&1"),
+      buildRemoteNastechCmd(["doctor"], " 2>&1"),
     );
     return out.trim() || "No output from doctor.";
   } catch (err) {
@@ -2650,7 +2650,7 @@ export async function sshRunDoctor(config: SshConfig): Promise<string> {
 export async function sshRunUpdate(config: SshConfig): Promise<void> {
   await sshExec(
     config,
-    buildRemoteHermesCmd(["update"], " 2>&1"),
+    buildRemoteNastechCmd(["update"], " 2>&1"),
     undefined,
     120000,
   );
@@ -2660,7 +2660,7 @@ export async function sshRunDump(config: SshConfig): Promise<string> {
   try {
     const out = await sshExec(
       config,
-      buildRemoteHermesCmd(["dump"], " 2>&1"),
+      buildRemoteNastechCmd(["dump"], " 2>&1"),
       undefined,
       60000,
     );
@@ -2689,9 +2689,9 @@ known = {
     "byterover": {"description": "memory.providers.byterover", "envVars": ["BRV_API_KEY"]},
 }
 roots = [
-    os.path.expanduser("~/.hermes/plugins/memory"),
-    os.path.expanduser("~/hermes/plugins/memory"),
-    os.path.expanduser("~/hermes-agent/plugins/memory"),
+    os.path.expanduser("~/.nastech/plugins/memory"),
+    os.path.expanduser("~/nastech/plugins/memory"),
+    os.path.expanduser("~/nastech-agent/plugins/memory"),
 ]
 names = set(known)
 for root in roots:
@@ -2723,7 +2723,7 @@ print(json.dumps(result))
 
 export async function sshListModels(config: SshConfig): Promise<SavedModel[]> {
   try {
-    const raw = await sshReadFile(config, "$HOME/.hermes/models.json");
+    const raw = await sshReadFile(config, "$HOME/.nastech/models.json");
     if (raw.trim()) return JSON.parse(raw);
   } catch {
     // no models.json on remote yet
@@ -2737,13 +2737,13 @@ export async function sshSaveModels(
 ): Promise<void> {
   await sshWriteFile(
     config,
-    "$HOME/.hermes/models.json",
+    "$HOME/.nastech/models.json",
     JSON.stringify(models, null, 2),
   );
 }
 
 // Mirror the local CRUD helpers in models.ts against the remote
-// ~/.hermes/models.json. Each operation does a full read/mutate/write so the
+// ~/.nastech/models.json. Each operation does a full read/mutate/write so the
 // SSH cost is the same as a manual edit — there is no remote API to call
 // instead, and the file is small (a few KB at most).
 

@@ -1,7 +1,7 @@
 import { Bot } from "../../assets/icons";
 import claudeLogo from "../../assets/logos/claude-color.svg";
 import geminiLogo from "../../assets/logos/gemini-color.svg";
-import nousLogo from "../../assets/logos/nousresearch.svg";
+import nastechaiLogo from "../../assets/logos/nastechairesearch.svg";
 import openaiLogo from "../../assets/logos/openai.svg";
 import openrouterLogo from "../../assets/logos/openrouter.svg";
 import moonshotLogo from "../../assets/logos/moonshot.svg";
@@ -49,7 +49,7 @@ import qwenLogo from "../../assets/logos/qwen.svg";
 type BrandKey =
   | "claude"
   | "gemini"
-  | "nous"
+  | "nastechai"
   | "openai"
   | "openrouter"
   | "moonshot"
@@ -98,7 +98,7 @@ type BrandKey =
 const LOGOS: Record<Exclude<BrandKey, "unknown">, string> = {
   claude: claudeLogo,
   gemini: geminiLogo,
-  nous: nousLogo,
+  nastechai: nastechaiLogo,
   openai: openaiLogo,
   openrouter: openrouterLogo,
   moonshot: moonshotLogo,
@@ -149,7 +149,7 @@ function detectBrand(provider?: string, modelId?: string): BrandKey {
   if (/(claude|anthropic)/.test(haystack)) return "claude";
   if (/(gemini|google)/.test(haystack)) return "gemini";
   if (/(gpt|openai)/.test(haystack)) return "openai";
-  if (/nous/.test(haystack)) return "nous";
+  if (/nastechai/.test(haystack)) return "nastechai";
   if (/(moonshot|kimi)/.test(haystack)) return "moonshot";
   // Check ollama and llama.cpp BEFORE the meta/llama rule: "ollama" contains
   // the substring "llama", so the broad /(meta|llama)/ test would otherwise

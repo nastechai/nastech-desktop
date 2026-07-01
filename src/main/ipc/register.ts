@@ -49,17 +49,17 @@ import {
   verifyInstall,
   runInstall,
   inspectInstallTarget,
-  validateHermesHome,
-  setHermesHomeOverride,
-  getHermesVersion,
+  validateNastechHome,
+  setNastechHomeOverride,
+  getNastechVersion,
   clearVersionCache,
-  runHermesDoctor,
-  runHermesUpdate,
+  runNastechDoctor,
+  runNastechUpdate,
   checkOpenClawExists,
   runClawMigrate,
-  runHermesBackup,
-  runHermesImport,
-  runHermesDump,
+  runNastechBackup,
+  runNastechImport,
+  runNastechDump,
   discoverMemoryProviders,
   readLogs,
   type InstallProgress,
@@ -67,7 +67,7 @@ import {
 import {
   ensureLocalDashboardCompatibility,
   ensureSshDashboardCompatibility,
-} from "../hermes-agent-compat";
+} from "../nastech-agent-compat";
 import {
   addMcpServer,
   installMcpCatalogEntry,
@@ -79,10 +79,10 @@ import {
   type McpServerInput,
 } from "../mcp-servers";
 import {
-  runHermesAuthLogin,
-  cancelHermesAuthLogin,
+  runNastechAuthLogin,
+  cancelNastechAuthLogin,
   detectDeviceCode,
-} from "../hermes-auth";
+} from "../nastech-auth";
 import {
   isRemoteMode,
   isRemoteOnlyMode,
@@ -99,7 +99,7 @@ import {
   setSshRemoteApiKey,
   getRemoteAuthHeader,
   resolvePendingClarify,
-} from "../hermes";
+} from "../nastech";
 import {
   getDashboardStatus,
   startDashboard,
@@ -137,7 +137,7 @@ import {
   setEnvValue,
   getConfigValue,
   setConfigValue,
-  getHermesHome,
+  getNastechHome,
   getModelConfig,
   setModelConfig,
   getCredentialPool,
@@ -184,8 +184,8 @@ import {
   type RemoteSessionConfig,
 } from "../remote-sessions";
 import {
-  remoteGetHermesHome,
-  remoteGetHermesVersion,
+  remoteGetNastechHome,
+  remoteGetNastechVersion,
 } from "../remote-metadata";
 import {
   remoteAddModel,
@@ -322,7 +322,7 @@ import {
   sshSetEnvValue,
   sshGetConfigValue,
   sshSetConfigValue,
-  sshGetHermesHome,
+  sshGetNastechHome,
   sshGetModelConfig,
   sshSetModelConfig,
   sshListSessions,
@@ -337,7 +337,7 @@ import {
   sshReadRemoteApiKey,
   sshResolveApiServerPort,
   sshReadDirectory,
-  sshGetHermesVersion,
+  sshGetNastechVersion,
   sshReadLogs,
   sshGetPlatformEnabled,
   sshSetPlatformEnabled,
@@ -360,7 +360,7 @@ export interface IpcContext {
   openExternalUrl: (rawUrl: unknown) => void;
 }
 
-const APP_NAME = process.env.HERMES_DESKTOP_APP_NAME?.trim() || "Hermes One";
+const APP_NAME = process.env.NASTECH_DESKTOP_APP_NAME?.trim() || "Nastech One";
 
 type RemoteSessionBridgeConfig = RemoteSessionConfig;
 
@@ -379,7 +379,7 @@ async function getSshDashboardSessionConfig(
   if (!remoteUrl) throw new Error("SSH tunnel is not active.");
   if (!apiKey.trim())
     throw new Error(
-      "SSH dashboard sessions need a configured dashboard token or API_SERVER_KEY on the remote Hermes host.",
+      "SSH dashboard sessions need a configured dashboard token or API_SERVER_KEY on the remote Nastech host.",
     );
   setSshRemoteApiKey(apiKey);
   return { remoteUrl, apiKey };
@@ -541,59 +541,59 @@ export function registerIpcHandlers(context: IpcContext): void {
 
   // Pre-install inspection + "use an existing installation" (issue #272).
   ipcMain.handle("inspect-install-target", () => inspectInstallTarget());
-  ipcMain.handle("validate-hermes-home", (_event, dir: string) =>
-    validateHermesHome(dir),
+  ipcMain.handle("validate-nastech-home", (_event, dir: string) =>
+    validateNastechHome(dir),
   );
-  ipcMain.handle("adopt-hermes-home", (_event, dir: string) => {
-    if (!validateHermesHome(dir)) return false;
-    // Persist the choice only. HERMES_HOME is resolved once at module
+  ipcMain.handle("adopt-nastech-home", (_event, dir: string) => {
+    if (!validateNastechHome(dir)) return false;
+    // Persist the choice only. NASTECH_HOME is resolved once at module
     // load, so the override takes effect on the next launch — the renderer
     // asks the user to restart. (An app-driven relaunch is unreliable
     // under the dev server, which is torn down with the process.)
-    setHermesHomeOverride(dir);
+    setNastechHomeOverride(dir);
     return true;
   });
   ipcMain.handle("quit-app", () => app.quit());
 
-  // Hermes engine info
-  ipcMain.handle("get-hermes-version", async () => {
+  // Nastech engine info
+  ipcMain.handle("get-nastech-version", async () => {
     const conn = getConnectionConfig();
-    if (conn.mode === "remote") return remoteGetHermesVersion(conn);
+    if (conn.mode === "remote") return remoteGetNastechVersion(conn);
     if (conn.mode === "ssh" && conn.ssh)
       return withSshDashboardSessions(
         conn,
-        (config) => remoteGetHermesVersion(config),
-        () => sshGetHermesVersion(conn.ssh),
+        (config) => remoteGetNastechVersion(config),
+        () => sshGetNastechVersion(conn.ssh),
       );
-    return getHermesVersion();
+    return getNastechVersion();
   });
-  ipcMain.handle("refresh-hermes-version", async () => {
+  ipcMain.handle("refresh-nastech-version", async () => {
     const conn = getConnectionConfig();
-    if (conn.mode === "remote") return remoteGetHermesVersion(conn);
+    if (conn.mode === "remote") return remoteGetNastechVersion(conn);
     if (conn.mode === "ssh" && conn.ssh)
       return withSshDashboardSessions(
         conn,
-        (config) => remoteGetHermesVersion(config),
-        () => sshGetHermesVersion(conn.ssh),
+        (config) => remoteGetNastechVersion(config),
+        () => sshGetNastechVersion(conn.ssh),
       );
     clearVersionCache();
-    return getHermesVersion();
+    return getNastechVersion();
   });
-  ipcMain.handle("run-hermes-doctor", () => {
+  ipcMain.handle("run-nastech-doctor", () => {
     const conn = getConnectionConfig();
     if (conn.mode === "ssh" && conn.ssh) return sshRunDoctor(conn.ssh);
-    return runHermesDoctor();
+    return runNastechDoctor();
   });
-  ipcMain.handle("run-hermes-update", async (event) => {
+  ipcMain.handle("run-nastech-update", async (event) => {
     try {
       const conn = getConnectionConfig();
       if (conn.mode === "ssh" && conn.ssh) {
         event.sender.send("install-progress", {
           step: 1,
           totalSteps: 1,
-          title: "Updating remote Hermes Agent",
-          detail: "Running hermes update over SSH...",
-          log: "Running hermes update over SSH...\n",
+          title: "Updating remote Nastech Agent",
+          detail: "Running nastech update over SSH...",
+          log: "Running nastech update over SSH...\n",
         });
         await sshRunUpdate(conn.ssh);
         const compat = await ensureSshDashboardCompatibility(conn.ssh);
@@ -601,7 +601,7 @@ export function registerIpcHandlers(context: IpcContext): void {
           event.sender.send("install-progress", {
             step: 1,
             totalSteps: 1,
-            title: "Updating remote Hermes Agent",
+            title: "Updating remote Nastech Agent",
             detail: "Dashboard compatibility check needs attention.",
             log: `Dashboard compatibility warning: ${
               compat.error ? `${compat.detail}: ${compat.error}` : compat.detail
@@ -614,7 +614,7 @@ export function registerIpcHandlers(context: IpcContext): void {
         setSshRemoteApiKey(key);
         return { success: true };
       }
-      await runHermesUpdate((progress: InstallProgress) => {
+      await runNastechUpdate((progress: InstallProgress) => {
         event.sender.send("install-progress", progress);
       });
       const compat = ensureLocalDashboardCompatibility();
@@ -622,7 +622,7 @@ export function registerIpcHandlers(context: IpcContext): void {
         event.sender.send("install-progress", {
           step: 1,
           totalSteps: 1,
-          title: "Updating Hermes Agent",
+          title: "Updating Nastech Agent",
           detail: "Dashboard compatibility check needs attention.",
           log: `Dashboard compatibility warning: ${
             compat.error ? `${compat.detail}: ${compat.error}` : compat.detail
@@ -648,7 +648,7 @@ export function registerIpcHandlers(context: IpcContext): void {
     }
   });
 
-  // OAuth provider sign-in — spawns `hermes auth add <provider> --type
+  // OAuth provider sign-in — spawns `nastech auth add <provider> --type
   // oauth`, streaming the CLI's output to the renderer's sign-in modal.
   ipcMain.handle("oauth-login", (event, provider: string, profile?: string) => {
     // Codex uses a device-code flow: it prints a URL + code instead
@@ -656,10 +656,10 @@ export function registerIpcHandlers(context: IpcContext): void {
     // open the page and pre-copy the code so the user just pastes.
     let buffer = "";
     let deviceHandled = false;
-    return runHermesAuthLogin(
+    return runNastechAuthLogin(
       provider,
       (chunk) => {
-        // The user can close the modal mid-flow before cancelHermesAuthLogin
+        // The user can close the modal mid-flow before cancelNastechAuthLogin
         // tears down the subprocess; any send on a destroyed sender throws.
         if (event.sender.isDestroyed()) return;
         event.sender.send("oauth-login-progress", chunk);
@@ -679,7 +679,7 @@ export function registerIpcHandlers(context: IpcContext): void {
       profile,
     );
   });
-  ipcMain.handle("oauth-login-cancel", () => cancelHermesAuthLogin());
+  ipcMain.handle("oauth-login-cancel", () => cancelNastechAuthLogin());
 
   // Configuration (profile-aware)
   ipcMain.handle("get-locale", () => getAppLocale());
@@ -703,7 +703,7 @@ export function registerIpcHandlers(context: IpcContext): void {
   // Config-health audit + per-issue auto-fix. The renderer renders a
   // dismissible banner above the chat input and a full report in the
   // Settings → Diagnose section. Auto-fixes are additive only — never
-  // delete; always log to ~/.hermes/logs/config-fixes.log.
+  // delete; always log to ~/.nastech/logs/config-fixes.log.
   ipcMain.handle("get-config-health", (_event, profile?: string) => {
     return runConfigHealthCheck(profile);
   });
@@ -776,16 +776,16 @@ export function registerIpcHandlers(context: IpcContext): void {
     },
   );
 
-  ipcMain.handle("get-hermes-home", (_event, profile?: string) => {
+  ipcMain.handle("get-nastech-home", (_event, profile?: string) => {
     const conn = getConnectionConfig();
-    if (conn.mode === "remote") return remoteGetHermesHome(conn);
+    if (conn.mode === "remote") return remoteGetNastechHome(conn);
     if (conn.mode === "ssh" && conn.ssh)
       return withSshDashboardSessions(
         conn,
-        (config) => remoteGetHermesHome(config),
-        () => sshGetHermesHome(conn.ssh, profile),
+        (config) => remoteGetNastechHome(config),
+        () => sshGetNastechHome(conn.ssh, profile),
       );
-    return getHermesHome(profile);
+    return getNastechHome(profile);
   });
 
   ipcMain.handle("get-model-config", (_event, profile?: string) => {
@@ -1422,12 +1422,12 @@ export function registerIpcHandlers(context: IpcContext): void {
     if (conn.mode === "remote") {
       // The remote server runs its own gateway; nothing to start locally.
       // Without this guard we'd fall through to `startGateway()` and
-      // spawn a non-existent local hermes-agent (issue #266).
+      // spawn a non-existent local nastech-agent (issue #266).
       return {
         success: false,
         running: false,
         error:
-          "Remote mode points at an already-running Hermes server. Start or restart the gateway on that remote host.",
+          "Remote mode points at an already-running Nastech server. Start or restart the gateway on that remote host.",
       };
     }
     return startGatewayDetailed();
@@ -1777,7 +1777,7 @@ export function registerIpcHandlers(context: IpcContext): void {
   });
 
   // Profile appearance (desktop-only avatar + accent colour). Local-only —
-  // these write to the local ~/.hermes profile dirs, not the SSH remote.
+  // these write to the local ~/.nastech profile dirs, not the SSH remote.
   ipcMain.handle("set-profile-color", (_event, name: string, color: string) =>
     setProfileColor(name, color),
   );
@@ -2464,20 +2464,20 @@ export function registerIpcHandlers(context: IpcContext): void {
   });
 
   // Backup / Import
-  ipcMain.handle("run-hermes-backup", (_event, profile?: string) =>
-    runHermesBackup(profile),
+  ipcMain.handle("run-nastech-backup", (_event, profile?: string) =>
+    runNastechBackup(profile),
   );
   ipcMain.handle(
-    "run-hermes-import",
+    "run-nastech-import",
     (_event, archivePath: string, profile?: string) =>
-      runHermesImport(archivePath, profile),
+      runNastechImport(archivePath, profile),
   );
 
   // Debug dump
-  ipcMain.handle("run-hermes-dump", () => {
+  ipcMain.handle("run-nastech-dump", () => {
     const conn = getConnectionConfig();
     if (conn.mode === "ssh" && conn.ssh) return sshRunDump(conn.ssh);
-    return runHermesDump();
+    return runNastechDump();
   });
 
   // MCP servers

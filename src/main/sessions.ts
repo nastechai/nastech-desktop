@@ -20,9 +20,9 @@ import {
 import { deleteSessionContextFolderForSession } from "./session-context-folder-store";
 import { deleteSessionModelOverrideForSession } from "./session-model-override-store";
 
-// Sentinel prefix used by hermes-agent's hermes_state.py to mark
+// Sentinel prefix used by nastech-agent's nastech_state.py to mark
 // JSON-encoded multimodal content in the messages.content column.
-// See agent source: hermes_state._CONTENT_JSON_PREFIX = "\x00json:".
+// See agent source: nastech_state._CONTENT_JSON_PREFIX = "\x00json:".
 const CONTENT_JSON_PREFIX = "\x00json:";
 
 export interface SessionSummary {

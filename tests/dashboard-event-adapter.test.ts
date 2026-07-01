@@ -461,7 +461,7 @@ describe("applyDashboardStreamEvent", () => {
 
   it("ignores spinner thinking deltas and strips thinking placeholders", () => {
     const messages = reduceEvents([
-      { type: "thinking.delta", payload: { text: "Hermes thinking..." } },
+      { type: "thinking.delta", payload: { text: "Nastech thinking..." } },
       {
         type: "reasoning.delta",
         payload: { text: "Thinking...current rewritten thinking" },

@@ -25,7 +25,7 @@ pnpm-debug.log*
 # ESLint cache
 .eslintcache
 
-# Local isolated Hermes homes for development/tests
+# Local isolated Nastech homes for development/tests
 .sandbox/
 
 # Electron packaging artifacts

@@ -1,8 +1,8 @@
 /**
- * Drive the Nous Portal OAuth sign-in via the new card.
+ * Drive the Nastechai Portal OAuth sign-in via the new card.
  *
  *   1. Navigate to Providers tab.
- *   2. Click the Nous Portal (OAuth) Sign-in button.
+ *   2. Click the Nastechai Portal (OAuth) Sign-in button.
  *   3. Stream the modal's <pre> log live (1.5s polling).
  *   4. Print the verification URL + user code so the human can complete
  *      the Google auth in their own browser.
@@ -14,7 +14,7 @@ const fs = require("fs");
 const path = require("path");
 const os = require("os");
 
-const AUTH = path.join(os.homedir(), "AppData", "Local", "hermes", "auth.json");
+const AUTH = path.join(os.homedir(), "AppData", "Local", "nastech", "auth.json");
 
 (async () => {
   const { browser, page } = await attach();
@@ -27,20 +27,20 @@ const AUTH = path.join(os.homedir(), "AppData", "Local", "hermes", "auth.json");
   // is below the LLM Providers section)
   await page.evaluate(() => {
     const cards = Array.from(document.querySelectorAll(".provider-key-card"));
-    const nousOauth = cards.find((c) =>
-      /Nous Portal \(OAuth\)/i.test(c.textContent || ""),
+    const nastechaiOauth = cards.find((c) =>
+      /Nastechai Portal \(OAuth\)/i.test(c.textContent || ""),
     );
-    if (nousOauth) nousOauth.scrollIntoView({ behavior: "instant", block: "center" });
+    if (nastechaiOauth) nastechaiOauth.scrollIntoView({ behavior: "instant", block: "center" });
   });
 
-  // Click the Sign-in button on the Nous OAuth card
+  // Click the Sign-in button on the Nastechai OAuth card
   const clickResult = await page.evaluate(() => {
     const cards = Array.from(document.querySelectorAll(".provider-key-card"));
-    const nousOauth = cards.find((c) =>
-      /Nous Portal \(OAuth\)/i.test(c.textContent || ""),
+    const nastechaiOauth = cards.find((c) =>
+      /Nastechai Portal \(OAuth\)/i.test(c.textContent || ""),
     );
-    if (!nousOauth) return { clicked: false, reason: "no card" };
-    const btn = nousOauth.querySelector(".oauth-signin-btn");
+    if (!nastechaiOauth) return { clicked: false, reason: "no card" };
+    const btn = nastechaiOauth.querySelector(".oauth-signin-btn");
     if (!btn) return { clicked: false, reason: "no button" };
     btn.click();
     return { clicked: true };
@@ -61,7 +61,7 @@ const AUTH = path.join(os.homedir(), "AppData", "Local", "hermes", "auth.json");
   while (status === "running" && Date.now() - startTs < MAX_WAIT_MS) {
     await new Promise((r) => setTimeout(r, 1500));
     const snap = await page.evaluate(() => {
-      const pre = document.querySelector(".settings-hermes-doctor");
+      const pre = document.querySelector(".settings-nastech-doctor");
       const log = pre ? pre.textContent || "" : "";
       const ok = document.querySelector(".oauth-login-result-success");
       const err = document.querySelector(".oauth-login-result-error");
@@ -95,34 +95,34 @@ const AUTH = path.join(os.homedir(), "AppData", "Local", "hermes", "auth.json");
   }
 
   // Snapshot auth.json regardless — useful for partial diagnosis
-  let nousProvider = null;
-  let nousPool = null;
+  let nastechaiProvider = null;
+  let nastechaiPool = null;
   try {
     const auth = JSON.parse(fs.readFileSync(AUTH, "utf-8"));
-    nousProvider = auth.providers?.nous || null;
-    nousPool = auth.credential_pool?.nous || null;
+    nastechaiProvider = auth.providers?.nastechai || null;
+    nastechaiPool = auth.credential_pool?.nastechai || null;
   } catch {}
   console.log();
   console.log("─".repeat(70));
   console.log("auth.json state:");
-  console.log("  providers.nous:", nousProvider ? Object.keys(nousProvider).join(", ") : "absent");
-  console.log("  credential_pool.nous:", nousPool ? `${nousPool.length} entries` : "absent");
-  if (nousProvider) {
+  console.log("  providers.nastechai:", nastechaiProvider ? Object.keys(nastechaiProvider).join(", ") : "absent");
+  console.log("  credential_pool.nastechai:", nastechaiPool ? `${nastechaiPool.length} entries` : "absent");
+  if (nastechaiProvider) {
     // Show non-secret fields
     const safe = {};
-    for (const [k, v] of Object.entries(nousProvider)) {
+    for (const [k, v] of Object.entries(nastechaiProvider)) {
       if (typeof v === "string" && v.length > 20) safe[k] = `<string, ${v.length} chars>`;
       else safe[k] = v;
     }
-    console.log("  providers.nous (sanitized):", JSON.stringify(safe));
+    console.log("  providers.nastechai (sanitized):", JSON.stringify(safe));
   }
-  if (nousPool && nousPool[0]) {
+  if (nastechaiPool && nastechaiPool[0]) {
     const safe = {};
-    for (const [k, v] of Object.entries(nousPool[0])) {
+    for (const [k, v] of Object.entries(nastechaiPool[0])) {
       if (typeof v === "string" && v.length > 20) safe[k] = `<string, ${v.length} chars>`;
       else safe[k] = v;
     }
-    console.log("  credential_pool.nous[0] (sanitized):", JSON.stringify(safe));
+    console.log("  credential_pool.nastechai[0] (sanitized):", JSON.stringify(safe));
   }
 
   await browser.close();

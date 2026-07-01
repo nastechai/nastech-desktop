@@ -1,11 +1,11 @@
 ---
-name: hermes-agent
+name: nastech-agent
 description: Expert in building self-improving AI agents with tool use, multi-platform messaging, and a closed learning loop. Proficient in LLM orchestration, tool integration, session management, and agent autonomy.
 ---
 
-# Hermes Agent - Complete Project Guide (A-Z)
+# Nastech Agent - Complete Project Guide (A-Z)
 
-> **Purpose of this document:** A single, comprehensive reference that explains everything about the Hermes Agent project — its architecture, source code, features, release history, and design patterns — so that any AI or developer can fully understand the system.
+> **Purpose of this document:** A single, comprehensive reference that explains everything about the Nastech Agent project — its architecture, source code, features, release history, and design patterns — so that any AI or developer can fully understand the system.
 
 ---
 
@@ -20,16 +20,16 @@ description: Expert in building self-improving AI agents with tool use, multi-pl
    - 5.2 [Tool Orchestration (model_tools.py)](#52-tool-orchestration-model_toolspy)
    - 5.3 [Toolset System (toolsets.py)](#53-toolset-system-toolsetspy)
    - 5.4 [Tool Registry (tools/registry.py)](#54-tool-registry-toolsregistrypy)
-   - 5.5 [Session Database (hermes_state.py)](#55-session-database-hermes_statepy)
-   - 5.6 [Constants & Home Directory (hermes_constants.py)](#56-constants--home-directory-hermes_constantspy)
+   - 5.5 [Session Database (nastech_state.py)](#55-session-database-nastech_statepy)
+   - 5.6 [Constants & Home Directory (nastech_constants.py)](#56-constants--home-directory-nastech_constantspy)
 6. [CLI System](#6-cli-system)
    - 6.1 [Interactive CLI (cli.py)](#61-interactive-cli-clipy)
-   - 6.2 [CLI Entry Point (hermes_cli/main.py)](#62-cli-entry-point-hermes_climainpy)
-   - 6.3 [Configuration System (hermes_cli/config.py)](#63-configuration-system-hermes_cliconfigpy)
-   - 6.4 [Slash Command Registry (hermes_cli/commands.py)](#64-slash-command-registry-hermes_clicommandspy)
-   - 6.5 [Setup Wizard (hermes_cli/setup.py)](#65-setup-wizard-hermes_clisetupy)
-   - 6.6 [Model Catalog (hermes_cli/models.py)](#66-model-catalog-hermes_climodelspy)
-   - 6.7 [Skin/Theme Engine (hermes_cli/skin_engine.py)](#67-skintheme-engine-hermes_cliskin_enginepy)
+   - 6.2 [CLI Entry Point (nastech_cli/main.py)](#62-cli-entry-point-nastech_climainpy)
+   - 6.3 [Configuration System (nastech_cli/config.py)](#63-configuration-system-nastech_cliconfigpy)
+   - 6.4 [Slash Command Registry (nastech_cli/commands.py)](#64-slash-command-registry-nastech_clicommandspy)
+   - 6.5 [Setup Wizard (nastech_cli/setup.py)](#65-setup-wizard-nastech_clisetupy)
+   - 6.6 [Model Catalog (nastech_cli/models.py)](#66-model-catalog-nastech_climodelspy)
+   - 6.7 [Skin/Theme Engine (nastech_cli/skin_engine.py)](#67-skintheme-engine-nastech_cliskin_enginepy)
 7. [Tool System](#7-tool-system)
    - 7.1 [Terminal Tool (tools/terminal_tool.py)](#71-terminal-tool-toolsterminal_toolpy)
    - 7.2 [File Tools (tools/file_tools.py)](#72-file-tools-toolsfile_toolspy)
@@ -72,17 +72,17 @@ description: Expert in building self-improving AI agents with tool use, multi-pl
 
 ## 1. Project Overview
 
-**Hermes Agent** is a self-improving AI agent built by [Nous Research](https://nousresearch.com). It is an open-source (MIT licensed), Python-based project that provides:
+**Nastech Agent** is a self-improving AI agent built by [Nastechai Research](https://nastechairesearch.com). It is an open-source (MIT licensed), Python-based project that provides:
 
 - A **full interactive terminal UI** (CLI) for conversing with LLMs
 - A **messaging gateway** supporting 16+ platforms (Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Email, etc.)
 - A **closed learning loop** — the agent creates skills from experience, improves them during use, nudges itself to persist knowledge, searches past conversations, and builds a deepening model of who you are
 - **40+ built-in tools** — terminal execution, file manipulation, web search, browser automation, code execution, image generation, TTS/STT, and more
-- **Any LLM provider** — OpenRouter (200+ models), Nous Portal (400+ models), OpenAI, Anthropic, Hugging Face, GitHub Copilot, z.ai/GLM, Kimi/Moonshot, MiniMax, Alibaba/DashScope, custom endpoints
+- **Any LLM provider** — OpenRouter (200+ models), Nastechai Portal (400+ models), OpenAI, Anthropic, Hugging Face, GitHub Copilot, z.ai/GLM, Kimi/Moonshot, MiniMax, Alibaba/DashScope, custom endpoints
 - **Six terminal backends** — local, Docker, SSH, Modal (serverless), Daytona (serverless), Singularity (HPC)
 - **Scheduled automations** via built-in cron scheduler
 - **IDE integration** via ACP (Agent Communication Protocol) for VS Code, Zed, JetBrains
-- **MCP integration** — both client (connect to any MCP server) and server (expose Hermes to MCP clients)
+- **MCP integration** — both client (connect to any MCP server) and server (expose Nastech to MCP clients)
 - **RL training** via Atropos environments for training the next generation of tool-calling models
 
 **Tech Stack:**
@@ -94,7 +94,7 @@ description: Expert in building self-improving AI agents with tool use, multi-pl
 - Anthropic SDK (native Anthropic support)
 - Rich + prompt_toolkit (CLI rendering)
 
-**Repository:** `github.com/NousResearch/hermes-agent`
+**Repository:** `github.com/NastechaiResearch/nastech-agent`
 **Version:** 0.7.0 (as of April 2026)
 **License:** MIT
 
@@ -126,27 +126,27 @@ description: Expert in building self-improving AI agents with tool use, multi-pl
 
 ```bash
 # One-line install (Linux, macOS, WSL2)
-curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/NastechaiResearch/nastech-agent/main/scripts/install.sh | bash
 
 # After install
 source ~/.bashrc    # or: source ~/.zshrc
-hermes              # start chatting
+nastech              # start chatting
 
 # Key commands
-hermes model        # Choose LLM provider and model
-hermes tools        # Configure which tools are enabled
-hermes config set   # Set individual config values
-hermes gateway      # Start the messaging gateway
-hermes setup        # Run the full setup wizard
-hermes update       # Update to latest version
-hermes doctor       # Diagnose any issues
+nastech model        # Choose LLM provider and model
+nastech tools        # Configure which tools are enabled
+nastech config set   # Set individual config values
+nastech gateway      # Start the messaging gateway
+nastech setup        # Run the full setup wizard
+nastech update       # Update to latest version
+nastech doctor       # Diagnose any issues
 ```
 
 **For development:**
 
 ```bash
-git clone https://github.com/NousResearch/hermes-agent.git
-cd hermes-agent
+git clone https://github.com/NastechaiResearch/nastech-agent.git
+cd nastech-agent
 curl -LsSf https://astral.sh/uv/install.sh | sh
 uv venv venv --python 3.11
 source venv/bin/activate
@@ -159,15 +159,15 @@ python -m pytest tests/ -q    # ~3000 tests
 ## 4. Project Structure
 
 ```
-hermes-agent/
+nastech-agent/
 ├── run_agent.py              # AIAgent class — core conversation loop
 ├── model_tools.py            # Tool orchestration, _discover_tools(), handle_function_call()
-├── toolsets.py               # Toolset definitions, _HERMES_CORE_TOOLS list
+├── toolsets.py               # Toolset definitions, _NASTECH_CORE_TOOLS list
 ├── toolset_distributions.py  # Toolset sampling distributions for RL
-├── cli.py                    # HermesCLI class — interactive CLI orchestrator
-├── hermes_state.py           # SessionDB — SQLite session store (FTS5 search)
-├── hermes_constants.py       # Shared constants, get_hermes_home()
-├── hermes_time.py            # Timezone handling
+├── cli.py                    # NastechCLI class — interactive CLI orchestrator
+├── nastech_state.py           # SessionDB — SQLite session store (FTS5 search)
+├── nastech_constants.py       # Shared constants, get_nastech_home()
+├── nastech_time.py            # Timezone handling
 ├── utils.py                  # Shared utility functions
 ├── batch_runner.py           # Parallel batch processing
 ├── trajectory_compressor.py  # Trajectory compression for RL training
@@ -186,15 +186,15 @@ hermes-agent/
 │   ├── skill_commands.py         # Skill slash commands (shared CLI/gateway)
 │   └── trajectory.py             # Trajectory saving helpers
 │
-├── hermes_cli/               # CLI subcommands and setup
-│   ├── main.py               # Entry point — all `hermes` subcommands
+├── nastech_cli/               # CLI subcommands and setup
+│   ├── main.py               # Entry point — all `nastech` subcommands
 │   ├── config.py             # DEFAULT_CONFIG, OPTIONAL_ENV_VARS, migration
 │   ├── commands.py           # Slash command definitions + SlashCommandCompleter
 │   ├── callbacks.py          # Terminal callbacks (clarify, sudo, approval)
 │   ├── setup.py              # Interactive setup wizard
 │   ├── skin_engine.py        # Skin/theme engine
-│   ├── skills_config.py      # `hermes skills` — skill management
-│   ├── tools_config.py       # `hermes tools` — tool management
+│   ├── skills_config.py      # `nastech skills` — skill management
+│   ├── tools_config.py       # `nastech tools` — tool management
 │   ├── skills_hub.py         # Skills Hub integration
 │   ├── models.py             # Model catalog, provider model lists
 │   ├── model_switch.py       # Shared /model switch pipeline
@@ -223,7 +223,7 @@ hermes-agent/
 │       ├── docker.py             # Docker containers
 │       ├── ssh.py                # SSH remote execution
 │       ├── modal.py              # Modal serverless
-│       ├── managed_modal.py      # Nous-hosted Modal
+│       ├── managed_modal.py      # Nastechai-hosted Modal
 │       ├── daytona.py            # Daytona serverless
 │       ├── singularity.py        # Singularity HPC containers
 │       └── persistent_shell.py   # Persistent shell mixin
@@ -251,7 +251,7 @@ hermes-agent/
 │       └── api_server.py         # OpenAI-compatible API server
 │
 ├── acp_adapter/              # ACP server (IDE integration)
-│   ├── server.py             # HermesACPAgent class
+│   ├── server.py             # NastechACPAgent class
 │   ├── session.py            # SessionManager
 │   ├── events.py             # Streaming callbacks
 │   ├── permissions.py        # Approval callbacks
@@ -272,8 +272,8 @@ hermes-agent/
 │       └── byterover/
 │
 ├── environments/             # RL training environments (Atropos)
-│   ├── hermes_base_env.py    # Abstract base RL environment
-│   ├── agent_loop.py         # HermesAgentLoop — rollout execution
+│   ├── nastech_base_env.py    # Abstract base RL environment
+│   ├── agent_loop.py         # NastechAgentLoop — rollout execution
 │   ├── tool_context.py       # ToolContext — sandbox for RL
 │   ├── web_research_env.py   # Web research tasks
 │   └── agentic_opd_env.py    # Observation-Prediction-Demo env
@@ -294,10 +294,10 @@ hermes-agent/
 └── cli-config.yaml.example   # Example config
 ```
 
-**User config directory:** `~/.hermes/`
+**User config directory:** `~/.nastech/`
 
 ```
-~/.hermes/
+~/.nastech/
 ├── config.yaml           # User settings
 ├── .env                  # API keys and secrets
 ├── MEMORY.md             # Persistent agent memory
@@ -461,9 +461,9 @@ Provides flexible tool grouping and composition.
 
 **Composite Toolsets:**
 
-- `hermes-cli` — All core tools for CLI platform
-- `hermes-telegram`, `hermes-discord`, etc. — Platform-specific tool sets
-- `hermes-gateway` — Union of all platform tools
+- `nastech-cli` — All core tools for CLI platform
+- `nastech-telegram`, `nastech-discord`, etc. — Platform-specific tool sets
+- `nastech-gateway` — Union of all platform tools
 - `debugging` — terminal + file + web
 - `safe` — Everything except terminal
 
@@ -510,7 +510,7 @@ registry.check_tool_availability()           # Returns (available, unavailable)
 
 ---
 
-### 5.5 Session Database (hermes_state.py)
+### 5.5 Session Database (nastech_state.py)
 
 SQLite-based persistent session storage with FTS5 full-text search.
 
@@ -560,19 +560,19 @@ messages_fts (content)
 
 ---
 
-### 5.6 Constants & Home Directory (hermes_constants.py)
+### 5.6 Constants & Home Directory (nastech_constants.py)
 
 Import-safe constants module with no circular dependencies.
 
 ```python
-get_hermes_home() → Path          # HERMES_HOME env var or ~/.hermes
-display_hermes_home() → str       # User-friendly display: "~/.hermes"
-get_optional_skills_dir() → Path  # HERMES_OPTIONAL_SKILLS env var
+get_nastech_home() → Path          # NASTECH_HOME env var or ~/.nastech
+display_nastech_home() → str       # User-friendly display: "~/.nastech"
+get_optional_skills_dir() → Path  # NASTECH_OPTIONAL_SKILLS env var
 parse_reasoning_effort(str) → Dict  # "high" → {"enabled": True, "effort": "high"}
 
 # Key constants
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-NOUS_API_BASE_URL = "https://inference-api.nousresearch.com/v1"
+NASTECHAIAPI_BASE_URL = "https://inference-api.nastechairesearch.com/v1"
 AI_GATEWAY_BASE_URL = "https://ai-gateway.vercel.sh/v1"
 VALID_REASONING_EFFORTS = ("xhigh", "high", "medium", "low", "minimal")
 ```
@@ -583,7 +583,7 @@ VALID_REASONING_EFFORTS = ("xhigh", "high", "medium", "low", "minimal")
 
 ### 6.1 Interactive CLI (cli.py)
 
-The `HermesCLI` class provides the interactive terminal interface.
+The `NastechCLI` class provides the interactive terminal interface.
 
 **Features:**
 
@@ -600,7 +600,7 @@ The `HermesCLI` class provides the interactive terminal interface.
 
 ```python
 load_cli_config() → dict
-# Loads from ~/.hermes/config.yaml (or ./cli-config.yaml fallback)
+# Loads from ~/.nastech/config.yaml (or ./cli-config.yaml fallback)
 # Merges with hardcoded defaults
 # Expands ${ENV_VAR} references
 # Maps terminal config → env vars
@@ -608,37 +608,37 @@ load_cli_config() → dict
 
 ---
 
-### 6.2 CLI Entry Point (hermes_cli/main.py)
+### 6.2 CLI Entry Point (nastech_cli/main.py)
 
-All `hermes` subcommands are dispatched from here:
+All `nastech` subcommands are dispatched from here:
 
 ```
-hermes                    # Default: interactive chat
-hermes chat               # Explicit interactive mode
-hermes gateway start|stop|status|install|uninstall
-hermes setup              # Setup wizard
-hermes model              # Select model/provider
-hermes tools              # Configure tools
-hermes skills             # Manage skills
-hermes config set|get     # Direct config manipulation
-hermes cron list|delete   # Cron job management
-hermes doctor             # Diagnose issues
-hermes sessions browse    # Session picker
-hermes profile create|list|switch|delete|export|import
-hermes mcp serve|add|remove  # MCP management
-hermes acp                # Start ACP server
-hermes update|uninstall|version
+nastech                    # Default: interactive chat
+nastech chat               # Explicit interactive mode
+nastech gateway start|stop|status|install|uninstall
+nastech setup              # Setup wizard
+nastech model              # Select model/provider
+nastech tools              # Configure tools
+nastech skills             # Manage skills
+nastech config set|get     # Direct config manipulation
+nastech cron list|delete   # Cron job management
+nastech doctor             # Diagnose issues
+nastech sessions browse    # Session picker
+nastech profile create|list|switch|delete|export|import
+nastech mcp serve|add|remove  # MCP management
+nastech acp                # Start ACP server
+nastech update|uninstall|version
 ```
 
 **Profile System:**
 
-- `_apply_profile_override()` runs BEFORE any imports to set `HERMES_HOME`
+- `_apply_profile_override()` runs BEFORE any imports to set `NASTECH_HOME`
 - Pre-parses `--profile/-p` from argv
 - Allows fully isolated agent instances with separate config, memory, sessions, skills
 
 ---
 
-### 6.3 Configuration System (hermes_cli/config.py)
+### 6.3 Configuration System (nastech_cli/config.py)
 
 **Key Configuration Sections:**
 
@@ -703,13 +703,13 @@ approvals:
 
 **Config Files:**
 
-- `~/.hermes/config.yaml` — User settings (authoritative)
-- `~/.hermes/.env` — API keys and secrets
+- `~/.nastech/config.yaml` — User settings (authoritative)
+- `~/.nastech/.env` — API keys and secrets
 - Config version migration system (currently v5)
 
 ---
 
-### 6.4 Slash Command Registry (hermes_cli/commands.py)
+### 6.4 Slash Command Registry (nastech_cli/commands.py)
 
 All slash commands defined centrally in `COMMAND_REGISTRY`:
 
@@ -722,7 +722,7 @@ CommandDef(name, description, category, aliases, args_hint, cli_only, gateway_on
 - CLI `process_command()` — dispatch on canonical name
 - Gateway dispatch + help
 - Telegram BotCommand menu
-- Slack `/hermes` subcommands
+- Slack `/nastech` subcommands
 - Autocomplete + help text
 
 **Key Commands:**
@@ -753,7 +753,7 @@ CommandDef(name, description, category, aliases, args_hint, cli_only, gateway_on
 
 ---
 
-### 6.5 Setup Wizard (hermes_cli/setup.py)
+### 6.5 Setup Wizard (nastech_cli/setup.py)
 
 Modular interactive wizard with independent sections:
 
@@ -772,13 +772,13 @@ Features:
 
 ---
 
-### 6.6 Model Catalog (hermes_cli/models.py)
+### 6.6 Model Catalog (nastech_cli/models.py)
 
 Provider-specific model lists:
 
 ```python
 _PROVIDER_MODELS = {
-    "nous": ["anthropic/claude-opus-4.6", "anthropic/claude-sonnet-4.6", ...],  # 25+
+    "nastechai": ["anthropic/claude-opus-4.6", "anthropic/claude-sonnet-4.6", ...],  # 25+
     "openrouter": ["anthropic/claude-opus-4.6", "google/gemini-3-flash", ...],  # 30+
     "anthropic": ["claude-opus-4-6", "claude-sonnet-4-6", ...],
     "openai": ["gpt-5", "gpt-5.4-mini", "gpt-4.1", "gpt-4o", ...],
@@ -801,7 +801,7 @@ Features:
 
 ---
 
-### 6.7 Skin/Theme Engine (hermes_cli/skin_engine.py)
+### 6.7 Skin/Theme Engine (nastech_cli/skin_engine.py)
 
 Data-driven CLI visual customization — no code changes needed.
 
@@ -819,7 +819,7 @@ Data-driven CLI visual customization — no code changes needed.
 
 **Built-in Skins:** default, ares, mono, slate, poseidon, sisyphus, charizard
 
-**User Skins:** Drop `~/.hermes/skins/<name>.yaml` and activate with `/skin <name>`
+**User Skins:** Drop `~/.nastech/skins/<name>.yaml` and activate with `/skin <name>`
 
 ---
 
@@ -1014,7 +1014,7 @@ detect_dangerous_command(command: str) → (is_dangerous, pattern_key, descripti
 | **Docker**        | `docker.py`        | Sandboxed containers, cap-drop ALL, no-new-privileges, PID limits, bind mounts |
 | **SSH**           | `ssh.py`           | Remote execution via ControlMaster, persistent shell mixin                     |
 | **Modal**         | `modal.py`         | Native Modal SDK `Sandbox.create()`/`Sandbox.exec()`, persistent snapshots     |
-| **Managed Modal** | `managed_modal.py` | Modal through Nous-hosted gateway                                              |
+| **Managed Modal** | `managed_modal.py` | Modal through Nastechai-hosted gateway                                              |
 | **Daytona**       | `daytona.py`       | Daytona SDK cloud sandboxes, stop/resume lifecycle                             |
 | **Singularity**   | `singularity.py`   | Singularity containers with scratch dir, SIF cache                             |
 
@@ -1040,14 +1040,14 @@ Assembles the system prompt from multiple sources:
 | Session Search Guidance | How to recall past conversations                     |
 | Skills Guidance         | When to create/patch skills                          |
 | Tool Use Enforcement    | Must execute tools, not describe actions             |
-| Skills Index            | `~/.hermes/skills/.hermes-skills.json`               |
+| Skills Index            | `~/.nastech/skills/.nastech-skills.json`               |
 | Platform Hints          | OS, Python version, shell, available tools           |
-| Context Files           | `.hermes.md`, `AGENTS.md`, `.cursorrules`, `SOUL.md` |
+| Context Files           | `.nastech.md`, `AGENTS.md`, `.cursorrules`, `SOUL.md` |
 | Model/Provider Info     | Current model and provider identity                  |
 
 **Context File Discovery:**
 
-1. Check `cwd/.hermes.md` or `HERMES.md`
+1. Check `cwd/.nastech.md` or `NASTECH.md`
 2. Walk parent directories up to git root
 3. Validate against injection patterns before inclusion
 
@@ -1121,9 +1121,9 @@ Configured per-task via `auxiliary` section in config.yaml.
 
 Shared skill invocation for CLI and gateway:
 
-- Skills loaded from `~/.hermes/skills/` and external directories
+- Skills loaded from `~/.nastech/skills/` and external directories
 - Injected as **user message** (not system prompt) to preserve prompt caching
-- `/plan` command generates implementation plans stored in `.hermes/plans/`
+- `/plan` command generates implementation plans stored in `.nastech/plans/`
 - Skill content includes setup instructions, tool options, usage examples
 
 ---
@@ -1168,7 +1168,7 @@ Main controller managing all platform adapters and routing messages.
 **SessionStore** — Loads/saves conversation transcripts as JSON files
 
 ```
-~/.hermes/sessions/{session_key}.json
+~/.nastech/sessions/{session_key}.json
 Format: [{role, content, timestamp}, ...]
 ```
 
@@ -1189,7 +1189,7 @@ Format: [{role, content, timestamp}, ...]
 | ------------------ | -------------------------------------------------------------------------------------------------------- |
 | **Telegram**       | Polling + webhook mode, media handling, inline keyboards, forum topic isolation, group mention gating    |
 | **Discord**        | Server channels, threads, reactions (processing/done/error), button-based approval, @mention requirement |
-| **Slack**          | Multi-workspace OAuth, thread handling, app_mention, `/hermes` subcommands                               |
+| **Slack**          | Multi-workspace OAuth, thread handling, app_mention, `/nastech` subcommands                               |
 | **WhatsApp**       | Group & DM support, media captions, LID↔phone alias resolution                                           |
 | **Matrix**         | E2EE room encryption, threaded messages, trusted device flow, native voice messages                      |
 | **Signal**         | Encrypted DMs, group membership, SSE keepalive, phone URL encoding                                       |
@@ -1223,14 +1223,14 @@ Built-in job scheduler running in the gateway background thread.
 - `"0 9 * * *"` — Standard cron expression
 - `"2026-04-06T14:00"` — Absolute datetime
 
-**Job Storage:** `~/.hermes/cron/jobs.json`
+**Job Storage:** `~/.nastech/cron/jobs.json`
 
 **Execution Flow:**
 
 1. `tick()` called every 60s from gateway background thread
 2. Fetch due jobs past `next_run_at`
-3. Spawn `hermes` CLI subprocess with job prompt + skills
-4. Capture output → save to `~/.hermes/cron/output/{job_id}/{timestamp}.md`
+3. Spawn `nastech` CLI subprocess with job prompt + skills
+4. Capture output → save to `~/.nastech/cron/output/{job_id}/{timestamp}.md`
 5. Deliver to target platform (or stay local)
 
 **Delivery Targets:**
@@ -1280,7 +1280,7 @@ description: Generate ASCII art using multiple tools
 version: 4.0.0
 dependencies: []
 metadata:
-  hermes:
+  nastech:
     tags: [ASCII, Art, Banners, Creative]
     related_skills: [excalidraw]
 ---
@@ -1289,24 +1289,24 @@ metadata:
 
 **Discovery:**
 
-- Auto-discovered from `~/.hermes/skills/` + external dirs
-- Skills index built at startup (`.hermes-skills.json`)
+- Auto-discovered from `~/.nastech/skills/` + external dirs
+- Skills index built at startup (`.nastech-skills.json`)
 - Loaded as user messages to preserve prompt caching
-- Per-platform enable/disable via `hermes skills`
+- Per-platform enable/disable via `nastech skills`
 - Skills Hub (`agentskills.io`) for community sharing
 
 ---
 
 ## 12. Plugin System
 
-Drop Python files into `~/.hermes/plugins/` to extend Hermes.
+Drop Python files into `~/.nastech/plugins/` to extend Nastech.
 
 **Plugin Capabilities:**
 
 - Register custom tools and toolsets
 - Inject messages into conversation
 - Lifecycle hooks: `pre_llm_call`, `post_llm_call`, `on_session_start`, `on_session_end`
-- Enable/disable via `hermes plugins enable/disable <name>`
+- Enable/disable via `nastech plugins enable/disable <name>`
 
 **Memory Provider Plugins (plugins/memory/):**
 8 implementations: openviking, mem0, hindsight, holographic, honcho, retaindb, byterover
@@ -1325,7 +1325,7 @@ class MemoryProvider:
 
 ## 13. Memory System
 
-Hermes has a pluggable memory provider interface:
+Nastech has a pluggable memory provider interface:
 
 **Built-in Memory:**
 
@@ -1357,9 +1357,9 @@ memory:
 
 Agent Communication Protocol server for VS Code, Zed, JetBrains.
 
-**Entry:** `hermes acp` → `acp_adapter/server.py`
+**Entry:** `nastech acp` → `acp_adapter/server.py`
 
-**HermesACPAgent Class:**
+**NastechACPAgent Class:**
 
 ```python
 initialize()                    # Handshake with IDE client
@@ -1388,7 +1388,7 @@ OpenAI-compatible API endpoint for headless integrations (e.g., Open WebUI).
 
 **Features:**
 
-- `X-Hermes-Session-Id` header for persistent sessions
+- `X-Nastech-Session-Id` header for persistent sessions
 - Tool progress streaming via SSE events
 - `/api/jobs` REST API for cron management
 - Input limits, field whitelists, SQLite-backed response persistence
@@ -1398,9 +1398,9 @@ OpenAI-compatible API endpoint for headless integrations (e.g., Open WebUI).
 
 ## 16. MCP Server Mode
 
-Expose Hermes conversations to MCP-compatible clients.
+Expose Nastech conversations to MCP-compatible clients.
 
-**Entry:** `hermes mcp serve`
+**Entry:** `nastech mcp serve`
 
 **Features:**
 
@@ -1416,12 +1416,12 @@ Expose Hermes conversations to MCP-compatible clients.
 
 Atropos-based RL training framework for agent policy optimization.
 
-**Base Class:** `HermesAgentBaseEnv` (extends `atroposlib.BaseEnv`)
+**Base Class:** `NastechAgentBaseEnv` (extends `atroposlib.BaseEnv`)
 
 **Configuration:**
 
 ```python
-HermesAgentEnvConfig:
+NastechAgentEnvConfig:
     enabled_toolsets: ["terminal", "file", "web"]
     max_agent_turns: 30
     agent_temperature: 1.0
@@ -1441,11 +1441,11 @@ HermesAgentEnvConfig:
 
 - `web_research_env.py` — Web research tasks
 - `agentic_opd_env.py` — Observation-Prediction-Demonstration
-- `hermes_swe_env.py` — Software engineering tasks
+- `nastech_swe_env.py` — Software engineering tasks
 
 **Supporting:**
 
-- `HermesAgentLoop` — Orchestrates step-by-step rollouts
+- `NastechAgentLoop` — Orchestrates step-by-step rollouts
 - `ToolContext` — Sandbox for tool execution, records side effects
 - `trajectory_compressor.py` — Compresses trajectories for training data
 
@@ -1453,31 +1453,31 @@ HermesAgentEnvConfig:
 
 ## 18. Profiles (Multi-Instance)
 
-Run multiple fully isolated Hermes instances from the same installation.
+Run multiple fully isolated Nastech instances from the same installation.
 
 **Commands:**
 
 ```bash
-hermes profile create <name>
-hermes profile list
-hermes profile switch <name>
-hermes profile delete <name>
-hermes profile export <name>
-hermes profile import <file>
-hermes -p <name>             # Launch with specific profile
+nastech profile create <name>
+nastech profile list
+nastech profile switch <name>
+nastech profile delete <name>
+nastech profile export <name>
+nastech profile import <file>
+nastech -p <name>             # Launch with specific profile
 ```
 
 **Each profile gets:**
 
-- Own `HERMES_HOME` directory (`~/.hermes/profiles/<name>/`)
+- Own `NASTECH_HOME` directory (`~/.nastech/profiles/<name>/`)
 - Own config.yaml, .env, memory, sessions, skills, gateway service
 - Token-lock isolation (prevents two profiles sharing bot credentials)
 
 **Implementation:**
 
-- `_apply_profile_override()` sets `HERMES_HOME` env var before any imports
-- All 119+ references to `get_hermes_home()` automatically scope to active profile
-- Profile operations are HOME-anchored (`~/.hermes/profiles/`) for cross-profile visibility
+- `_apply_profile_override()` sets `NASTECH_HOME` env var before any imports
+- All 119+ references to `get_nastech_home()` automatically scope to active profile
+- Profile operations are HOME-anchored (`~/.nastech/profiles/`) for cross-profile visibility
 
 ---
 
@@ -1527,7 +1527,7 @@ hermes -p <name>             # Launch with specific profile
 
 | Provider              | API Mode           | Key Features                              |
 | --------------------- | ------------------ | ----------------------------------------- |
-| **Nous Portal**       | chat_completions   | 400+ models, first-class setup            |
+| **Nastechai Portal**       | chat_completions   | 400+ models, first-class setup            |
 | **OpenRouter**        | chat_completions   | 200+ models, provider routing preferences |
 | **Anthropic**         | anthropic_messages | Native prompt caching, OAuth PKCE         |
 | **OpenAI**            | chat_completions   | GPT-5, Codex                              |
@@ -1588,14 +1588,14 @@ hermes -p <name>             # Launch with specific profile
 - Centralized provider router (`call_llm()` API)
 - ACP server for IDE integration
 - CLI skin/theme engine
-- Git worktree isolation (`hermes -w`)
+- Git worktree isolation (`nastech -w`)
 - Filesystem checkpoints and `/rollback`
 - 3,289 tests
 
 ### v0.3.0 (March 17, 2026) — Streaming, Plugins, Providers
 
 - Unified streaming infrastructure (token-by-token delivery)
-- First-class plugin architecture (`~/.hermes/plugins/`)
+- First-class plugin architecture (`~/.nastech/plugins/`)
 - Native Anthropic provider with prompt caching
 - Smart approvals + `/stop` command
 - Honcho memory integration
@@ -1621,7 +1621,7 @@ hermes -p <name>             # Launch with specific profile
 
 ### v0.5.0 (March 28, 2026) — Hardening
 
-- Nous Portal expanded to 400+ models
+- Nastechai Portal expanded to 400+ models
 - Hugging Face as first-class provider
 - Telegram Private Chat Topics
 - Native Modal SDK backend (replaced swe-rex)
@@ -1636,7 +1636,7 @@ hermes -p <name>             # Launch with specific profile
 > 95 PRs and 16 resolved issues in 2 days
 
 - Profiles for multiple isolated agent instances
-- MCP Server Mode (`hermes mcp serve`)
+- MCP Server Mode (`nastech mcp serve`)
 - Official Docker container
 - Ordered fallback provider chain
 - Feishu/Lark platform adapter
@@ -1664,7 +1664,7 @@ hermes -p <name>             # Launch with specific profile
 ## 23. File Dependency Chain
 
 ```
-hermes_constants.py  (no deps — imported by everything)
+nastech_constants.py  (no deps — imported by everything)
        ↑
 tools/registry.py  (no tool deps — imported by all tool files)
        ↑
@@ -1672,9 +1672,9 @@ tools/*.py  (each calls registry.register() at import time)
        ↑
 model_tools.py  (imports tools/registry + triggers tool discovery)
        ↑
-run_agent.py (AIAgent), cli.py (HermesCLI), gateway/run.py (GatewayRunner)
+run_agent.py (AIAgent), cli.py (NastechCLI), gateway/run.py (GatewayRunner)
        ↑
-hermes_cli/main.py  (entry point — dispatches to all subsystems)
+nastech_cli/main.py  (entry point — dispatches to all subsystems)
 ```
 
 **Key Principle:** `tools/registry.py` is circular-import safe. It has no tool dependencies. Tool files import the registry; `model_tools.py` imports both.
@@ -1692,7 +1692,7 @@ hermes_cli/main.py  (entry point — dispatches to all subsystems)
 | **Prefix Caching**             | System prompt cached across turns (Anthropic optimization); context never altered mid-conversation |
 | **Proactive Compression**      | Triggered at 50% context usage; structured summaries with iterative updates                        |
 | **Async Bridging**             | Persistent event loops prevent "Event loop is closed"; per-thread loops for workers                |
-| **Profile Isolation**          | HERMES_HOME env var set before imports; all state functions route through `get_hermes_home()`      |
+| **Profile Isolation**          | NASTECH_HOME env var set before imports; all state functions route through `get_nastech_home()`      |
 | **Agent Caching**              | Gateway caches AIAgent per session to preserve prompt cache across turns                           |
 | **WAL Concurrency**            | SQLite WAL mode + jitter retry for concurrent readers + single writer                              |
 | **Plugin Architecture**        | Tools, toolsets, hooks, memory providers extensible via plugins                                    |
@@ -1707,11 +1707,11 @@ hermes_cli/main.py  (entry point — dispatches to all subsystems)
 
 | Variable              | Purpose                                                   |
 | --------------------- | --------------------------------------------------------- |
-| `HERMES_HOME`         | Override home directory (profiles set this automatically) |
+| `NASTECH_HOME`         | Override home directory (profiles set this automatically) |
 | `OPENROUTER_API_KEY`  | OpenRouter provider key                                   |
 | `ANTHROPIC_API_KEY`   | Anthropic provider key                                    |
 | `OPENAI_API_KEY`      | OpenAI provider key                                       |
-| `NOUS_API_KEY`        | Nous Portal key                                           |
+| `NASTECHAIAPI_KEY`        | Nastechai Portal key                                           |
 | `FIRECRAWL_API_KEY`   | Web search/extraction                                     |
 | `EXA_API_KEY`         | Exa search backend                                        |
 | `BROWSERBASE_API_KEY` | Cloud browser                                             |
@@ -1726,21 +1726,21 @@ hermes_cli/main.py  (entry point — dispatches to all subsystems)
 
 | File                          | Purpose                          |
 | ----------------------------- | -------------------------------- |
-| `~/.hermes/config.yaml`       | Main configuration (YAML)        |
-| `~/.hermes/.env`              | API keys and secrets             |
-| `~/.hermes/MEMORY.md`         | Persistent agent memory          |
-| `~/.hermes/USER.md`           | User profile                     |
-| `~/.hermes/SOUL.md`           | Agent persona/identity           |
-| `~/.hermes/sessions.db`       | SQLite session database          |
-| `~/.hermes/cron/jobs.json`    | Cron job definitions             |
-| `.hermes.md` (in project dir) | Per-project context file         |
+| `~/.nastech/config.yaml`       | Main configuration (YAML)        |
+| `~/.nastech/.env`              | API keys and secrets             |
+| `~/.nastech/MEMORY.md`         | Persistent agent memory          |
+| `~/.nastech/USER.md`           | User profile                     |
+| `~/.nastech/SOUL.md`           | Agent persona/identity           |
+| `~/.nastech/sessions.db`       | SQLite session database          |
+| `~/.nastech/cron/jobs.json`    | Cron job definitions             |
+| `.nastech.md` (in project dir) | Per-project context file         |
 | `AGENTS.md` (in project dir)  | Developer instructions for agent |
 
 ---
 
 ## 26. Known Pitfalls
 
-1. **DO NOT hardcode `~/.hermes` paths** — Use `get_hermes_home()` from `hermes_constants`. Hardcoding breaks profiles.
+1. **DO NOT hardcode `~/.nastech` paths** — Use `get_nastech_home()` from `nastech_constants`. Hardcoding breaks profiles.
 
 2. **DO NOT use `simple_term_menu`** — Rendering bugs in tmux/iTerm2 (ghosting). Use `curses` instead.
 
@@ -1750,16 +1750,16 @@ hermes_cli/main.py  (entry point — dispatches to all subsystems)
 
 5. **DO NOT hardcode cross-tool references in schemas** — Tool may be unavailable. Add dynamic references in `get_tool_definitions()`.
 
-6. **Tests must not write to `~/.hermes/`** — `_isolate_hermes_home` autouse fixture redirects to temp dir.
+6. **Tests must not write to `~/.nastech/`** — `_isolate_nastech_home` autouse fixture redirects to temp dir.
 
 7. **Prompt caching must not break** — Do NOT alter past context, change toolsets, reload memories, or rebuild system prompts mid-conversation.
 
 8. **Working directory behavior differs:** CLI uses `os.getcwd()`, gateway uses `MESSAGING_CWD` env var.
 
-9. **Config has three loaders:** `load_cli_config()` (CLI), `load_config()` (hermes tools/setup), direct YAML (gateway). They have different merge behaviors.
+9. **Config has three loaders:** `load_cli_config()` (CLI), `load_config()` (nastech tools/setup), direct YAML (gateway). They have different merge behaviors.
 
-10. **Profile operations are HOME-anchored** — `_get_profiles_root()` returns `Path.home() / ".hermes" / "profiles"`, NOT `get_hermes_home() / "profiles"`. This is intentional for cross-profile visibility.
+10. **Profile operations are HOME-anchored** — `_get_profiles_root()` returns `Path.home() / ".nastech" / "profiles"`, NOT `get_nastech_home() / "profiles"`. This is intentional for cross-profile visibility.
 
 ---
 
-_This document covers Hermes Agent v0.7.0 as of April 2026. For the latest information, refer to the [official documentation](https://hermes-agent.nousresearch.com/docs/) and the [GitHub repository](https://github.com/NousResearch/hermes-agent)._
+_This document covers Nastech Agent v0.7.0 as of April 2026. For the latest information, refer to the [official documentation](https://nastech-agent.nastechairesearch.com/docs/) and the [GitHub repository](https://github.com/NastechaiResearch/nastech-agent)._

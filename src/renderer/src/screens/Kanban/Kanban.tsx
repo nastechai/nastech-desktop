@@ -114,7 +114,7 @@ const STATUS_TONE: Record<string, string> = Object.fromEntries(
   [...COLUMNS, ARCHIVED_COLUMN].map((c) => [c.key, c.tone]),
 );
 
-// The `hermes kanban` CLI verb a drag from one column to another maps to.
+// The `nastech kanban` CLI verb a drag from one column to another maps to.
 // Unlike the web dashboard — which writes the status column directly into
 // kanban.db and can therefore move a card anywhere — the desktop shells the
 // CLI, which only exposes lifecycle verbs. So a drag is allowed only when the
@@ -162,13 +162,13 @@ function isValidDragTransition(from: string, to: string): boolean {
 const POLL_INTERVAL_MS = 6000;
 
 // Sentinel slug for the read-only Claw3D HQ virtual board. Distinct from any
-// real hermes-agent kanban board slug (which is bash-safe alphanumeric per
+// real nastech-agent kanban board slug (which is bash-safe alphanumeric per
 // the backend CLI).
 const HQ_BOARD_SLUG = "__claw3d_hq__";
 
 // localStorage key for remembering which board the user last viewed across
 // sessions. Stored value is either a real board slug or HQ_BOARD_SLUG.
-const ACTIVE_BOARD_LS_KEY = "hermes:kanban:active-board";
+const ACTIVE_BOARD_LS_KEY = "nastech:kanban:active-board";
 
 function readStoredActiveBoard(): string | null {
   try {
@@ -288,14 +288,14 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
           error?: string;
         };
         const [boardsRes, tasksRes, hqRes] = await Promise.all([
-          window.hermesAPI.kanbanListBoards(false, profile),
+          window.nastechAPI.kanbanListBoards(false, profile),
           wantHq
             ? Promise.resolve<TasksRes>({ success: true, data: [] })
-            : window.hermesAPI.kanbanListTasks({
+            : window.nastechAPI.kanbanListTasks({
                 includeArchived: showArchived,
                 profile,
               }),
-          window.hermesAPI.kanbanListClaw3dHqTasks(),
+          window.nastechAPI.kanbanListClaw3dHqTasks(),
         ]);
         if (!boardsRes.success) {
           // Only the genuine unsupported-mode result (plain remote HTTP)
@@ -390,7 +390,7 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
 
   useEffect(() => {
     if (!showCreate) return;
-    window.hermesAPI.listProfiles().then((profiles) => {
+    window.nastechAPI.listProfiles().then((profiles) => {
       setProfileOptions(profiles.map((p) => p.name));
     });
   }, [showCreate]);
@@ -411,7 +411,7 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
     }
     let cancelled = false;
     setDetailLoading(true);
-    window.hermesAPI.kanbanGetTask(detailTaskId, profile).then((res) => {
+    window.nastechAPI.kanbanGetTask(detailTaskId, profile).then((res) => {
       if (cancelled) return;
       if (res.success && res.data) setDetail(res.data);
       setDetailLoading(false);
@@ -459,7 +459,7 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
   }
 
   async function handlePickWorkspaceFolder(): Promise<void> {
-    const dir = await window.hermesAPI.selectFolder();
+    const dir = await window.nastechAPI.selectFolder();
     if (dir) setNewWorkspaceDir(dir);
   }
 
@@ -476,7 +476,7 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
       workspaceArg = newWorkspace || undefined;
     }
     setActionBusy("create");
-    const res = await window.hermesAPI.kanbanCreateTask(
+    const res = await window.nastechAPI.kanbanCreateTask(
       {
         title: newTitle.trim(),
         body: newBody.trim() || undefined,
@@ -507,7 +507,7 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
     }
     if (currentBoard?.slug === slug && !isHqActive) return;
     setActionBusy("board-switch");
-    const res = await window.hermesAPI.kanbanSwitchBoard(slug, profile);
+    const res = await window.nastechAPI.kanbanSwitchBoard(slug, profile);
     setActionBusy(null);
     if (!res.success) {
       setError(res.error || t("kanban.errSwitchBoard"));
@@ -520,7 +520,7 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
   async function handleCreateBoard(): Promise<void> {
     if (!newBoardSlug.trim()) return;
     setActionBusy("board-create");
-    const res = await window.hermesAPI.kanbanCreateBoard(
+    const res = await window.nastechAPI.kanbanCreateBoard(
       newBoardSlug.trim(),
       newBoardName.trim() || undefined,
       true,
@@ -552,18 +552,18 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
     let res: { success: boolean; error?: string };
     switch (action) {
       case "complete":
-        res = await window.hermesAPI.kanbanCompleteTask(
+        res = await window.nastechAPI.kanbanCompleteTask(
           task.id,
           undefined,
           profile,
         );
         break;
       case "archive":
-        res = await window.hermesAPI.kanbanArchiveTask(task.id, profile);
+        res = await window.nastechAPI.kanbanArchiveTask(task.id, profile);
         break;
       case "block": {
         const reason = window.prompt(t("kanban.blockReasonPrompt")) || "";
-        res = await window.hermesAPI.kanbanBlockTask(
+        res = await window.nastechAPI.kanbanBlockTask(
           task.id,
           reason || undefined,
           profile,
@@ -571,20 +571,20 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
         break;
       }
       case "unblock":
-        res = await window.hermesAPI.kanbanUnblockTask(task.id, profile);
+        res = await window.nastechAPI.kanbanUnblockTask(task.id, profile);
         break;
       case "reclaim":
-        res = await window.hermesAPI.kanbanReclaimTask(
+        res = await window.nastechAPI.kanbanReclaimTask(
           task.id,
           "reclaimed from desktop",
           profile,
         );
         break;
       case "promote":
-        res = await window.hermesAPI.kanbanPromoteTask(task.id, profile);
+        res = await window.nastechAPI.kanbanPromoteTask(task.id, profile);
         break;
       case "schedule":
-        res = await window.hermesAPI.kanbanScheduleTask(
+        res = await window.nastechAPI.kanbanScheduleTask(
           task.id,
           undefined,
           profile,
@@ -601,7 +601,7 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
 
   async function handleSpecify(task: KanbanTask): Promise<void> {
     setActionBusy(task.id);
-    const res = await window.hermesAPI.kanbanSpecifyTask(task.id, profile);
+    const res = await window.nastechAPI.kanbanSpecifyTask(task.id, profile);
     setActionBusy(null);
     if (!res.success) {
       setError(res.error || t("kanban.errSpecify"));
@@ -626,7 +626,7 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
     if (!window.confirm(t("kanban.confirmArchive", { title: task.title })))
       return;
     setActionBusy(task.id);
-    const res = await window.hermesAPI.kanbanArchiveTask(task.id, profile);
+    const res = await window.nastechAPI.kanbanArchiveTask(task.id, profile);
     setActionBusy(null);
     if (!res.success) {
       setError(res.error || t("kanban.errArchive"));
@@ -638,7 +638,7 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
 
   async function handleReclaim(task: KanbanTask): Promise<void> {
     setActionBusy(task.id);
-    const res = await window.hermesAPI.kanbanReclaimTask(
+    const res = await window.nastechAPI.kanbanReclaimTask(
       task.id,
       "reclaimed from desktop",
       profile,
@@ -650,7 +650,7 @@ function Kanban({ profile, visible }: KanbanProps): React.JSX.Element {
 
   async function handleDispatch(): Promise<void> {
     setActionBusy("dispatch");
-    const res = await window.hermesAPI.kanbanDispatchOnce(false, profile);
+    const res = await window.nastechAPI.kanbanDispatchOnce(false, profile);
     setActionBusy(null);
     if (!res.success) {
       setError(res.error || t("kanban.errDispatch"));

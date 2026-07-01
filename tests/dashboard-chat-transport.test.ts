@@ -161,7 +161,7 @@ describe("dashboardPromptTextForAttachments", () => {
     ).toBe("what is this?");
   });
 
-  it("uses Hermes Agent's neutral image prompt for image-only sends", () => {
+  it("uses Nastech Agent's neutral image prompt for image-only sends", () => {
     expect(
       dashboardPromptTextForAttachments("", [
         {
@@ -231,7 +231,7 @@ describe("dashboardModelMatches", () => {
     ).toBe(true);
   });
 
-  it("accepts Hermes Agent custom provider slugs for Hermes One custom rows", () => {
+  it("accepts Nastech Agent custom provider slugs for Nastech One custom rows", () => {
     expect(
       dashboardModelMatches("custom", "deepseek-v4-pro", {
         provider: "custom:deepseek-v4-pro",
@@ -285,7 +285,7 @@ describe("dashboard attachment sync", () => {
       async request(method: string, params?: unknown): Promise<unknown> {
         calls.push({ method, params });
         if (method === "file.attach") {
-          return { attached: true, ref_text: "@file:.hermes/notes.txt" };
+          return { attached: true, ref_text: "@file:.nastech/notes.txt" };
         }
         return { attached: true };
       },
@@ -312,7 +312,7 @@ describe("dashboard attachment sync", () => {
       ]),
     ).resolves.toEqual({
       handled: true,
-      refs: ["@file:.hermes/notes.txt"],
+      refs: ["@file:.nastech/notes.txt"],
     });
 
     expect(calls).toEqual([
@@ -606,7 +606,7 @@ describe("ensureDashboardRuntimeSession", () => {
 });
 
 describe("resolveDashboardProviderForModel", () => {
-  it("maps Hermes One custom rows on known built-in endpoints to dashboard built-in providers", () => {
+  it("maps Nastech One custom rows on known built-in endpoints to dashboard built-in providers", () => {
     expect(
       resolveDashboardProviderForModel(
         "custom",
@@ -646,7 +646,7 @@ describe("resolveDashboardProviderForModel", () => {
     ).toBe("custom");
   });
 
-  it("resolves Hermes One custom rows to dashboard custom provider slugs by base URL", () => {
+  it("resolves Nastech One custom rows to dashboard custom provider slugs by base URL", () => {
     expect(
       resolveDashboardProviderForModel(
         "custom",

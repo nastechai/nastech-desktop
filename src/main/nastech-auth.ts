@@ -1,10 +1,10 @@
 import { spawn, type ChildProcess } from "child_process";
 import { homedir } from "os";
 import {
-  HERMES_PYTHON,
-  HERMES_REPO,
-  HERMES_HOME,
-  hermesCliArgs,
+  NASTECH_PYTHON,
+  NASTECH_REPO,
+  NASTECH_HOME,
+  nastechCliArgs,
   getEnhancedPath,
 } from "./installer";
 import { HIDDEN_SUBPROCESS_OPTIONS } from "./process-options";
@@ -12,13 +12,13 @@ import { stripAnsi } from "./utils";
 
 /**
  * Provider identifiers that authenticate via an interactive OAuth flow
- * (`hermes auth add <provider> --type oauth`) rather than a static API
- * key. Mirrors hermes-agent's `_OAUTH_CAPABLE_PROVIDERS` set.
+ * (`nastech auth add <provider> --type oauth`) rather than a static API
+ * key. Mirrors nastech-agent's `_OAUTH_CAPABLE_PROVIDERS` set.
  *
- * `nous` is included even though it also has an API-key variant — the
+ * `nastechai` is included even though it also has an API-key variant — the
  * Providers UI now offers both surfaces (an API Key card and an
  * OAuth Sign-in card, issue #367), and the OAuth path goes through
- * this gate. The desktop previously excluded `nous` here on the
+ * this gate. The desktop previously excluded `nastechai` here on the
  * (incorrect) assumption that it used the normal key flow only.
  */
 export const OAUTH_LOGIN_PROVIDERS = [
@@ -27,7 +27,7 @@ export const OAUTH_LOGIN_PROVIDERS = [
   "qwen-oauth",
   "google-gemini-cli",
   "minimax-oauth",
-  "nous",
+  "nastechai",
 ] as const;
 
 export type OAuthLoginProvider = (typeof OAUTH_LOGIN_PROVIDERS)[number];
@@ -75,7 +75,7 @@ export function detectDeviceCode(
 let activeProc: ChildProcess | null = null;
 
 /**
- * Run `hermes auth add <provider> --type oauth`, streaming the CLI's
+ * Run `nastech auth add <provider> --type oauth`, streaming the CLI's
  * stdout/stderr line-by-line to `emit`. The CLI opens the system browser
  * for the OAuth consent step and runs a localhost loopback server to
  * catch the redirect; this function just supervises that subprocess.
@@ -83,7 +83,7 @@ let activeProc: ChildProcess | null = null;
  * Resolves `{ success: true }` on exit code 0, `{ success: false, error }`
  * otherwise (non-zero exit, spawn failure, or cancellation).
  */
-export function runHermesAuthLogin(
+export function runNastechAuthLogin(
   provider: string,
   emit: (chunk: string) => void,
   profile?: string,
@@ -113,13 +113,13 @@ export function runHermesAuthLogin(
 
     let proc: ChildProcess;
     try {
-      proc = spawn(HERMES_PYTHON, hermesCliArgs(subArgs), {
-        cwd: HERMES_REPO,
+      proc = spawn(NASTECH_PYTHON, nastechCliArgs(subArgs), {
+        cwd: NASTECH_REPO,
         env: {
           ...process.env,
           PATH: getEnhancedPath(),
           HOME: homedir(),
-          HERMES_HOME,
+          NASTECH_HOME,
           PYTHONUNBUFFERED: "1",
           TERM: "dumb",
         },
@@ -166,7 +166,7 @@ export function runHermesAuthLogin(
  * Kill the in-flight login subprocess, if any. Used when the user closes
  * the sign-in modal before the OAuth flow completes.
  */
-export function cancelHermesAuthLogin(): boolean {
+export function cancelNastechAuthLogin(): boolean {
   if (!activeProc) return false;
   activeProc.kill();
   return true;

@@ -46,7 +46,7 @@ interface SavedModel {
   createdAt: number;
 }
 
-// Provider ids hermes-agent recognises directly (from PROVIDERS.options).
+// Provider ids nastech-agent recognises directly (from PROVIDERS.options).
 // A registry provider whose id matches is saved with that provider id;
 // otherwise it falls back to "custom" routing with the provider's apiBase.
 const SUPPORTED_PROVIDER_IDS = new Set(PROVIDERS.options.map((p) => p.value));
@@ -97,7 +97,7 @@ function Models({
   const [loading, setLoading] = useState(true);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
-  // Registry browser (curated models.json from hermes-registry)
+  // Registry browser (curated models.json from nastech-registry)
   const [showRegistry, setShowRegistry] = useState(false);
   const [registry, setRegistry] = useState<ModelRegistry | null>(null);
   const [registryLoading, setRegistryLoading] = useState(false);
@@ -152,7 +152,7 @@ function Models({
     const seq = ++loadSeqRef.current;
     setLoading(true);
     try {
-      const list = await window.hermesAPI.listModels();
+      const list = await window.nastechAPI.listModels();
       if (seq !== loadSeqRef.current) return;
       setModels(list);
     } finally {
@@ -161,7 +161,7 @@ function Models({
   }, []);
 
   const loadAuxConfig = useCallback(async () => {
-    const aux = await window.hermesAPI.getAuxiliaryConfig();
+    const aux = await window.nastechAPI.getAuxiliaryConfig();
     setAuxConfig(aux);
   }, []);
 
@@ -170,7 +170,7 @@ function Models({
       setShowRegistry(true);
       setRegistryLoading(true);
       try {
-        const data = await window.hermesAPI.fetchModelRegistry(force);
+        const data = await window.nastechAPI.fetchModelRegistry(force);
         setRegistry(data);
       } catch {
         setRegistry({ providers: [], error: t("models.registryLoadError") });
@@ -192,7 +192,7 @@ function Models({
     const provider = isSupported ? prov.id : "custom";
     const baseUrl = isSupported ? "" : (prov.apiBase || "").trim();
     const name = model.label || model.name;
-    await window.hermesAPI.addModel(name, provider, model.name, baseUrl);
+    await window.nastechAPI.addModel(name, provider, model.name, baseUrl);
     setPickedModels((prev) => new Set(prev).add(model.name));
     await loadModels();
     toast.success(t("models.registryAdded", { name }));
@@ -214,7 +214,7 @@ function Models({
   }, [visible, loadModels, loadAuxConfig]);
 
   useEffect(() => {
-    return window.hermesAPI.onConnectionConfigChanged(() => {
+    return window.nastechAPI.onConnectionConfigChanged(() => {
       setModels([]);
       setProviderFilter(null);
       setSearch("");
@@ -224,7 +224,7 @@ function Models({
   }, [loadModels, loadAuxConfig]);
 
   useEffect(() => {
-    return window.hermesAPI.onModelLibraryChanged(() => {
+    return window.nastechAPI.onModelLibraryChanged(() => {
       void loadModels();
     });
   }, [loadModels]);
@@ -278,7 +278,7 @@ function Models({
     // unknown hosts).
     setFormApiKey("");
     const envKey = expectedEnvKeyForUrl(m.baseUrl);
-    window.hermesAPI
+    window.nastechAPI
       .getEnv()
       .then((env) => {
         const saved = env[envKey];
@@ -353,12 +353,12 @@ function Models({
       // trip refreshes `config.yaml`. Library edits should "take" on
       // the active configuration when the entry being edited IS the
       // active one.
-      const activeBefore = await window.hermesAPI.getModelConfig();
+      const activeBefore = await window.nastechAPI.getModelConfig();
       const editedWasActive =
         activeBefore.provider === editingModel.provider &&
         activeBefore.model === editingModel.model;
 
-      await window.hermesAPI.updateModel(
+      await window.nastechAPI.updateModel(
         editingModel.id,
         {
           name,
@@ -379,14 +379,14 @@ function Models({
           formProvider,
           formBaseUrl,
         );
-        await window.hermesAPI.setModelConfig(
+        await window.nastechAPI.setModelConfig(
           formProvider,
           model,
           effectiveBaseUrl,
         );
       }
     } else {
-      await window.hermesAPI.addModel(
+      await window.nastechAPI.addModel(
         name,
         formProvider,
         model,
@@ -397,7 +397,7 @@ function Models({
 
     if (formApiKey.trim() && formProvider === "custom") {
       const envKey = expectedEnvKeyForUrl(formBaseUrl.trim());
-      await window.hermesAPI.setEnv(envKey, formApiKey.trim());
+      await window.nastechAPI.setEnv(envKey, formApiKey.trim());
     }
 
     closeModal();
@@ -405,7 +405,7 @@ function Models({
   }
 
   async function handleDelete(id: string): Promise<void> {
-    await window.hermesAPI.removeModel(id);
+    await window.nastechAPI.removeModel(id);
     setConfirmDelete(null);
     await loadModels();
   }
@@ -508,20 +508,20 @@ function Models({
 
   async function handleAuxSave(): Promise<void> {
     if (!auxEditingTask) return;
-    await window.hermesAPI.setAuxiliaryTask(auxEditingTask, {
+    await window.nastechAPI.setAuxiliaryTask(auxEditingTask, {
       provider: auxFormProvider,
       model: auxFormModel,
       baseUrl: auxFormBaseUrl,
     });
-    const updated = await window.hermesAPI.getAuxiliaryConfig();
+    const updated = await window.nastechAPI.getAuxiliaryConfig();
     setAuxConfig(updated);
     closeAuxModal();
     toast.success(t("constants.auxiliarySaved"));
   }
 
   async function handleResetAux(): Promise<void> {
-    await window.hermesAPI.resetAuxiliaryConfig();
-    const updated = await window.hermesAPI.getAuxiliaryConfig();
+    await window.nastechAPI.resetAuxiliaryConfig();
+    const updated = await window.nastechAPI.getAuxiliaryConfig();
     setAuxConfig(updated);
     toast.success(t("constants.auxiliaryResetSuccess"));
   }
@@ -586,7 +586,7 @@ function Models({
             )}
             <div className="models-header-actions">
               <a
-                href="https://github.com/hermesonehq/hermes-registry"
+                href="https://github.com/nastechonehq/nastech-registry"
                 target="_blank"
                 rel="noreferrer"
                 className="btn btn-secondary btn-sm"
@@ -876,7 +876,7 @@ function Models({
                   <datalist id={modelDiscoveryListId}>
                     {discovery.models.map((m) => {
                       // Surface free vs paid in the autocomplete —
-                      // Nous Portal flags this in its catalog (#367).
+                      // Nastechai Portal flags this in its catalog (#367).
                       // The browser's datalist renders the `label`
                       // attribute as a grey suffix next to the value.
                       const isFree = discovery.freeModels?.includes(m);

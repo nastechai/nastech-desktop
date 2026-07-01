@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 
-// ── Mock project dependencies so importing hermes.ts is side-effect free ──
+// ── Mock project dependencies so importing nastech.ts is side-effect free ──
 
 const { TEST_HOME } = vi.hoisted(() => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -8,15 +8,15 @@ const { TEST_HOME } = vi.hoisted(() => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const os = require("os");
   return {
-    TEST_HOME: path.join(os.tmpdir(), `hermes-buc-test-${Date.now()}`),
+    TEST_HOME: path.join(os.tmpdir(), `nastech-buc-test-${Date.now()}`),
   };
 });
 
 vi.mock("../src/main/installer", () => ({
-  HERMES_HOME: TEST_HOME,
-  HERMES_PYTHON: "/usr/bin/python3",
-  HERMES_REPO: "/dev/null",
-  hermesCliArgs: () => ["/dev/null"],
+  NASTECH_HOME: TEST_HOME,
+  NASTECH_PYTHON: "/usr/bin/python3",
+  NASTECH_REPO: "/dev/null",
+  nastechCliArgs: () => ["/dev/null"],
   getEnhancedPath: () => process.env.PATH || "",
 }));
 
@@ -57,7 +57,7 @@ vi.mock("../src/main/process-options", () => ({
   HIDDEN_SUBPROCESS_OPTIONS: {},
 }));
 
-import { buildUserContent } from "../src/main/hermes";
+import { buildUserContent } from "../src/main/nastech";
 import type { Attachment } from "../src/shared/attachments";
 
 // ── helpers ──────────────────────────────────────────────

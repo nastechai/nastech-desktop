@@ -4,7 +4,7 @@ A conversation can be bound to a working folder (issue #27) — a desktop-only b
 
 ## Desktop-only persistence
 
-The folder isn't part of hermes-agent's session schema, so it lives in a desktop-owned table in the active profile's `state.db`, keyed by `session_id`.
+The folder isn't part of nastech-agent's session schema, so it lives in a desktop-owned table in the active profile's `state.db`, keyed by `session_id`.
 
 [[src/main/session-context-folder-store.ts]] holds `desktop_session_context_folders` (mirroring [[src/main/session-continuation-store.ts]]): [[src/main/session-context-folder-store.ts#setSessionContextFolder]] upserts or, for a null folder, deletes the row; [[src/main/session-context-folder-store.ts#getSessionContextFolder]] reads it. The row is dropped with the rest of a session's data in [[src/main/sessions.ts#deleteSessionRows]] so a deleted session leaves no orphan binding.
 
@@ -24,7 +24,7 @@ The context folder picker displays recently used project folders first, allowing
 
 The context-folder tree panel uses a compact header and can be resized from its left edge, mirroring the in-app browser panel.
 
-[[src/renderer/src/screens/Chat/WorktreePanel.tsx#WorktreePanel]] stores its width in `localStorage` under `hermes:worktreePanelWidth`, clamps it between a usable minimum and the available chat width, and updates it through a pointer-drag handle styled by `.worktree-resize-handle`.
+[[src/renderer/src/screens/Chat/WorktreePanel.tsx#WorktreePanel]] stores its width in `localStorage` under `nastech:worktreePanelWidth`, clamps it between a usable minimum and the available chat width, and updates it through a pointer-drag handle styled by `.worktree-resize-handle`.
 
 ## Remote folder picker
 

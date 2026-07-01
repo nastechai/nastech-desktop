@@ -109,7 +109,7 @@ export function agentCommandsFromCatalog(
     commands.push({
       name,
       description,
-      category: "Hermes Agent",
+      category: "Nastech Agent",
       source: "agent",
       target: "agent",
       allowWhileBusy: true,

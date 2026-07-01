@@ -1,9 +1,9 @@
 /**
- * Drive a Nous Portal end-to-end chat round-trip via the dev electron.
+ * Drive a Nastechai Portal end-to-end chat round-trip via the dev electron.
  *
  *   1. Backup config.yaml + remember active model.
- *   2. Switch model.provider → "nous", model.default → "Hermes-4-405B"
- *      (or the smallest available Nous model name; the engine resolves
+ *   2. Switch model.provider → "nastechai", model.default → "Nastech-4-405B"
+ *      (or the smallest available Nastechai model name; the engine resolves
  *      it). Clear base_url so the engine uses portal's inference URL
  *      from auth.json.
  *   3. Send a one-liner chat.
@@ -19,35 +19,35 @@ const CONFIG = path.join(
   os.homedir(),
   "AppData",
   "Local",
-  "hermes",
+  "nastech",
   "config.yaml",
 );
-const CONFIG_BAK = CONFIG + ".nous-chat-bk";
+const CONFIG_BAK = CONFIG + ".nastechai-chat-bk";
 
-const NOUS_MODEL = process.env.NOUS_MODEL || "Hermes-4-405B";
+const NASTECHAIMODEL = process.env.NASTECHAIMODEL || "Nastech-4-405B";
 const PROMPT =
   process.env.PROMPT ||
-  "Reply with exactly two words: 'NOUS WORKS'. Nothing else.";
+  "Reply with exactly two words: 'NASTECHAI WORKS'. Nothing else.";
 
 (async () => {
   fs.copyFileSync(CONFIG, CONFIG_BAK);
 
   try {
-    // Mutate config: provider = nous, default = NOUS_MODEL, blank base_url
+    // Mutate config: provider = nastechai, default = NASTECHAIMODEL, blank base_url
     const cfg = fs.readFileSync(CONFIG, "utf-8");
     const cfgNew = cfg
-      .replace(/^(model:\s*\n(?:.*\n)*?\s*provider:\s+).*$/m, `$1"nous"`)
+      .replace(/^(model:\s*\n(?:.*\n)*?\s*provider:\s+).*$/m, `$1"nastechai"`)
       .replace(
         /^(model:\s*\n(?:.*\n)*?\s*default:\s+).*$/m,
-        `$1"${NOUS_MODEL}"`,
+        `$1"${NASTECHAIMODEL}"`,
       )
       .replace(/^(model:\s*\n(?:.*\n)*?\s*base_url:\s+).*$/m, `$1""`);
     fs.writeFileSync(CONFIG, cfgNew);
-    console.log("[setup] active model switched to nous /", NOUS_MODEL);
+    console.log("[setup] active model switched to nastechai /", NASTECHAIMODEL);
 
     const { browser, page } = await attach();
 
-    // Make sure we're on the Chat tab (drive-nous-oauth left us on
+    // Make sure we're on the Chat tab (drive-nastechai-oauth left us on
     // Providers).
     await page.click('text=/^Chat$/').catch(() => {});
     await new Promise((r) => setTimeout(r, 500));
@@ -58,8 +58,8 @@ const PROMPT =
 
     // Bust the main-process model-config cache by writing it through IPC
     await page.evaluate(async (model) => {
-      await window.hermesAPI.setModelConfig("nous", model, "");
-    }, NOUS_MODEL);
+      await window.nastechAPI.setModelConfig("nastechai", model, "");
+    }, NASTECHAIMODEL);
     await new Promise((r) => setTimeout(r, 400));
 
     // Snapshot agent bubble count before send
@@ -94,7 +94,7 @@ const PROMPT =
         bubbleCount: bubbles.length,
         text: last ? (last.textContent || "").trim() : null,
         anyError: Array.from(bubbles).some((b) =>
-          /^Error:|Internal server error|Hermes is not logged into/i.test(
+          /^Error:|Internal server error|Nastech is not logged into/i.test(
             (b.textContent || "").trim(),
           ),
         ),
@@ -111,7 +111,7 @@ const PROMPT =
       console.log("[VERDICT] 🔴 Chat returned an error.");
       process.exit(2);
     } else if (result.bubbleCount > beforeCount && result.text) {
-      console.log("[VERDICT] ✅ Nous Portal chat round-trip succeeded.");
+      console.log("[VERDICT] ✅ Nastechai Portal chat round-trip succeeded.");
     } else {
       console.log("[VERDICT] ⚠️ No agent reply observed.");
       process.exit(3);

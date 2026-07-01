@@ -7,13 +7,13 @@ import { join } from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockState = vi.hoisted(() => ({
-  hermesHome: "",
+  nastechHome: "",
   encryptionAvailable: true,
 }));
 
 vi.mock("./installer", () => ({
-  get HERMES_HOME() {
-    return mockState.hermesHome;
+  get NASTECH_HOME() {
+    return mockState.nastechHome;
   },
 }));
 
@@ -27,13 +27,13 @@ vi.mock("electron", () => ({
 
 describe("wallet store", () => {
   beforeEach(() => {
-    mockState.hermesHome = mkdtempSync(join(tmpdir(), "hermes-wallets-"));
+    mockState.nastechHome = mkdtempSync(join(tmpdir(), "nastech-wallets-"));
     mockState.encryptionAvailable = true;
     vi.resetModules();
   });
 
   afterEach(() => {
-    rmSync(mockState.hermesHome, { recursive: true, force: true });
+    rmSync(mockState.nastechHome, { recursive: true, force: true });
   });
 
   async function store(): Promise<typeof import("./wallet-store")> {
@@ -75,7 +75,7 @@ describe("wallet store", () => {
     const wallets = await store();
     const result = wallets.createWallet("default", "Primary");
     const raw = readFileSync(
-      join(mockState.hermesHome, "wallets.json"),
+      join(mockState.nastechHome, "wallets.json"),
       "utf-8",
     );
 

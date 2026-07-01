@@ -15,8 +15,8 @@ import { getSessionContextFolders } from "./session-context-folder-store";
 /**
  * The session cache lives alongside its own profile's data so profiles
  * don't share a single cache file. The default profile keeps
- * ~/.hermes/desktop/sessions.json; named profiles use
- * ~/.hermes/profiles/<name>/desktop/sessions.json (issue #311).
+ * ~/.nastech/desktop/sessions.json; named profiles use
+ * ~/.nastech/profiles/<name>/desktop/sessions.json (issue #311).
  */
 function cacheFilePath(): string {
   return join(
@@ -116,7 +116,7 @@ function attachContextFolders(sessions: CachedSession[]): CachedSession[] {
   }));
 }
 
-// Sync from hermes DB to local cache — only fetches new/updated sessions
+// Sync from nastech DB to local cache — only fetches new/updated sessions
 export function syncSessionCache(): CachedSession[] {
   const cache = readCache();
   const db = getDb();
@@ -206,7 +206,7 @@ export function syncSessionCache(): CachedSession[] {
     if (staleIds.length > 0) {
       // SQLite caps prepared-statement parameters; chunk well under
       // SQLITE_MAX_VARIABLE_NUMBER (default 999 on older builds) for
-      // portability across the better-sqlite3 versions hermes ships.
+      // portability across the better-sqlite3 versions nastech ships.
       const CHUNK = 500;
       const countsById = new Map<string, number>();
       for (let i = 0; i < staleIds.length; i += CHUNK) {
@@ -251,7 +251,7 @@ export function syncSessionCache(): CachedSession[] {
 
 // Fast read from cache only (no DB access). `contextFolder` is persisted into
 // the cache by `syncSessionCache`, and folder changes trigger a re-sync (the
-// renderer fires `hermes-session-context-folder-changed`), so the cached value
+// renderer fires `nastech-session-context-folder-changed`), so the cached value
 // stays current without this path touching the DB.
 export function listCachedSessions(limit = 50, offset = 0): CachedSession[] {
   const cache = readCache();

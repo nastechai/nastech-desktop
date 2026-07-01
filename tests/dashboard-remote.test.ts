@@ -39,7 +39,7 @@ function remoteConnection(
 ): ConnectionConfig {
   return {
     mode: "remote",
-    remoteUrl: "https://hermes.example/v1/",
+    remoteUrl: "https://nastech.example/v1/",
     apiKey: "dashboard-token",
     remoteChatTransport: "auto",
     sshChatTransport: "auto",
@@ -62,10 +62,10 @@ describe("remoteDashboardConnectionFromConfig", () => {
     );
 
     expect(connection).toMatchObject({
-      baseUrl: "https://hermes.example",
+      baseUrl: "https://nastech.example",
       mode: "remote",
       token: "dashboard-token",
-      wsUrl: "wss://hermes.example/api/ws?token=dashboard-token",
+      wsUrl: "wss://nastech.example/api/ws?token=dashboard-token",
     });
   });
 
@@ -77,7 +77,7 @@ describe("remoteDashboardConnectionFromConfig", () => {
     ).toBeNull();
     expect(
       remoteDashboardConnectionFromConfig(
-        remoteConnection({ remoteUrl: "https://hermes.example", apiKey: "" }),
+        remoteConnection({ remoteUrl: "https://nastech.example", apiKey: "" }),
       ),
     ).toBeNull();
   });
@@ -85,7 +85,7 @@ describe("remoteDashboardConnectionFromConfig", () => {
   it("ignores non-remote modes", () => {
     expect(
       remoteDashboardConnectionFromConfig(
-        remoteConnection({ mode: "ssh", remoteUrl: "https://hermes.example" }),
+        remoteConnection({ mode: "ssh", remoteUrl: "https://nastech.example" }),
       ),
     ).toBeNull();
   });

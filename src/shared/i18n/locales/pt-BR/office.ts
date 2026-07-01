@@ -24,7 +24,7 @@ export default {
   startingClaw3dService: "Iniciando serviço Claw3D...",
   clickToStart: 'Clique em "Iniciar" para rodar o Claw3D',
   setupDesc1:
-    "Claw3D é um ambiente de visualização 3D para seus agentes Hermes. Ele permite que você veja seus agentes trabalhando em um espaço de escritório interativo.",
+    "Claw3D é um ambiente de visualização 3D para seus agentes Nastech. Ele permite que você veja seus agentes trabalhando em um espaço de escritório interativo.",
   setupDesc2:
     "Clique abaixo para baixar e configurar automaticamente o Claw3D. Isso clonará o repositório e instalará todas as dependências.",
 } as const;

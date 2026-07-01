@@ -213,7 +213,7 @@ export function getPlatformToolsets(
 export function getToolsets(profile?: string): ToolsetInfo[] {
   const configFile = join(profileHome(profile), "config.yaml");
 
-  // If no config, assume all toolsets are enabled (hermes default behavior)
+  // If no config, assume all toolsets are enabled (nastech default behavior)
   if (!existsSync(configFile)) {
     return localizeToolDefs(true);
   }

@@ -9,8 +9,8 @@ describe("SSH remote profile gateway commands", () => {
   it("uses the default systemd-aware gateway command for the default profile", () => {
     const command = buildGatewayStartCommand();
 
-    expect(command).toContain("systemctl start hermes.service");
-    expect(command).toContain("hermes gateway start");
+    expect(command).toContain("systemctl start nastech.service");
+    expect(command).toContain("nastech gateway start");
     expect(command).not.toContain("--profile");
   });
 
@@ -19,10 +19,10 @@ describe("SSH remote profile gateway commands", () => {
     const status = buildGatewayStatusCommand("research");
     const stop = buildGatewayStopCommand("research");
 
-    expect(start).toContain("$HOME/.hermes/profiles/research");
+    expect(start).toContain("$HOME/.nastech/profiles/research");
     expect(start).toContain("--profile");
     expect(start).toContain("research");
-    expect(status).toContain("$HOME/.hermes/profiles/research/gateway.pid");
-    expect(stop).toContain("$HOME/.hermes/profiles/research/gateway.pid");
+    expect(status).toContain("$HOME/.nastech/profiles/research/gateway.pid");
+    expect(stop).toContain("$HOME/.nastech/profiles/research/gateway.pid");
   });
 });

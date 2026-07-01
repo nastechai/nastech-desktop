@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ========================================================================
-   Hermes One Desktop — Clean Design System
+   Nastech One Desktop — Clean Design System
    Dark + Light mode, no gradients, flat design
    ======================================================================== */
 
@@ -6662,25 +6662,25 @@ body {
   }
 }
 
-.settings-hermes-info {
+.settings-nastech-info {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.settings-hermes-row {
+.settings-nastech-row {
   display: flex;
   gap: 24px;
   flex-wrap: wrap;
 }
 
-.settings-hermes-detail {
+.settings-nastech-detail {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.settings-hermes-label {
+.settings-nastech-label {
   font-size: 11px;
   font-weight: 600;
   color: var(--text-muted);
@@ -6688,18 +6688,18 @@ body {
   letter-spacing: 0.5px;
 }
 
-.settings-hermes-value {
+.settings-nastech-value {
   font-size: 13px;
   color: var(--text-primary);
 }
 
-.settings-hermes-path {
+.settings-nastech-path {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-secondary);
 }
 
-.settings-hermes-update-badge {
+.settings-nastech-update-badge {
   font-size: 12px;
   color: var(--warning);
   background: rgba(245, 158, 11, 0.1);
@@ -6708,23 +6708,23 @@ body {
   width: fit-content;
 }
 
-.settings-hermes-actions {
+.settings-nastech-actions {
   display: flex;
   gap: 8px;
 }
 
-.settings-hermes-result {
+.settings-nastech-result {
   font-size: 12px;
   padding: 6px 10px;
   border-radius: var(--radius);
 }
 
-.settings-hermes-result.success {
+.settings-nastech-result.success {
   color: var(--success);
   background: var(--success-bg);
 }
 
-.settings-hermes-result.error {
+.settings-nastech-result.error {
   color: var(--error);
   background: var(--error-bg);
 }
@@ -6817,7 +6817,7 @@ body {
   gap: 8px;
 }
 
-.settings-hermes-doctor {
+.settings-nastech-doctor {
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.5;
@@ -8392,8 +8392,8 @@ body {
   margin: 0;
 }
 
-/* Cards — visually separate distinct concerns within a pane (e.g. the Hermes
-   Agent vs Hermes Desktop update channels in About). */
+/* Cards — visually separate distinct concerns within a pane (e.g. the Nastech
+   Agent vs Nastech Desktop update channels in About). */
 .settings-card {
   display: flex;
   flex-direction: column;

@@ -1,8 +1,8 @@
 import http from "http";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  remoteGetHermesHome,
-  remoteGetHermesVersion,
+  remoteGetNastechHome,
+  remoteGetNastechVersion,
 } from "../src/main/remote-metadata";
 
 let server: http.Server | null = null;
@@ -27,17 +27,17 @@ afterEach(async () => {
   }
 });
 
-describe("remote Hermes metadata", () => {
+describe("remote Nastech metadata", () => {
   it("reads version, release date, and home from the dashboard status endpoint", async () => {
     const { url } = await startServer((req, res) => {
       expect(req.url).toBe("/api/status");
-      expect(req.headers["x-hermes-session-token"]).toBe("token");
+      expect(req.headers["x-nastech-session-token"]).toBe("token");
       res.setHeader("Content-Type", "application/json");
       res.end(
         JSON.stringify({
           version: "0.16.0",
           release_date: "2026.6.5",
-          hermes_home: "/opt/data",
+          nastech_home: "/opt/data",
           config_path: "/opt/data/config.yaml",
           python_version: "3.11.15",
           openai_sdk_version: "2.24.0",
@@ -46,10 +46,10 @@ describe("remote Hermes metadata", () => {
     });
 
     await expect(
-      remoteGetHermesHome({ remoteUrl: url, apiKey: "token" }),
+      remoteGetNastechHome({ remoteUrl: url, apiKey: "token" }),
     ).resolves.toBe("/opt/data");
     await expect(
-      remoteGetHermesVersion({ remoteUrl: url, apiKey: "token" }),
-    ).resolves.toContain("Hermes Agent v0.16.0 (2026.6.5)");
+      remoteGetNastechVersion({ remoteUrl: url, apiKey: "token" }),
+    ).resolves.toContain("Nastech Agent v0.16.0 (2026.6.5)");
   });
 });

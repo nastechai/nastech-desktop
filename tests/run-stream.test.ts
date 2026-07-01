@@ -4,13 +4,13 @@ import {
   parseRunSseBlock,
   runCompletedUsage,
   runEventReasoningText,
-  supportsHermesRunsTransport,
+  supportsNastechRunsTransport,
 } from "../src/main/run-stream";
 
-describe("supportsHermesRunsTransport", () => {
+describe("supportsNastechRunsTransport", () => {
   it("requires the run features and endpoint paths", () => {
     expect(
-      supportsHermesRunsTransport({
+      supportsNastechRunsTransport({
         features: {
           run_submission: true,
           run_events_sse: true,
@@ -30,7 +30,7 @@ describe("supportsHermesRunsTransport", () => {
 
   it("rejects older gateways that only expose chat completions", () => {
     expect(
-      supportsHermesRunsTransport({
+      supportsNastechRunsTransport({
         features: {
           chat_completions_streaming: true,
         },
@@ -43,7 +43,7 @@ describe("supportsHermesRunsTransport", () => {
 
   it("rejects partial run support without stop", () => {
     expect(
-      supportsHermesRunsTransport({
+      supportsNastechRunsTransport({
         features: {
           run_submission: true,
           run_events_sse: true,

@@ -142,13 +142,13 @@ function Chat({
     // Agent just finished — play a short notification chime (shared context).
     playFinishChime();
   }, [isLoading]);
-  const [hermesSessionId, setHermesSessionId] = useState<string | null>(
+  const [nastechSessionId, setNastechSessionId] = useState<string | null>(
     initialSessionId ?? null,
   );
   // Surface the gateway session id upward whenever it resolves/changes.
   useEffect(() => {
-    onSessionIdChange?.(runId, hermesSessionId);
-  }, [runId, hermesSessionId, onSessionIdChange]);
+    onSessionIdChange?.(runId, nastechSessionId);
+  }, [runId, nastechSessionId, onSessionIdChange]);
   // Best-effort title from the first user bubble (for the active-sessions bar).
   const reportedTitleRef = useRef(false);
   useEffect(() => {
@@ -189,7 +189,7 @@ function Chat({
     void (async () => {
       try {
         const folder =
-          await window.hermesAPI.getSessionContextFolder(initialSessionId);
+          await window.nastechAPI.getSessionContextFolder(initialSessionId);
         if (!cancelled && folder) setContextFolder(folder);
       } catch {
         /* best-effort — a missing folder just leaves the session unlinked */
@@ -206,20 +206,20 @@ function Chat({
   // gateway session id exists. Gated on the load above so a resumed session's
   // stored folder is never clobbered by the initial null.
   useEffect(() => {
-    if (!hermesSessionId || !contextFolderLoadedRef.current) return;
-    void window.hermesAPI
-      .setSessionContextFolder(hermesSessionId, contextFolder)
+    if (!nastechSessionId || !contextFolderLoadedRef.current) return;
+    void window.nastechAPI
+      .setSessionContextFolder(nastechSessionId, contextFolder)
       .then(() => {
         window.dispatchEvent(
-          new CustomEvent("hermes-session-context-folder-changed", {
-            detail: { sessionId: hermesSessionId },
+          new CustomEvent("nastech-session-context-folder-changed", {
+            detail: { sessionId: nastechSessionId },
           }),
         );
       })
       .catch(() => {
         /* best-effort sidebar refresh signal */
       });
-  }, [hermesSessionId, contextFolder]);
+  }, [nastechSessionId, contextFolder]);
   // Whether the worktree panel is visible (only applies when contextFolder is set)
   // Default false so the panel doesn't open automatically and interfere with scrolling
   const [worktreeVisible, setWorktreeVisible] = useState<boolean>(false);
@@ -241,7 +241,7 @@ function Chat({
   const [queuedMessages, setQueuedMessages] = useState<QueuedMessage[]>([]);
   const activeTurnRef = useRef<ActiveTurn | null>(null);
   const dashboardChatEnabled = dashboardChatEnabledForConnection(
-    import.meta.env.VITE_HERMES_DESKTOP_DASHBOARD_CHAT,
+    import.meta.env.VITE_NASTECH_DESKTOP_DASHBOARD_CHAT,
     connectionModeLoaded,
     connectionMode,
     chatTransportPreference,
@@ -251,7 +251,7 @@ function Chat({
     let cancelled = false;
     const loadConnectionConfig = async (): Promise<void> => {
       try {
-        const conn = await window.hermesAPI.getConnectionConfig();
+        const conn = await window.nastechAPI.getConnectionConfig();
         if (!cancelled) {
           setConnectionMode(conn.mode);
           setRemoteMode(conn.mode !== "local");
@@ -274,7 +274,7 @@ function Chat({
       }
     };
     void loadConnectionConfig();
-    const unsubscribe = window.hermesAPI.onConnectionConfigChanged((conn) => {
+    const unsubscribe = window.nastechAPI.onConnectionConfigChanged((conn) => {
       setConnectionModeLoaded(true);
       setConnectionMode(conn.mode);
       setRemoteMode(conn.mode !== "local");
@@ -313,7 +313,7 @@ function Chat({
     void (async () => {
       try {
         const override =
-          await window.hermesAPI.getSessionModelOverride(initialSessionId);
+          await window.nastechAPI.getSessionModelOverride(initialSessionId);
         if (!cancelled && override) {
           setSessionModelOverride(override);
           await modelConfig.selectModel(
@@ -338,12 +338,12 @@ function Chat({
   // only routing identity, never API keys, and is gated so a resumed session's
   // initial undefined state cannot erase its saved model before restore.
   useEffect(() => {
-    if (!hermesSessionId || !sessionModelOverrideLoadedRef.current) return;
-    void window.hermesAPI.setSessionModelOverride(
-      hermesSessionId,
+    if (!nastechSessionId || !sessionModelOverrideLoadedRef.current) return;
+    void window.nastechAPI.setSessionModelOverride(
+      nastechSessionId,
       sessionModelOverride ?? null,
     );
-  }, [hermesSessionId, sessionModelOverride]);
+  }, [nastechSessionId, sessionModelOverride]);
 
   const {
     fastMode,
@@ -368,7 +368,7 @@ function Chat({
     let cancelled = false;
     (async (): Promise<void> => {
       try {
-        const r = await window.hermesAPI.validateChatReadiness(profile);
+        const r = await window.nastechAPI.validateChatReadiness(profile);
         if (!cancelled) setReadiness(r);
       } catch {
         // Fail open on IPC error — never block Send on validation failure
@@ -390,7 +390,7 @@ function Chat({
     let cancelled = false;
     setRealContextWindow(null);
     if (!chatCurrentModel) return;
-    window.hermesAPI
+    window.nastechAPI
       .getModelContextWindow(
         chatCurrentProvider,
         chatCurrentModel,
@@ -410,13 +410,13 @@ function Chat({
     };
   }, [profile, chatCurrentModel, chatCurrentProvider, chatCurrentBaseUrl]);
 
-  const visibleSessionScopeId = messages.length === 0 ? null : hermesSessionId;
+  const visibleSessionScopeId = messages.length === 0 ? null : nastechSessionId;
 
   useChatIPC({
     runId,
     sessionScopeId: visibleSessionScopeId,
     setMessages,
-    setHermesSessionId,
+    setNastechSessionId,
     setToolProgress,
     setIsLoading,
     setUsage,
@@ -468,10 +468,10 @@ function Chat({
   });
   useEffect(() => {
     if (!active) return;
-    return window.hermesAPI.onContextMenuCopyChat((format) => {
+    return window.nastechAPI.onContextMenuCopyChat((format) => {
       const msgs = messagesRef.current;
       if (msgs.length === 0) return;
-      void window.hermesAPI.copyToClipboard(buildChatTranscript(msgs, format));
+      void window.nastechAPI.copyToClipboard(buildChatTranscript(msgs, format));
     });
   }, [active]);
 
@@ -480,7 +480,7 @@ function Chat({
   // cursor — the user can then Copy that message.
   useEffect(() => {
     if (!active) return;
-    return window.hermesAPI.onContextMenuSelectBubble(({ x, y }) => {
+    return window.nastechAPI.onContextMenuSelectBubble(({ x, y }) => {
       const bubble = document.elementFromPoint(x, y)?.closest(".chat-bubble");
       if (!bubble) return;
       const selection = window.getSelection();
@@ -534,16 +534,16 @@ function Chat({
 
   const handleClear = useCallback(() => {
     if (isLoading) {
-      window.hermesAPI.abortChat(runId);
+      window.nastechAPI.abortChat(runId);
       setIsLoading(false);
     }
-    const idToDelete = hermesSessionId;
+    const idToDelete = nastechSessionId;
     if (idToDelete) {
-      void window.hermesAPI.deleteSession(idToDelete);
-      void window.hermesAPI.clearStagedAttachments(idToDelete);
+      void window.nastechAPI.deleteSession(idToDelete);
+      void window.nastechAPI.clearStagedAttachments(idToDelete);
     }
     setMessages([]);
-    setHermesSessionId(null);
+    setNastechSessionId(null);
     setContextFolder(null);
     // Clearing the conversation reverts to the global default model — the
     // session-scoped pick belongs to the conversation being cleared (#688).
@@ -554,7 +554,7 @@ function Chat({
     setToolProgress(null);
     queueRef.current = [];
     setQueuedMessages([]);
-  }, [isLoading, runId, hermesSessionId, setMessages, modelConfig.reload]);
+  }, [isLoading, runId, nastechSessionId, setMessages, modelConfig.reload]);
 
   const localCommands = useLocalCommands({
     profile,
@@ -566,7 +566,7 @@ function Chat({
   });
 
   // Fired once per connection when the dashboard WebSocket transport can't
-  // connect (e.g. SSH tunnel → `hermes gateway`, which has no `/api/ws`, issue
+  // connect (e.g. SSH tunnel → `nastech gateway`, which has no `/api/ws`, issue
   // #667) and we fall back to legacy chat. A fixed toast id dedupes.
   const handleDashboardUnavailable = useCallback(() => {
     toast(t("chat.dashboardUnavailableFallback"), {
@@ -582,13 +582,13 @@ function Chat({
     connectionMode,
     enabled: dashboardChatEnabled,
     fallbackOnUnavailable: chatTransportPreference === "auto",
-    hermesSessionId,
+    nastechSessionId,
     messages,
     model: chatCurrentModel,
     modelBaseUrl: chatCurrentBaseUrl,
     profile,
     provider: chatCurrentProvider,
-    setHermesSessionId,
+    setNastechSessionId,
     setIsLoading,
     setMessages,
     setToolProgress,
@@ -656,8 +656,8 @@ function Chat({
       )
       .map(([alias]) => ({
         name: alias,
-        description: `Hermes Agent command /${alias}`,
-        category: "Hermes Agent",
+        description: `Nastech Agent command /${alias}`,
+        category: "Nastech Agent",
         source: "agent",
         target: "agent",
         allowWhileBusy: true,
@@ -717,7 +717,7 @@ function Chat({
   const actions = useChatActions({
     runId,
     profile,
-    hermesSessionId,
+    nastechSessionId,
     messages,
     isLoading,
     setIsLoading,
@@ -812,7 +812,7 @@ function Chat({
       setFolderPickerOpen(true);
       return;
     }
-    const path = await window.hermesAPI.selectFolder();
+    const path = await window.nastechAPI.selectFolder();
     if (path) setContextFolder(path);
   }, [remoteMode]);
 
@@ -1047,8 +1047,8 @@ function Chat({
         <ChatInput
           ref={chatInputRef}
           isLoading={isLoading}
-          hasSession={!!hermesSessionId}
-          sessionId={hermesSessionId}
+          hasSession={!!nastechSessionId}
+          sessionId={nastechSessionId}
           remoteMode={remoteMode}
           profile={profile}
           contextUsage={contextUsage}

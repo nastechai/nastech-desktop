@@ -128,8 +128,8 @@ Naming conventions:
   `scripts/drive-*.js`, and `scripts/verify-*.js` so the
   `no-require-imports` rule doesn't fire here.
 
-- **`page.evaluate(async () => window.hermesAPI.foo())` is your friend.**
-  The renderer's `hermesAPI` is exposed via contextBridge, so the
+- **`page.evaluate(async () => window.nastechAPI.foo())` is your friend.**
+  The renderer's `nastechAPI` is exposed via contextBridge, so the
   harness can call any IPC the UI can. This is often more reliable
   than driving clicks, especially for tests of main-process state.
 
@@ -150,7 +150,7 @@ Naming conventions:
 
 The patterns above came out of triaging the v0.5.1 bug reports
 ("Session continuation requires API key authentication", session
-proliferation, Edit Model dialog API-key bug, Nous Portal silent
+proliferation, Edit Model dialog API-key bug, Nastechai Portal silent
 misconfiguration). Each reproducible bug got a `repro-*.js` that
 flipped from 🔴 pre-fix to ✅ post-fix in under a minute — vs the
 multi-minute screenshot loop the same flow used to require.

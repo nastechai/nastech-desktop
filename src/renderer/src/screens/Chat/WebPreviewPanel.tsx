@@ -24,7 +24,7 @@ interface WebPreviewPanelProps {
 // Resizable panel bounds. Min keeps the toolbar usable; max leaves room for
 // the chat column. Width is persisted across sessions.
 const MIN_PANEL_WIDTH = 320;
-const WIDTH_STORAGE_KEY = "hermes:webPreviewWidth";
+const WIDTH_STORAGE_KEY = "nastech:webPreviewWidth";
 const maxPanelWidth = (): number =>
   Math.max(MIN_PANEL_WIDTH, window.innerWidth - 360);
 
@@ -43,12 +43,12 @@ interface ElectronWebviewElement extends HTMLElement {
 // Injected inspector script template
 const INSPECTOR_SCRIPT = `
 (function() {
-  if (window.__hermesCleanupInspector) {
-    window.__hermesCleanupInspector();
+  if (window.__nastechCleanupInspector) {
+    window.__nastechCleanupInspector();
   }
 
   const overlay = document.createElement('div');
-  overlay.id = '__hermes_inspector_overlay';
+  overlay.id = '__nastech_inspector_overlay';
   Object.assign(overlay.style, {
     position: 'fixed',
     pointerEvents: 'none',
@@ -62,7 +62,7 @@ const INSPECTOR_SCRIPT = `
   });
 
   const label = document.createElement('div');
-  label.id = '__hermes_inspector_label';
+  label.id = '__nastech_inspector_label';
   Object.assign(label.style, {
     position: 'fixed',
     pointerEvents: 'none',
@@ -108,7 +108,7 @@ const INSPECTOR_SCRIPT = `
       
       const classAttr = el.getAttribute('class');
       if (classAttr && typeof classAttr === 'string') {
-        const classes = classAttr.split(/\\s+/).filter(c => c && !c.startsWith('__hermes')).join('.');
+        const classes = classAttr.split(/\\s+/).filter(c => c && !c.startsWith('__nastech')).join('.');
         if (classes) labelText += '.' + classes;
       }
       
@@ -141,16 +141,16 @@ const INSPECTOR_SCRIPT = `
         className: hoveredElement.getAttribute('class') || '',
         outerHTML: hoveredElement.outerHTML
       };
-      console.log('__HERMES_INSPECT_RESULT__:' + JSON.stringify(payload));
+      console.log('__NASTECH_INSPECT_RESULT__:' + JSON.stringify(payload));
     } else {
-      console.log('__HERMES_INSPECT_CANCELLED__');
+      console.log('__NASTECH_INSPECT_CANCELLED__');
     }
     cleanup();
   }
 
   function onKeyDown(e) {
     if (e.key === 'Escape') {
-      console.log('__HERMES_INSPECT_CANCELLED__');
+      console.log('__NASTECH_INSPECT_CANCELLED__');
       cleanup();
     }
   }
@@ -160,19 +160,19 @@ const INSPECTOR_SCRIPT = `
     document.removeEventListener('click', onClick, true);
     document.removeEventListener('keydown', onKeyDown, true);
     
-    const currentOverlay = document.getElementById('__hermes_inspector_overlay');
-    const currentLabel = document.getElementById('__hermes_inspector_label');
+    const currentOverlay = document.getElementById('__nastech_inspector_overlay');
+    const currentLabel = document.getElementById('__nastech_inspector_label');
     if (currentOverlay && currentOverlay.parentNode) currentOverlay.parentNode.removeChild(currentOverlay);
     if (currentLabel && currentLabel.parentNode) currentLabel.parentNode.removeChild(currentLabel);
     
-    window.__hermesCleanupInspector = null;
+    window.__nastechCleanupInspector = null;
   }
 
   document.addEventListener('mousemove', onMouseMove, true);
   document.addEventListener('click', onClick, true);
   document.addEventListener('keydown', onKeyDown, true);
 
-  window.__hermesCleanupInspector = cleanup;
+  window.__nastechCleanupInspector = cleanup;
 })();
 `;
 
@@ -254,7 +254,7 @@ export const WebPreviewPanel = memo(function WebPreviewPanel({
     } else {
       webview
         .executeJavaScript(
-          "if (window.__hermesCleanupInspector) window.__hermesCleanupInspector();",
+          "if (window.__nastechCleanupInspector) window.__nastechCleanupInspector();",
         )
         .catch(() => {});
     }
@@ -327,9 +327,9 @@ export const WebPreviewPanel = memo(function WebPreviewPanel({
         line: number;
       };
       const message = ev.message || "";
-      if (message.startsWith("__HERMES_INSPECT_RESULT__:")) {
+      if (message.startsWith("__NASTECH_INSPECT_RESULT__:")) {
         if (!isInspectingRef.current) return;
-        const jsonStr = message.slice("__HERMES_INSPECT_RESULT__:".length);
+        const jsonStr = message.slice("__NASTECH_INSPECT_RESULT__:".length);
         try {
           const payload = JSON.parse(jsonStr);
           onInspectElement?.(payload);
@@ -339,7 +339,7 @@ export const WebPreviewPanel = memo(function WebPreviewPanel({
         setIsInspecting(false);
         return;
       }
-      if (message === "__HERMES_INSPECT_CANCELLED__") {
+      if (message === "__NASTECH_INSPECT_CANCELLED__") {
         if (!isInspectingRef.current) return;
         setIsInspecting(false);
         return;
@@ -388,7 +388,7 @@ export const WebPreviewPanel = memo(function WebPreviewPanel({
   };
 
   const handleOpenExternal = (): void => {
-    window.hermesAPI.openExternal(currentUrl);
+    window.nastechAPI.openExternal(currentUrl);
   };
 
   const handleAddressSubmit = (e: React.FormEvent): void => {

@@ -13,9 +13,9 @@ import {
   patchDashboardEmbeddedChatSource,
   patchDashboardModelLibrarySource,
   writeCompatFileAtomically,
-} from "../src/main/hermes-agent-compat";
+} from "../src/main/nastech-agent-compat";
 
-describe("Hermes Agent dashboard compatibility patcher", () => {
+describe("Nastech Agent dashboard compatibility patcher", () => {
   it("leaves already-compatible embedded chat defaults unchanged", () => {
     const source = `
 async def start_server(
@@ -80,7 +80,7 @@ async def start_server(
     expect(result.source).toBe(source);
   });
 
-  it("installs the Hermes One configured model library endpoint when model REST exists", () => {
+  it("installs the Nastech One configured model library endpoint when model REST exists", () => {
     const source = `
 @app.post("/api/model/set")
 async def set_model_assignment(body):
@@ -93,7 +93,7 @@ mount_spa(app)
 
     expect(result.compatible).toBe(true);
     expect(result.changed).toBe(true);
-    expect(result.source).toContain("HERMES_ONE_MODEL_LIBRARY_COMPAT_V1");
+    expect(result.source).toContain("NASTECH_ONE_MODEL_LIBRARY_COMPAT_V1");
     expect(result.source).toContain('@app.get("/api/model/library")');
     expect(result.source).toContain('@app.post("/api/model/library")');
     expect(result.source).toContain(
@@ -132,11 +132,11 @@ async def set_model_assignment(body):
 
 mount_spa(app)
 
-# --- HERMES_ONE_MODEL_LIBRARY_COMPAT_V1 -------------------------------------
+# --- NASTECH_ONE_MODEL_LIBRARY_COMPAT_V1 -------------------------------------
 @app.get("/api/model/library")
-def hermes_one_get_model_library():
+def nastech_one_get_model_library():
     return {"models": []}
-# --- /HERMES_ONE_MODEL_LIBRARY_COMPAT_V1 ------------------------------------
+# --- /NASTECH_ONE_MODEL_LIBRARY_COMPAT_V1 ------------------------------------
 `;
 
     const result = patchDashboardModelLibrarySource(source);
@@ -169,11 +169,11 @@ mount_spa(app)
     expect(result.compatible).toBe(true);
     expect(result.changed).toBe(true);
     expect(result.source).toContain("embedded_chat: bool = True");
-    expect(result.source).toContain("HERMES_ONE_MODEL_LIBRARY_COMPAT_V1");
+    expect(result.source).toContain("NASTECH_ONE_MODEL_LIBRARY_COMPAT_V1");
   });
 
   it("writes patched local source through a temp file and keeps a first-run backup", () => {
-    const dir = mkdtempSync(join(tmpdir(), "hermes-compat-"));
+    const dir = mkdtempSync(join(tmpdir(), "nastech-compat-"));
     try {
       const target = join(dir, "web_server.py");
       writeFileSync(target, "original", "utf-8");
@@ -183,7 +183,7 @@ mount_spa(app)
       expect(readFileSync(target, "utf-8")).toBe("patched");
       expect(readFileSync(`${target}.orig`, "utf-8")).toBe("original");
       expect(
-        readdirSync(dir).filter((name) => name.includes(".hermes-one-")),
+        readdirSync(dir).filter((name) => name.includes(".nastech-one-")),
       ).toEqual([]);
 
       writeCompatFileAtomically(target, "patched-again");

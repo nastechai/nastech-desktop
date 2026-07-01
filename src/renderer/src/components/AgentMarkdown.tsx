@@ -84,7 +84,7 @@ function CodeBlock({
   }, [highlighterReady]);
 
   function handleCopy(): void {
-    void window.hermesAPI.copyToClipboard(code);
+    void window.nastechAPI.copyToClipboard(code);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
@@ -194,7 +194,7 @@ const AgentMarkdown = memo(function AgentMarkdown({
               } catch {
                 return;
               }
-              window.hermesAPI.openExternal(href);
+              window.nastechAPI.openExternal(href);
             }}
           >
             {children}

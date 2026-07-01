@@ -1,5 +1,5 @@
 export default {
-  appName: "Hermes One",
+  appName: "Nastech One",
   continue: "Continue",
   cancel: "Cancel",
   retry: "Retry",

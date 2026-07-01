@@ -69,7 +69,7 @@ export function getSecret(key: string, profile?: string): string | null {
  * gives list(). `getSecret()` is the resolution entry point the consumer-wiring
  * layer calls PER KEY at gateway-spawn time; without a floor, a caller resolving
  * many keys (or a buggy/compromised one looping a single key) would spawn the
- * helper once PER call — each a SYNCHRONOUS `/bin/sh -c` of up to 3s on the
+ * helper once PER call — each a SYNCHRONASTECHAI`/bin/sh -c` of up to 3s on the
  * Electron main process — wedging the UI. providerListSafe already closes this
  * for the enumeration path; this closes it for the single-key path the wiring
  * PR introduces.
@@ -146,7 +146,7 @@ export function resolvedSecrets(profile?: string): Record<string, string> {
  * polls, "Refresh from vault") and `invalidate-secrets-cache` is a
  * renderer-callable IPC with no throttle — without a floor here, a
  * compromised or buggy renderer could spam helper executions, each a
- * SYNCHRONOUS spawn of up to 3s on the Electron main process (UI wedge).
+ * SYNCHRONASTECHAIspawn of up to 3s on the Electron main process (UI wedge).
  * The cache bounds helper spawns to at most one per TTL window per profile
  * regardless of renderer behavior. Explicit invalidation (vault rotation)
  * clears it via invalidateProviderListCache(), so a "Refresh from vault"
@@ -217,7 +217,7 @@ export function providerListSafe(profile?: string): Record<string, string> {
       // MIN_SPAWN_INTERVAL_MS (~1s) after an explicit refresh. This is the
       // same "stale beats wedged" tradeoff that protects the Electron main
       // process from invalidate+poll spawn-floods (S1): a sub-second deletion
-      // lag is preferred over an unbounded synchronous re-spawn. Rotation is
+      // lag is preferred over an unbounded synchronastechaire-spawn. Rotation is
       // unaffected (the old value still authenticates briefly); only hard
       // deletion has the narrow visibility window.
       if (fresh || !spawnAllowed) return hit.data;

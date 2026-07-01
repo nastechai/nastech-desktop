@@ -39,7 +39,7 @@ afterEach(async () => {
 describe("remote dashboard models", () => {
   it("reads configured rows from /api/model/library", async () => {
     const { url } = await startServer((req, res) => {
-      expect(req.headers["x-hermes-session-token"]).toBe("token");
+      expect(req.headers["x-nastech-session-token"]).toBe("token");
       expect(req.url).toBe("/api/model/library");
       res.setHeader("Content-Type", "application/json");
       res.end(
@@ -78,7 +78,7 @@ describe("remote dashboard models", () => {
 
   it("falls back to a configured-only /api/model/options view for older remotes", async () => {
     const { url } = await startServer((req, res) => {
-      expect(req.headers["x-hermes-session-token"]).toBe("token");
+      expect(req.headers["x-nastech-session-token"]).toBe("token");
       if (req.url === "/api/model/library") {
         res.statusCode = 404;
         res.end("missing");
@@ -92,10 +92,10 @@ describe("remote dashboard models", () => {
           model: "deepseek-v4-pro",
           providers: [
             {
-              slug: "nous",
-              name: "Nous Portal",
+              slug: "nastechai",
+              name: "Nastechai Portal",
               authenticated: true,
-              models: Array.from({ length: 26 }, (_, i) => `nous-${i}`),
+              models: Array.from({ length: 26 }, (_, i) => `nastechai-${i}`),
               total_models: 26,
             },
             {
@@ -124,7 +124,7 @@ describe("remote dashboard models", () => {
       "custom/deepseek-v4-pro",
       "my-endpoint/local-model",
     ]);
-    expect(models.some((model) => model.provider === "nous")).toBe(false);
+    expect(models.some((model) => model.provider === "nastechai")).toBe(false);
     expect(models.some((model) => model.provider === "openai-codex")).toBe(
       false,
     );
@@ -299,7 +299,7 @@ describe("remote dashboard models", () => {
 
   it("preserves the active custom model base URL from the remote library", async () => {
     const { url } = await startServer((req, res) => {
-      expect(req.headers["x-hermes-session-token"]).toBe("token");
+      expect(req.headers["x-nastech-session-token"]).toBe("token");
       if (req.url === "/api/model/library") {
         res.setHeader("Content-Type", "application/json");
         res.end(

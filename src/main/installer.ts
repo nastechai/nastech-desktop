@@ -24,35 +24,35 @@ import { HIDDEN_SUBPROCESS_OPTIONS } from "./process-options";
 
 const IS_WINDOWS = process.platform === "win32";
 
-const HERMES_DESKTOP_USER_DATA_DIR =
-  process.env.HERMES_DESKTOP_USER_DATA_DIR?.trim();
-if (HERMES_DESKTOP_USER_DATA_DIR) {
+const NASTECH_DESKTOP_USER_DATA_DIR =
+  process.env.NASTECH_DESKTOP_USER_DATA_DIR?.trim();
+if (NASTECH_DESKTOP_USER_DATA_DIR) {
   try {
-    app.setPath("userData", HERMES_DESKTOP_USER_DATA_DIR);
+    app.setPath("userData", NASTECH_DESKTOP_USER_DATA_DIR);
   } catch {
     /* best effort: Electron may reject late path changes in tests */
   }
 }
 
-// Resolve the Hermes data directory. Precedence:
-//   1. HERMES_HOME env var if set (install.ps1 sets it User-scope on
+// Resolve the Nastech data directory. Precedence:
+//   1. NASTECH_HOME env var if set (install.ps1 sets it User-scope on
 //      Windows; users may also override manually for WSL/custom setups).
 //   2. On Windows, probe both candidates and pick whichever already has
-//      data. install.ps1's default is %LOCALAPPDATA%\hermes, but some
-//      setups put data at ~/.hermes (e.g. a junction into WSL, or a
-//      custom -HermesHome flag on install). Without probing we'd silently
+//      data. install.ps1's default is %LOCALAPPDATA%\nastech, but some
+//      setups put data at ~/.nastech (e.g. a junction into WSL, or a
+//      custom -NastechHome flag on install). Without probing we'd silently
 //      switch directories on users who had it working before.
-//   3. Fresh install fallback: %LOCALAPPDATA%\hermes on Windows (matches
-//      install.ps1's default), ~/.hermes elsewhere.
+//   3. Fresh install fallback: %LOCALAPPDATA%\nastech on Windows (matches
+//      install.ps1's default), ~/.nastech elsewhere.
 //
 // Motivating bug: Electron launched from the Start Menu doesn't always
-// inherit shell-set env vars, so relying on HERMES_HOME alone left
-// Windows users staring at an empty ~/.hermes while their real data
-// sat in %LOCALAPPDATA%\hermes.
-function looksLikeHermesHome(dir: string): boolean {
+// inherit shell-set env vars, so relying on NASTECH_HOME alone left
+// Windows users staring at an empty ~/.nastech while their real data
+// sat in %LOCALAPPDATA%\nastech.
+function looksLikeNastechHome(dir: string): boolean {
   if (!existsSync(dir)) return false;
   return (
-    existsSync(join(dir, "hermes-agent")) ||
+    existsSync(join(dir, "nastech-agent")) ||
     existsSync(join(dir, "gateway.pid")) ||
     existsSync(join(dir, "config.yaml")) ||
     existsSync(join(dir, "active_profile")) ||
@@ -60,45 +60,45 @@ function looksLikeHermesHome(dir: string): boolean {
   );
 }
 
-function defaultHermesHome(): string {
-  const homeDot = join(homedir(), ".hermes");
+function defaultNastechHome(): string {
+  const homeDot = join(homedir(), ".nastech");
   if (!IS_WINDOWS) return homeDot;
 
   const localApp = process.env.LOCALAPPDATA
-    ? join(process.env.LOCALAPPDATA, "hermes")
+    ? join(process.env.LOCALAPPDATA, "nastech")
     : null;
 
-  // Prefer whichever location already has hermes data.
-  if (localApp && looksLikeHermesHome(localApp)) return localApp;
-  if (looksLikeHermesHome(homeDot)) return homeDot;
+  // Prefer whichever location already has nastech data.
+  if (localApp && looksLikeNastechHome(localApp)) return localApp;
+  if (looksLikeNastechHome(homeDot)) return homeDot;
 
   // Neither populated yet — fall back to install.ps1's default so a
   // fresh install lines up with where the installer will write.
   return localApp ?? homeDot;
 }
 
-// A Hermes home the user explicitly pointed the app at via the "use an
+// A Nastech home the user explicitly pointed the app at via the "use an
 // existing installation" flow (issue #272). Persisted in the desktop's own
-// userData dir — outside any Hermes home — so it can be read here, before
-// HERMES_HOME is resolved. Strictly additive: with no override file the
+// userData dir — outside any Nastech home — so it can be read here, before
+// NASTECH_HOME is resolved. Strictly additive: with no override file the
 // behaviour is identical to before.
-function hermesHomeOverrideFile(): string {
+function nastechHomeOverrideFile(): string {
   // `app` is undefined outside an Electron runtime (e.g. unit tests) —
   // optional-chain it so module load degrades to "no override" instead of
   // throwing.
   const userData = app?.getPath?.("userData");
-  return userData ? join(userData, "hermes-home.json") : "";
+  return userData ? join(userData, "nastech-home.json") : "";
 }
 
-function readHermesHomeOverride(): string {
+function readNastechHomeOverride(): string {
   try {
-    const file = hermesHomeOverrideFile();
+    const file = nastechHomeOverrideFile();
     if (!file || !existsSync(file)) return "";
     const parsed = JSON.parse(readFileSync(file, "utf-8")) as {
-      hermesHome?: unknown;
+      nastechHome?: unknown;
     };
     const p =
-      typeof parsed.hermesHome === "string" ? parsed.hermesHome.trim() : "";
+      typeof parsed.nastechHome === "string" ? parsed.nastechHome.trim() : "";
     // Ignore a stale override whose directory no longer exists.
     return p && existsSync(p) ? p : "";
   } catch {
@@ -106,10 +106,10 @@ function readHermesHomeOverride(): string {
   }
 }
 
-/** Persist (when `home` is set) or clear (when "") the Hermes home override. */
-export function setHermesHomeOverride(home: string): void {
+/** Persist (when `home` is set) or clear (when "") the Nastech home override. */
+export function setNastechHomeOverride(home: string): void {
   try {
-    const file = hermesHomeOverrideFile();
+    const file = nastechHomeOverrideFile();
     if (!file) return;
     if (!home.trim()) {
       if (existsSync(file)) unlinkSync(file);
@@ -117,7 +117,7 @@ export function setHermesHomeOverride(home: string): void {
     }
     writeFileSync(
       file,
-      JSON.stringify({ hermesHome: home.trim() }, null, 2),
+      JSON.stringify({ nastechHome: home.trim() }, null, 2),
       "utf-8",
     );
   } catch {
@@ -125,12 +125,12 @@ export function setHermesHomeOverride(home: string): void {
   }
 }
 
-export const HERMES_HOME =
-  process.env.HERMES_HOME?.trim() ||
-  readHermesHomeOverride() ||
-  defaultHermesHome();
-export const HERMES_REPO = join(HERMES_HOME, "hermes-agent");
-export const HERMES_VENV = join(HERMES_REPO, "venv");
+export const NASTECH_HOME =
+  process.env.NASTECH_HOME?.trim() ||
+  readNastechHomeOverride() ||
+  defaultNastechHome();
+export const NASTECH_REPO = join(NASTECH_HOME, "nastech-agent");
+export const NASTECH_VENV = join(NASTECH_REPO, "venv");
 // On Windows, use `pythonw.exe` (the GUI-subsystem interpreter that ships in
 // every venv) instead of `python.exe` so that subprocess spawns don't flash
 // a blank console window before `windowsHide: true` / CREATE_NO_WINDOW takes
@@ -142,42 +142,42 @@ export const HERMES_VENV = join(HERMES_REPO, "venv");
 // for it regardless of creation flags. It's a bit-identical interpreter
 // otherwise — same modules, same stdout/stderr behaviour over piped stdio
 // (which is what every call site here uses).
-export const HERMES_PYTHON = IS_WINDOWS
-  ? join(HERMES_VENV, "Scripts", "pythonw.exe")
-  : join(HERMES_VENV, "bin", "python");
-export const HERMES_SCRIPT = IS_WINDOWS
-  ? join(HERMES_VENV, "Scripts", "hermes.exe")
-  : join(HERMES_REPO, "hermes");
-export const HERMES_ENV_FILE = join(HERMES_HOME, ".env");
-export const HERMES_CONFIG_FILE = join(HERMES_HOME, "config.yaml");
-export const HERMES_AUTH_FILE = join(HERMES_HOME, "auth.json");
+export const NASTECH_PYTHON = IS_WINDOWS
+  ? join(NASTECH_VENV, "Scripts", "pythonw.exe")
+  : join(NASTECH_VENV, "bin", "python");
+export const NASTECH_SCRIPT = IS_WINDOWS
+  ? join(NASTECH_VENV, "Scripts", "nastech.exe")
+  : join(NASTECH_REPO, "nastech");
+export const NASTECH_ENV_FILE = join(NASTECH_HOME, ".env");
+export const NASTECH_CONFIG_FILE = join(NASTECH_HOME, "config.yaml");
+export const NASTECH_AUTH_FILE = join(NASTECH_HOME, "auth.json");
 
-/** The Python + hermes-script paths for a Hermes install rooted at `home`,
+/** The Python + nastech-script paths for a Nastech install rooted at `home`,
  *  in the layout the desktop's own installer produces. */
 function installBinariesFor(home: string): { python: string; script: string } {
-  const repo = join(home, "hermes-agent");
+  const repo = join(home, "nastech-agent");
   const venv = join(repo, "venv");
   return IS_WINDOWS
     ? {
         python: join(venv, "Scripts", "python.exe"),
-        script: join(venv, "Scripts", "hermes.exe"),
+        script: join(venv, "Scripts", "nastech.exe"),
       }
-    : { python: join(venv, "bin", "python"), script: join(repo, "hermes") };
+    : { python: join(venv, "bin", "python"), script: join(repo, "nastech") };
 }
 
-export function hermesCliArgs(args: string[] = []): string[] {
+export function nastechCliArgs(args: string[] = []): string[] {
   if (process.platform === "win32") {
-    return ["-m", "hermes_cli.main", ...args];
+    return ["-m", "nastech_cli.main", ...args];
   }
-  return [HERMES_SCRIPT, ...args];
+  return [NASTECH_SCRIPT, ...args];
 }
 
-function canInvokeHermesCli(): boolean {
-  if (!existsSync(HERMES_PYTHON)) return false;
+function canInvokeNastechCli(): boolean {
+  if (!existsSync(NASTECH_PYTHON)) return false;
   if (IS_WINDOWS) {
-    return existsSync(join(HERMES_REPO, "hermes_cli", "main.py"));
+    return existsSync(join(NASTECH_REPO, "nastech_cli", "main.py"));
   }
-  return existsSync(HERMES_SCRIPT);
+  return existsSync(NASTECH_SCRIPT);
 }
 
 export interface InstallStatus {
@@ -201,13 +201,13 @@ export function getEnhancedPath(): string {
   const extra = (
     IS_WINDOWS
       ? [
-          // Bundled by install.ps1 inside HERMES_HOME — these matter when the
+          // Bundled by install.ps1 inside NASTECH_HOME — these matter when the
           // user's system PATH doesn't include git or node yet.
-          join(HERMES_HOME, "git", "bin"),
-          join(HERMES_HOME, "git", "cmd"),
-          join(HERMES_HOME, "git", "usr", "bin"),
-          join(HERMES_HOME, "node"),
-          join(HERMES_VENV, "Scripts"),
+          join(NASTECH_HOME, "git", "bin"),
+          join(NASTECH_HOME, "git", "cmd"),
+          join(NASTECH_HOME, "git", "usr", "bin"),
+          join(NASTECH_HOME, "node"),
+          join(NASTECH_VENV, "Scripts"),
           // Common user/system installs used when Claw3D setup runs before or
           // outside the bundled installer.
           process.env.NVM_SYMLINK,
@@ -231,7 +231,7 @@ export function getEnhancedPath(): string {
       : [
           join(home, ".local", "bin"),
           join(home, ".cargo", "bin"),
-          join(HERMES_VENV, "bin"),
+          join(NASTECH_VENV, "bin"),
           // Node version manager shim directories
           join(home, ".volta", "bin"),
           join(home, ".asdf", "shims"),
@@ -278,21 +278,21 @@ function resolveNvmBin(home: string): string[] {
 
 function activeEnvFile(profile: string): string {
   return profile === "default"
-    ? HERMES_ENV_FILE
-    : join(HERMES_HOME, "profiles", profile, ".env");
+    ? NASTECH_ENV_FILE
+    : join(NASTECH_HOME, "profiles", profile, ".env");
 }
 
 function activeAuthFile(profile: string): string {
   return profile === "default"
-    ? HERMES_AUTH_FILE
-    : join(HERMES_HOME, "profiles", profile, "auth.json");
+    ? NASTECH_AUTH_FILE
+    : join(NASTECH_HOME, "profiles", profile, "auth.json");
 }
 
 // Canonical env-var name per known model provider. Keys here are values
 // the user might see in `model.provider` in config.yaml; values are the
 // env vars the gateway expects to read from .env. Names that don't
-// appear here either don't need a key (local providers, nous) or have
-// OAuth-style credentials (covered separately via hasHermesAuthCredential).
+// appear here either don't need a key (local providers, nastechai) or have
+// OAuth-style credentials (covered separately via hasNastechAuthCredential).
 //
 // Used by the install-gate check below. Previously that check
 // hard-coded only OPENROUTER_API_KEY / ANTHROPIC_API_KEY / OPENAI_API_KEY,
@@ -321,19 +321,19 @@ const PROVIDER_ENV_KEYS: Record<string, string> = {
   glm: "GLM_API_KEY",
   kimi: "KIMI_API_KEY",
   nvidia: "NVIDIA_API_KEY",
-  // Nous Portal supports BOTH OAuth (`nous` variant) AND API key
-  // (`nous-api` variant). Register the env var name under both ids so
+  // Nastechai Portal supports BOTH OAuth (`nastechai` variant) AND API key
+  // (`nastechai-api` variant). Register the env var name under both ids so
   // the install-gate + pre-send validation + config-health audit can
   // detect a missing key — whichever id the user's profile happens to
   // be configured under. The OAuth case is handled separately by
   // checking auth.json via hasOAuthCredentials() (config.ts).
-  nous: "NOUS_API_KEY",
-  "nous-api": "NOUS_API_KEY",
+  nastechai: "NASTECHAIAPI_KEY",
+  "nastechai-api": "NASTECHAIAPI_KEY",
   xiaomi: "XIAOMI_API_KEY",
 };
 
 // When provider is "custom" or "auto", the desktop's setup flow falls
-// back to recognizing the endpoint by base URL. Same patterns hermes.ts
+// back to recognizing the endpoint by base URL. Same patterns nastech.ts
 // uses for runtime header injection.
 const URL_TO_ENV_KEY: Array<[RegExp, string]> = [
   [/openrouter\.ai/i, "OPENROUTER_API_KEY"],
@@ -414,7 +414,7 @@ export type InstallTargetState = "fresh" | "update" | "replace";
 
 export interface InstallTargetInfo {
   /** Where the desktop will install — shown to the user before they commit. */
-  hermesHome: string;
+  nastechHome: string;
   repoPath: string;
   /** What the installer will do to `repoPath`:
    *  - `fresh`   — nothing is there; a clean install.
@@ -436,20 +436,20 @@ export function classifyInstallTarget(
 
 /** Inspect the install target so the renderer can warn before installing. */
 export function inspectInstallTarget(): InstallTargetInfo {
-  const repoExists = existsSync(HERMES_REPO);
-  const repoIsGitRepo = repoExists && existsSync(join(HERMES_REPO, ".git"));
+  const repoExists = existsSync(NASTECH_REPO);
+  const repoIsGitRepo = repoExists && existsSync(join(NASTECH_REPO, ".git"));
   return {
-    hermesHome: HERMES_HOME,
-    repoPath: HERMES_REPO,
+    nastechHome: NASTECH_HOME,
+    repoPath: NASTECH_REPO,
     state: classifyInstallTarget(repoExists, repoIsGitRepo),
   };
 }
 
-/** True when `dir` is a Hermes home the desktop can drive as-is — it must
- *  contain a `hermes-agent` install with the venv binaries in the layout the
+/** True when `dir` is a Nastech home the desktop can drive as-is — it must
+ *  contain a `nastech-agent` install with the venv binaries in the layout the
  *  desktop expects. A hand-rolled install with a different layout fails here
  *  rather than being silently adopted into a broken state (issue #272). */
-export function validateHermesHome(dir: string): boolean {
+export function validateNastechHome(dir: string): boolean {
   const home = dir?.trim();
   if (!home || !existsSync(home)) return false;
   const { python, script } = installBinariesFor(home);
@@ -475,7 +475,7 @@ export function checkInstallStatus(): InstallStatus {
   // `python --version` check used to run here adds 1–10s of cold-start
   // latency, so it now lives in `verifyInstall()` and is invoked lazily
   // by the renderer after the main UI is mounted.
-  const installed = existsSync(HERMES_PYTHON) && existsSync(HERMES_SCRIPT);
+  const installed = existsSync(NASTECH_PYTHON) && existsSync(NASTECH_SCRIPT);
   const envFile = activeEnvFile(activeProfile);
   const authFile = activeAuthFile(activeProfile);
   const configured = existsSync(envFile) || existsSync(authFile);
@@ -483,7 +483,7 @@ export function checkInstallStatus(): InstallStatus {
   const verified = installed;
 
   // Local/custom providers don't need an API key. OAuth-backed providers
-  // (including credential-pool entries) can be configured through Hermes
+  // (including credential-pool entries) can be configured through Nastech
   // auth.json instead of .env, so check those before falling back to keys.
   let mc: { provider: string; model: string; baseUrl: string } | null = null;
   try {
@@ -519,21 +519,21 @@ let _verifyCache: { ok: boolean; ts: number } | null = null;
 const VERIFY_TTL_MS = 5 * 60 * 1000;
 
 export async function verifyInstall(): Promise<boolean> {
-  if (!canInvokeHermesCli()) return false;
+  if (!canInvokeNastechCli()) return false;
   if (_verifyCache && Date.now() - _verifyCache.ts < VERIFY_TTL_MS) {
     return _verifyCache.ok;
   }
   return new Promise((resolve) => {
     execFile(
-      HERMES_PYTHON,
-      hermesCliArgs(["--version"]),
+      NASTECH_PYTHON,
+      nastechCliArgs(["--version"]),
       {
-        cwd: HERMES_REPO,
+        cwd: NASTECH_REPO,
         env: {
           ...process.env,
           PATH: getEnhancedPath(),
           HOME: homedir(),
-          HERMES_HOME,
+          NASTECH_HOME,
         },
         timeout: 15000,
         ...HIDDEN_SUBPROCESS_OPTIONS,
@@ -551,9 +551,9 @@ export async function verifyInstall(): Promise<boolean> {
 let _cachedVersion: string | null = null;
 let _versionFetching = false;
 
-export async function getHermesVersion(): Promise<string | null> {
+export async function getNastechVersion(): Promise<string | null> {
   if (_cachedVersion !== null) return _cachedVersion;
-  if (!canInvokeHermesCli()) return null;
+  if (!canInvokeNastechCli()) return null;
   if (_versionFetching) {
     // Wait for the in-flight fetch but cap the wait. The execFile below
     // has a 15s timeout and its callback unconditionally clears
@@ -577,15 +577,15 @@ export async function getHermesVersion(): Promise<string | null> {
   _versionFetching = true;
   return new Promise((resolve) => {
     execFile(
-      HERMES_PYTHON,
-      hermesCliArgs(["--version"]),
+      NASTECH_PYTHON,
+      nastechCliArgs(["--version"]),
       {
-        cwd: HERMES_REPO,
+        cwd: NASTECH_REPO,
         env: {
           ...process.env,
           PATH: getEnhancedPath(),
           HOME: homedir(),
-          HERMES_HOME,
+          NASTECH_HOME,
         },
         timeout: 15000,
         ...HIDDEN_SUBPROCESS_OPTIONS,
@@ -607,18 +607,18 @@ export function clearVersionCache(): void {
   _cachedVersion = null;
 }
 
-export function runHermesDoctor(): string {
-  if (!canInvokeHermesCli()) {
-    return "Hermes is not installed.";
+export function runNastechDoctor(): string {
+  if (!canInvokeNastechCli()) {
+    return "Nastech is not installed.";
   }
   try {
-    const output = execFileSync(HERMES_PYTHON, hermesCliArgs(["doctor"]), {
-      cwd: HERMES_REPO,
+    const output = execFileSync(NASTECH_PYTHON, nastechCliArgs(["doctor"]), {
+      cwd: NASTECH_REPO,
       env: {
         ...process.env,
         PATH: getEnhancedPath(),
         HOME: homedir(),
-        HERMES_HOME,
+        NASTECH_HOME,
       },
       stdio: ["ignore", "pipe", "pipe"],
       timeout: 30000,
@@ -633,7 +633,7 @@ export function runHermesDoctor(): string {
 
 const OPENCLAW_DIR_NAMES = [".openclaw", ".clawdbot", ".moldbot"];
 
-// hermes-desktop itself creates ~/.openclaw/claw3d/ as a stub when preparing
+// nastech-desktop itself creates ~/.openclaw/claw3d/ as a stub when preparing
 // Claw3D settings (see claw3d.ts:writeClaw3dSettings), so a bare `existsSync`
 // check would surface that empty stub as a "real" OpenClaw install and
 // prompt the user to migrate from themselves. Require at least one regular
@@ -671,8 +671,8 @@ export function checkOpenClawExists(home: string = homedir()): {
 export async function runClawMigrate(
   onProgress: (progress: InstallProgress) => void,
 ): Promise<void> {
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
-    throw new Error("Hermes is not installed.");
+  if (!existsSync(NASTECH_PYTHON) || !existsSync(NASTECH_SCRIPT)) {
+    throw new Error("Nastech is not installed.");
   }
 
   const openclaw = checkOpenClawExists();
@@ -695,15 +695,15 @@ export async function runClawMigrate(
   emit(`Migrating from ${openclaw.path}...\n`);
 
   return new Promise((resolve, reject) => {
-    const args = hermesCliArgs(["claw", "migrate", "--preset", "full"]);
+    const args = nastechCliArgs(["claw", "migrate", "--preset", "full"]);
 
-    const proc = spawn(HERMES_PYTHON, args, {
-      cwd: HERMES_REPO,
+    const proc = spawn(NASTECH_PYTHON, args, {
+      cwd: NASTECH_REPO,
       env: {
         ...process.env,
         PATH: getEnhancedPath(),
         HOME: homedir(),
-        HERMES_HOME,
+        NASTECH_HOME,
         TERM: "dumb",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -733,11 +733,11 @@ export async function runClawMigrate(
   });
 }
 
-export async function runHermesUpdate(
+export async function runNastechUpdate(
   onProgress: (progress: InstallProgress) => void,
 ): Promise<void> {
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
-    throw new Error("Hermes is not installed. Please install it first.");
+  if (!existsSync(NASTECH_PYTHON) || !existsSync(NASTECH_SCRIPT)) {
+    throw new Error("Nastech is not installed. Please install it first.");
   }
 
   let log = "";
@@ -746,22 +746,22 @@ export async function runHermesUpdate(
     onProgress({
       step: 1,
       totalSteps: 1,
-      title: "Updating Hermes Agent",
+      title: "Updating Nastech Agent",
       detail: text.trim().slice(0, 120),
       log,
     });
   }
 
-  emit("Running hermes update...\n");
+  emit("Running nastech update...\n");
 
   return new Promise((resolve, reject) => {
-    const proc = spawn(HERMES_PYTHON, hermesCliArgs(["update"]), {
-      cwd: HERMES_REPO,
+    const proc = spawn(NASTECH_PYTHON, nastechCliArgs(["update"]), {
+      cwd: NASTECH_REPO,
       env: {
         ...process.env,
         PATH: getEnhancedPath(),
         HOME: homedir(),
-        HERMES_HOME,
+        NASTECH_HOME,
         TERM: "dumb",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -825,9 +825,9 @@ const STAGE_MARKERS: { pattern: RegExp; step: number; title: string }[] = [
   },
   {
     pattern:
-      /Cloning|cloning|Updating.*repository|Repository|Installing to .*hermes-agent|Downloading PortableGit/i,
+      /Cloning|cloning|Updating.*repository|Repository|Installing to .*nastech-agent|Downloading PortableGit/i,
     step: 4,
-    title: "Downloading Hermes Agent",
+    title: "Downloading Nastech Agent",
   },
   {
     pattern: /Creating virtual|virtual environment|uv venv|\bvenv\b/i,
@@ -846,7 +846,7 @@ const STAGE_MARKERS: { pattern: RegExp; step: number; title: string }[] = [
     // used to match here and pinned the progress bar at 100% while Playwright
     // and TUI deps were still running — see issue #104.
     pattern:
-      /Installation complete|hermes command ready|Configuration directory ready|Hermes (installation )?(finished|is ready)/i,
+      /Installation complete|nastech command ready|Configuration directory ready|Nastech (installation )?(finished|is ready)/i,
     step: 7,
     title: "Finishing setup",
   },
@@ -882,7 +882,7 @@ export async function runInstall(
     });
   }
 
-  emit("Running official Hermes install script...\n");
+  emit("Running official Nastech install script...\n");
 
   if (IS_WINDOWS) {
     return runInstallWindows(emit);
@@ -929,7 +929,7 @@ export async function runInstall(
       const shellProfile = getShellProfile(home);
       const installCmd = [
         shellProfile ? `source "${shellProfile}" 2>/dev/null;` : "",
-        "curl -fsSL https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh | bash -s -- --skip-setup",
+        "curl -fsSL https://raw.githubusercontent.com/NastechaiResearch/nastech-agent/main/scripts/install.sh | bash -s -- --skip-setup",
       ].join(" ");
 
       const basePath = getEnhancedPath();
@@ -961,10 +961,10 @@ export async function runInstall(
         } else {
           // The install script can exit non-zero due to benign issues
           // (e.g. git stash pop failure on already-clean repo).
-          // If Hermes is actually installed and working, treat as success.
-          if (existsSync(HERMES_PYTHON) && existsSync(HERMES_SCRIPT)) {
+          // If Nastech is actually installed and working, treat as success.
+          if (existsSync(NASTECH_PYTHON) && existsSync(NASTECH_SCRIPT)) {
             emit(
-              "\nInstall script exited with warnings, but Hermes is installed successfully.\n",
+              "\nInstall script exited with warnings, but Nastech is installed successfully.\n",
             );
             resolve();
           } else {
@@ -1013,29 +1013,29 @@ function resolvePowerShellExe(): string {
 
 async function runInstallWindows(emit: (t: string) => void): Promise<void> {
   // We can't `irm | iex` and pass parameters, and we want to override the
-  // upstream defaults (which install to %LOCALAPPDATA%\hermes) so the
-  // desktop app's HERMES_HOME == ~\.hermes convention keeps working.
+  // upstream defaults (which install to %LOCALAPPDATA%\nastech) so the
+  // desktop app's NASTECH_HOME == ~\.nastech convention keeps working.
   // Strategy: write a small wrapper .ps1 to %TEMP%, run it with -File.
   const home = homedir();
-  const hermesHome = HERMES_HOME;
-  const installDir = HERMES_REPO;
+  const nastechHome = NASTECH_HOME;
+  const installDir = NASTECH_REPO;
 
   const wrapperPath = join(
     tmpdir(),
-    `hermes-install-${randomBytes(6).toString("hex")}.ps1`,
+    `nastech-install-${randomBytes(6).toString("hex")}.ps1`,
   );
 
   // The wrapper downloads install.ps1 to a sibling temp file and invokes it
   // with our parameters. This sidesteps the `iex`-can't-pass-args limitation.
   const wrapperScript = [
     "$ErrorActionPreference = 'Stop'",
-    `$hermesHome = ${psQuote(hermesHome)}`,
+    `$nastechHome = ${psQuote(nastechHome)}`,
     `$installDir = ${psQuote(installDir)}`,
     // Force TLS 1.2 for older Windows PowerShell 5.1 hosts that still default
     // to TLS 1.0 — github raw refuses TLS < 1.2.
     "try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}",
-    "$url = 'https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.ps1'",
-    `$installer = Join-Path $env:TEMP ("hermes-install-script-" + [guid]::NewGuid().ToString() + ".ps1")`,
+    "$url = 'https://raw.githubusercontent.com/NastechaiResearch/nastech-agent/main/scripts/install.ps1'",
+    `$installer = Join-Path $env:TEMP ("nastech-install-script-" + [guid]::NewGuid().ToString() + ".ps1")`,
     // Windows PowerShell 5.1 parses BOM-less files as the legacy ANSI codepage,
     // which mangles the non-ASCII glyphs in install.ps1 and produces parse
     // errors (see issue #149). Re-save with a UTF-8 BOM so PS 5.1 reads it as
@@ -1046,14 +1046,14 @@ async function runInstallWindows(emit: (t: string) => void): Promise<void> {
     "[System.IO.File]::WriteAllText($installer, $text, (New-Object System.Text.UTF8Encoding $true))",
     "$exit = 1",
     "try {",
-    "  & $installer -SkipSetup -NonInteractive -HermesHome $hermesHome -InstallDir $installDir",
+    "  & $installer -SkipSetup -NonInteractive -NastechHome $nastechHome -InstallDir $installDir",
     "  $exit = $LASTEXITCODE",
     "} finally {",
-    "  if ($env:HERMES_DESKTOP_SANDBOX -eq '1') {",
+    "  if ($env:NASTECH_DESKTOP_SANDBOX -eq '1') {",
     "    $sandboxVenv = Join-Path $installDir 'venv\\Scripts'",
-    "    $userHermesHome = [Environment]::GetEnvironmentVariable('HERMES_HOME', 'User')",
-    "    if ($userHermesHome -and ($userHermesHome.TrimEnd('\\') -ieq $hermesHome.TrimEnd('\\'))) {",
-    "      [Environment]::SetEnvironmentVariable('HERMES_HOME', $null, 'User')",
+    "    $userNastechHome = [Environment]::GetEnvironmentVariable('NASTECH_HOME', 'User')",
+    "    if ($userNastechHome -and ($userNastechHome.TrimEnd('\\') -ieq $nastechHome.TrimEnd('\\'))) {",
+    "      [Environment]::SetEnvironmentVariable('NASTECH_HOME', $null, 'User')",
     "    }",
     "    $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')",
     "    if ($userPath) {",
@@ -1094,7 +1094,7 @@ async function runInstallWindows(emit: (t: string) => void): Promise<void> {
         env: {
           ...process.env,
           PATH: basePath,
-          HERMES_HOME: hermesHome,
+          NASTECH_HOME: nastechHome,
           // Hint that we're not interactive so install.ps1 doesn't `pause`
           // (the .cmd wrapper does on failure, but -File on .ps1 won't).
           NO_COLOR: "1",
@@ -1124,15 +1124,15 @@ async function runInstallWindows(emit: (t: string) => void): Promise<void> {
         return;
       }
       // Same tolerance as the bash path: if the binary tree exists, count it.
-      if (existsSync(HERMES_PYTHON) && existsSync(HERMES_SCRIPT)) {
+      if (existsSync(NASTECH_PYTHON) && existsSync(NASTECH_SCRIPT)) {
         emit(
-          "\nInstall script exited with warnings, but Hermes is installed successfully.\n",
+          "\nInstall script exited with warnings, but Nastech is installed successfully.\n",
         );
         resolve();
       } else {
         reject(
           new Error(
-            `Installation failed (exit code ${code}). Open PowerShell and try: irm https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.ps1 | iex`,
+            `Installation failed (exit code ${code}). Open PowerShell and try: irm https://raw.githubusercontent.com/NastechaiResearch/nastech-agent/main/scripts/install.ps1 | iex`,
           ),
         );
       }
@@ -1158,27 +1158,27 @@ async function runInstallWindows(emit: (t: string) => void): Promise<void> {
 //  Backup & Import
 // ────────────────────────────────────────────────────
 
-export async function runHermesBackup(
+export async function runNastechBackup(
   profile?: string,
 ): Promise<{ success: boolean; path?: string; error?: string }> {
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
-    return { success: false, error: "Hermes is not installed." };
+  if (!existsSync(NASTECH_PYTHON) || !existsSync(NASTECH_SCRIPT)) {
+    return { success: false, error: "Nastech is not installed." };
   }
-  const args = hermesCliArgs();
+  const args = nastechCliArgs();
   if (profile && profile !== "default") args.push("-p", profile);
   args.push("backup");
 
   return new Promise((resolve) => {
     execFile(
-      HERMES_PYTHON,
+      NASTECH_PYTHON,
       args,
       {
-        cwd: HERMES_REPO,
+        cwd: NASTECH_REPO,
         env: {
           ...process.env,
           PATH: getEnhancedPath(),
           HOME: homedir(),
-          HERMES_HOME,
+          NASTECH_HOME,
           TERM: "dumb",
         },
         timeout: 120000,
@@ -1206,7 +1206,7 @@ export async function runHermesBackup(
   });
 }
 
-export async function runHermesImport(
+export async function runNastechImport(
   archivePath: string,
   profile?: string,
 ): Promise<{ success: boolean; error?: string }> {
@@ -1215,24 +1215,24 @@ export async function runHermesImport(
     return { success: false, error: archive.error };
   }
 
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
-    return { success: false, error: "Hermes is not installed." };
+  if (!existsSync(NASTECH_PYTHON) || !existsSync(NASTECH_SCRIPT)) {
+    return { success: false, error: "Nastech is not installed." };
   }
-  const args = hermesCliArgs();
+  const args = nastechCliArgs();
   if (profile && profile !== "default") args.push("-p", profile);
   args.push("import", archive.path);
 
   return new Promise((resolve) => {
     execFile(
-      HERMES_PYTHON,
+      NASTECH_PYTHON,
       args,
       {
-        cwd: HERMES_REPO,
+        cwd: NASTECH_REPO,
         env: {
           ...process.env,
           PATH: getEnhancedPath(),
           HOME: homedir(),
-          HERMES_HOME,
+          NASTECH_HOME,
           TERM: "dumb",
         },
         timeout: 120000,
@@ -1279,21 +1279,21 @@ export function validateImportArchivePath(
 //  Debug dump
 // ────────────────────────────────────────────────────
 
-export function runHermesDump(): Promise<string> {
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
-    return Promise.resolve("Hermes is not installed.");
+export function runNastechDump(): Promise<string> {
+  if (!existsSync(NASTECH_PYTHON) || !existsSync(NASTECH_SCRIPT)) {
+    return Promise.resolve("Nastech is not installed.");
   }
   return new Promise((resolve) => {
     execFile(
-      HERMES_PYTHON,
-      hermesCliArgs(["dump"]),
+      NASTECH_PYTHON,
+      nastechCliArgs(["dump"]),
       {
-        cwd: HERMES_REPO,
+        cwd: NASTECH_REPO,
         env: {
           ...process.env,
           PATH: getEnhancedPath(),
           HOME: homedir(),
-          HERMES_HOME,
+          NASTECH_HOME,
           TERM: "dumb",
         },
         timeout: 30000,
@@ -1329,7 +1329,7 @@ export interface MemoryProviderInfo {
 export function discoverMemoryProviders(
   profile?: string,
 ): MemoryProviderInfo[] {
-  const pluginsDir = join(HERMES_REPO, "plugins", "memory");
+  const pluginsDir = join(NASTECH_REPO, "plugins", "memory");
   if (!existsSync(pluginsDir)) return [];
 
   const activeProvider = getActiveMemoryProvider(profile);
@@ -1495,7 +1495,7 @@ export function readLogs(
   logFile = "agent.log",
   lines = 200,
 ): { content: string; path: string } {
-  const logsDir = join(HERMES_HOME, "logs");
+  const logsDir = join(NASTECH_HOME, "logs");
   // Sanitize: only allow known log file names
   const allowed = ["agent.log", "errors.log", "gateway.log"];
   const file = allowed.includes(logFile) ? logFile : "agent.log";

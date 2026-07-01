@@ -84,13 +84,13 @@ interface UseDashboardChatTransportArgs {
   connectionMode: DashboardConnectionMode;
   enabled: boolean;
   fallbackOnUnavailable: boolean;
-  hermesSessionId: string | null;
+  nastechSessionId: string | null;
   messages: ChatMessage[];
   model?: string;
   modelBaseUrl?: string;
   profile?: string;
   provider?: string;
-  setHermesSessionId: (id: string) => void;
+  setNastechSessionId: (id: string) => void;
   setIsLoading: (loading: boolean) => void;
   setMessages: React.Dispatch<React.SetStateAction<ChatMessage[]>>;
   setToolProgress: (tool: string | null) => void;
@@ -553,8 +553,8 @@ export function dashboardModelMatches(
   if (liveModel !== model) return false;
   if (liveProvider === provider) return true;
 
-  // Named custom providers can be reported by Hermes Agent as custom:<slug>
-  // while Hermes One's older model config still treats them as custom rows.
+  // Named custom providers can be reported by Nastech Agent as custom:<slug>
+  // while Nastech One's older model config still treats them as custom rows.
   return provider === "custom" && liveProvider.startsWith("custom:");
 }
 
@@ -586,7 +586,7 @@ interface DashboardEventSummary {
 
 declare global {
   interface Window {
-    __HERMES_DASHBOARD_EVENTS__?: DashboardEventSummary[];
+    __NASTECH_DASHBOARD_EVENTS__?: DashboardEventSummary[];
   }
 }
 
@@ -595,7 +595,7 @@ function logDashboardEvent(
   status: "accepted" | "dropped",
   runtimeSessionId: string | null,
 ): void {
-  if (import.meta.env.VITE_HERMES_DESKTOP_DASHBOARD_EVENT_LOG !== "1") return;
+  if (import.meta.env.VITE_NASTECH_DESKTOP_DASHBOARD_EVENT_LOG !== "1") return;
   const payload = asRecord(event.payload);
   const summary: DashboardEventSummary = {
     timestamp: new Date().toISOString(),
@@ -610,10 +610,10 @@ function logDashboardEvent(
     hasUsage: !!payload.usage,
   };
 
-  const events = window.__HERMES_DASHBOARD_EVENTS__ ?? [];
+  const events = window.__NASTECH_DASHBOARD_EVENTS__ ?? [];
   events.push(summary);
-  window.__HERMES_DASHBOARD_EVENTS__ = events.slice(-200);
-  console.info("[Hermes dashboard event]", summary);
+  window.__NASTECH_DASHBOARD_EVENTS__ = events.slice(-200);
+  console.info("[Nastech dashboard event]", summary);
 }
 
 function usageFromPayload(payload: unknown): Partial<UsageState> | null {
@@ -641,7 +641,7 @@ export function completionFailed(payload: unknown): boolean {
   if (typeof row.error === "string" && row.error.trim()) return true;
   if (row.ok === false || row.success === false) return true;
   const text = String(row.text || row.rendered || "").trim();
-  return /^(error:\s*)?(error code:\s*\d+|api call failed after \d+ retries|hermes dashboard did not switch\b)/i.test(
+  return /^(error:\s*)?(error code:\s*\d+|api call failed after \d+ retries|nastech dashboard did not switch\b)/i.test(
     text,
   );
 }
@@ -649,7 +649,7 @@ export function completionFailed(payload: unknown): boolean {
 function completionErrorMessage(payload: unknown): string {
   const row = asRecord(payload);
   const raw = String(row.error || row.text || row.rendered || "").trim();
-  return raw.replace(/^error\s*:\s*/i, "") || "Hermes reported an error";
+  return raw.replace(/^error\s*:\s*/i, "") || "Nastech reported an error";
 }
 
 function userContentById(
@@ -803,13 +803,13 @@ export function useDashboardChatTransport({
   connectionMode,
   enabled,
   fallbackOnUnavailable,
-  hermesSessionId,
+  nastechSessionId,
   messages,
   model,
   modelBaseUrl,
   profile,
   provider,
-  setHermesSessionId,
+  setNastechSessionId,
   setIsLoading,
   setMessages,
   setToolProgress,
@@ -821,13 +821,13 @@ export function useDashboardChatTransport({
   const clientGenerationRef = useRef(0);
   // Sticky "dashboard transport can't connect on this remote/SSH connection"
   // flag. The dashboard WebSocket (`/api/ws`) never connects against a tunneled
-  // `hermes gateway` (issue #667), so once we've learned it's unavailable we
+  // `nastech gateway` (issue #667), so once we've learned it's unavailable we
   // fail `ensureClient` fast on every later message instead of re-running the
   // multi-second status+probe — letting the caller fall back to legacy HTTP
   // immediately. Reset on connection change (see the effect below).
   const dashboardUnavailableRef = useRef(false);
   const runtimeSessionIdRef = useRef<string | null>(null);
-  const storedSessionIdRef = useRef<string | null>(hermesSessionId);
+  const storedSessionIdRef = useRef<string | null>(nastechSessionId);
   const messagesRef = useRef<ChatMessage[]>(messages);
   const reasoningSegmentClosedRef = useRef(false);
   const appliedModelRef = useRef<string | null>(null);
@@ -844,8 +844,8 @@ export function useDashboardChatTransport({
   }, [messages]);
 
   useEffect(() => {
-    if (hermesSessionId === storedSessionIdRef.current) return;
-    storedSessionIdRef.current = hermesSessionId;
+    if (nastechSessionId === storedSessionIdRef.current) return;
+    storedSessionIdRef.current = nastechSessionId;
     runtimeSessionIdRef.current = null;
     reasoningSegmentClosedRef.current = false;
     appliedModelRef.current = null;
@@ -853,7 +853,7 @@ export function useDashboardChatTransport({
     lastRuntimeSessionWasCreatedRef.current = false;
     pendingClarifyRequestIdRef.current = null;
     lastSyncedCwdRef.current = null;
-  }, [hermesSessionId]);
+  }, [nastechSessionId]);
 
   useEffect(() => {
     appliedModelRef.current = null;
@@ -945,7 +945,7 @@ export function useDashboardChatTransport({
             messagesRef.current,
             activeTurnRef.current?.userId,
           );
-          const recordLocalError = window.hermesAPI.recordSessionLocalError;
+          const recordLocalError = window.nastechAPI.recordSessionLocalError;
           if (
             dashboardShouldPersistLocalOverlays(connectionMode) &&
             storedSessionId &&
@@ -1010,15 +1010,15 @@ export function useDashboardChatTransport({
       // Already known unavailable on this remote/SSH connection — fail fast so the
       // caller falls back to legacy without re-running the slow status+probe.
       if (dashboardUnavailableRef.current) {
-        throw new Error("Hermes dashboard transport is unavailable");
+        throw new Error("Nastech dashboard transport is unavailable");
       }
       if (connectingRef.current) return connectingRef.current;
 
       const generation = clientGenerationRef.current;
       const pending = (async () => {
-        const status = await window.hermesAPI.startDashboard(profile);
+        const status = await window.nastechAPI.startDashboard(profile);
         if (clientGenerationRef.current !== generation) {
-          throw new Error("Hermes dashboard connection was superseded");
+          throw new Error("Nastech dashboard connection was superseded");
         }
         if (!status.running || !status.connection?.wsUrl) {
           // Sticky-fallback + notify only when we're actually going to fall back
@@ -1033,11 +1033,11 @@ export function useDashboardChatTransport({
           ) {
             dashboardUnavailableRef.current = true;
             onDashboardUnavailable?.(
-              status.error || "Hermes dashboard transport is unavailable",
+              status.error || "Nastech dashboard transport is unavailable",
             );
           }
           throw new Error(
-            status.error || "Hermes dashboard transport is unavailable",
+            status.error || "Nastech dashboard transport is unavailable",
           );
         }
         const client: DashboardGatewayClient = new DashboardGatewayClient({
@@ -1051,7 +1051,7 @@ export function useDashboardChatTransport({
         await client.connect(status.connection.wsUrl);
         if (clientGenerationRef.current !== generation) {
           client.close();
-          throw new Error("Hermes dashboard connection was superseded");
+          throw new Error("Nastech dashboard connection was superseded");
         }
         clientRef.current = client;
         return client;
@@ -1115,7 +1115,7 @@ export function useDashboardChatTransport({
         const storedId = response.storedSessionId;
         storedSessionIdRef.current = storedId;
         recreateRuntimeSessionRef.current = false;
-        setHermesSessionId(storedId);
+        setNastechSessionId(storedId);
       }
 
       if (
@@ -1137,7 +1137,7 @@ export function useDashboardChatTransport({
 
       return targetSessionId;
     },
-    [activeTurnRef, contextFolder, profile, setHermesSessionId],
+    [activeTurnRef, contextFolder, profile, setNastechSessionId],
   );
 
   const ensureSelectedModel = useCallback(
@@ -1247,7 +1247,7 @@ export function useDashboardChatTransport({
             ? `; /model output: ${slashResponse.output}`
             : "";
           throw new Error(
-            `Hermes dashboard did not switch to ${dashboardProvider}/${model}; live model is ${live.provider || "unknown"}/${live.model || "unknown"}${warning}${output}; custom inventory: ${modelOptionsSummary(before)}`,
+            `Nastech dashboard did not switch to ${dashboardProvider}/${model}; live model is ${live.provider || "unknown"}/${live.model || "unknown"}${warning}${output}; custom inventory: ${modelOptionsSummary(before)}`,
           );
         }
         appliedModelRef.current = key;
@@ -1328,7 +1328,7 @@ export function useDashboardChatTransport({
         items: DesktopSessionContinuationItem[],
       ): Promise<void> => {
         const storedSessionId = storedSessionIdRef.current;
-        const recordContinuation = window.hermesAPI.recordSessionContinuation;
+        const recordContinuation = window.nastechAPI.recordSessionContinuation;
         if (
           dashboardShouldPersistLocalOverlays(connectionMode) &&
           storedSessionId &&
@@ -1354,7 +1354,7 @@ export function useDashboardChatTransport({
           failedMessages ?? messagesRef.current,
           activeTurn?.userId,
         );
-        const recordLocalError = window.hermesAPI.recordSessionLocalError;
+        const recordLocalError = window.nastechAPI.recordSessionLocalError;
         if (
           dashboardShouldPersistLocalOverlays(connectionMode) &&
           storedSessionId &&
@@ -1434,7 +1434,7 @@ export function useDashboardChatTransport({
         if (!syncedAttachments.handled) {
           if (fallbackOnUnavailable) return false;
           return failActiveTurn(
-            "Hermes dashboard could not attach the selected file. Use Auto or Legacy to fall back to the legacy attachment path.",
+            "Nastech dashboard could not attach the selected file. Use Auto or Legacy to fall back to the legacy attachment path.",
           );
         }
         const submitText = dashboardPromptTextWithAttachmentRefs(

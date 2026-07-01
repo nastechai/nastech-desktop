@@ -9,7 +9,7 @@ const { TEST_HOME, DB_PATH } = vi.hoisted(() => {
   const os = require("os");
   const home = path.join(
     os.tmpdir(),
-    `hermes-delete-session-test-${Date.now()}`,
+    `nastech-delete-session-test-${Date.now()}`,
   );
   return {
     TEST_HOME: home,
@@ -18,7 +18,7 @@ const { TEST_HOME, DB_PATH } = vi.hoisted(() => {
 });
 
 vi.mock("../src/main/installer", () => ({
-  HERMES_HOME: TEST_HOME,
+  NASTECH_HOME: TEST_HOME,
 }));
 
 vi.mock("../src/main/utils", () => ({
@@ -247,7 +247,7 @@ vi.mock("better-sqlite3", () => {
 
     // better-sqlite3's `transaction(fn)` returns a callable that runs
     // `fn` inside a transaction. The fake doesn't need real atomicity —
-    // a synchronous passthrough is enough for deleteSession's two-step
+    // a synchronastechaipassthrough is enough for deleteSession's two-step
     // delete. Previously absent, which broke deleteSession's tests.
     transaction<T extends (...args: never[]) => unknown>(fn: T): T {
       return ((...args: never[]) => fn(...args)) as T;
@@ -442,7 +442,7 @@ describe("deleteSession", () => {
   });
 
   it("returns early when the database file does not exist", () => {
-    // No DB seeded — HERMES_HOME/state.db doesn't exist
+    // No DB seeded — NASTECH_HOME/state.db doesn't exist
     expect(() => deleteSession("any-session")).not.toThrow();
   });
 });

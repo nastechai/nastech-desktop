@@ -213,28 +213,28 @@ interface KanbanCreateTaskInput {
   maxRetries?: number;
 }
 
-interface HermesAPI {
+interface NastechAPI {
   // Installation
   checkInstall: () => Promise<InstallStatus>;
   verifyInstall: () => Promise<boolean>;
   startInstall: () => Promise<{ success: boolean; error?: string }>;
   inspectInstallTarget: () => Promise<{
-    hermesHome: string;
+    nastechHome: string;
     repoPath: string;
     state: "fresh" | "update" | "replace";
   }>;
-  validateHermesHome: (dir: string) => Promise<boolean>;
-  adoptHermesHome: (dir: string) => Promise<boolean>;
+  validateNastechHome: (dir: string) => Promise<boolean>;
+  adoptNastechHome: (dir: string) => Promise<boolean>;
   quitApp: () => Promise<void>;
   onInstallProgress: (
     callback: (progress: InstallProgress) => void,
   ) => () => void;
 
-  // Hermes engine info
-  getHermesVersion: () => Promise<string | null>;
-  refreshHermesVersion: () => Promise<string | null>;
-  runHermesDoctor: () => Promise<string>;
-  runHermesUpdate: () => Promise<{ success: boolean; error?: string }>;
+  // Nastech engine info
+  getNastechVersion: () => Promise<string | null>;
+  refreshNastechVersion: () => Promise<string | null>;
+  runNastechDoctor: () => Promise<string>;
+  runNastechUpdate: () => Promise<{ success: boolean; error?: string }>;
 
   // OpenClaw migration
   checkOpenClaw: () => Promise<{ found: boolean; path: string | null }>;
@@ -278,7 +278,7 @@ interface HermesAPI {
   getConfigFixLog: (maxEntries?: number) => Promise<ConfigFixLogEntry[]>;
   getConfig: (key: string, profile?: string) => Promise<string | null>;
   setConfig: (key: string, value: string, profile?: string) => Promise<boolean>;
-  getHermesHome: (profile?: string) => Promise<string>;
+  getNastechHome: (profile?: string) => Promise<string>;
   getModelConfig: (
     profile?: string,
   ) => Promise<{ provider: string; model: string; baseUrl: string }>;
@@ -419,7 +419,7 @@ interface HermesAPI {
     models: string[];
     status: "ok" | "no-key" | "error" | "unsupported" | "unknown-host";
     cached: boolean;
-    /** Subset of `models` flagged as free (Nous Portal today). #367. */
+    /** Subset of `models` flagged as free (Nastechai Portal today). #367. */
     freeModels?: string[];
   }>;
   getModelContextWindow: (
@@ -1020,16 +1020,16 @@ interface HermesAPI {
   openExternal: (url: string) => Promise<void>;
 
   // Backup / Import
-  runHermesBackup: (
+  runNastechBackup: (
     profile?: string,
   ) => Promise<{ success: boolean; path?: string; error?: string }>;
-  runHermesImport: (
+  runNastechImport: (
     archivePath: string,
     profile?: string,
   ) => Promise<{ success: boolean; error?: string }>;
 
   // Debug dump
-  runHermesDump: () => Promise<string>;
+  runNastechDump: () => Promise<string>;
 
   // Memory providers
   discoverMemoryProviders: (profile?: string) => Promise<
@@ -1141,6 +1141,6 @@ interface HermesAPI {
 declare global {
   interface Window {
     electron: ElectronAPI;
-    hermesAPI: HermesAPI;
+    nastechAPI: NastechAPI;
   }
 }

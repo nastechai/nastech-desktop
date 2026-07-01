@@ -15,7 +15,7 @@ $ComposeFile = Join-Path $Root "scripts\ssh-lab\docker-compose.yml"
 $ComposeDir = Join-Path $Root "scripts\ssh-lab"
 $RemoteLabScript = Join-Path $Root "scripts\remote-lab.ps1"
 $RemoteLabEnv = Join-Path $Root ".sandbox\remote-lab\.env"
-$DesktopHome = Join-Path $Root ".sandbox\hermes-home"
+$DesktopHome = Join-Path $Root ".sandbox\nastech-home"
 $DesktopConfig = Join-Path $DesktopHome "desktop.json"
 
 function Convert-ToComposePath([string]$Path) {
@@ -70,7 +70,7 @@ function Ensure-RemoteLab {
 function Ensure-Key {
   New-Item -ItemType Directory -Force -Path $LabDir | Out-Null
   if (!(Test-Path -LiteralPath $KeyPath)) {
-    & cmd /c "ssh-keygen -t ed25519 -N """" -C hermes-two-ssh-lab -f ""$KeyPath""" | Out-Null
+    & cmd /c "ssh-keygen -t ed25519 -N """" -C nastech-two-ssh-lab -f ""$KeyPath""" | Out-Null
     if ($LASTEXITCODE -ne 0) {
       throw "ssh-keygen failed with exit code $LASTEXITCODE"
     }
@@ -85,8 +85,8 @@ function Ensure-Key {
 function Write-LabEnv {
   New-Item -ItemType Directory -Force -Path $LabDir | Out-Null
   $lines = @(
-    "HERMES_SSH_LAB_DIR=$(Convert-ToComposePath $LabDir)",
-    "HERMES_SSH_LAB_PORT=$SshPort"
+    "NASTECH_SSH_LAB_DIR=$(Convert-ToComposePath $LabDir)",
+    "NASTECH_SSH_LAB_PORT=$SshPort"
   )
   Set-Content -LiteralPath $EnvFile -Value $lines -Encoding UTF8
 }
@@ -96,12 +96,12 @@ function Ensure-Lab {
   Ensure-Key
   Write-LabEnv
   Write-Host "SSH lab initialized at $LabDir"
-  Write-Host "SSH endpoint: hermes@127.0.0.1:$SshPort"
+  Write-Host "SSH endpoint: nastech@127.0.0.1:$SshPort"
 }
 
 function Invoke-Compose {
   param([string[]]$ComposeArgs)
-  & docker compose --env-file $EnvFile -f $ComposeFile -p hermes-two-ssh-lab @ComposeArgs
+  & docker compose --env-file $EnvFile -f $ComposeFile -p nastech-two-ssh-lab @ComposeArgs
   if ($LASTEXITCODE -ne 0) {
     throw "docker compose $($ComposeArgs -join ' ') failed with exit code $LASTEXITCODE"
   }
@@ -114,7 +114,7 @@ function Test-SshLab {
     "-p", "$SshPort",
     "-o", "BatchMode=yes",
     "-o", "StrictHostKeyChecking=accept-new",
-    "hermes@127.0.0.1",
+    "nastech@127.0.0.1",
     "wget -qO- http://127.0.0.1:8642/api/status | head -c 160"
   )
   & ssh @sshArgs
@@ -136,17 +136,17 @@ function Configure-Desktop {
   $data["sshConfig"] = @{
     host = "127.0.0.1"
     port = $SshPort
-    username = "hermes"
+    username = "nastech"
     keyPath = $KeyPath
     remotePort = 8642
     localPort = 29642
   }
   $remoteEnv = Read-EnvFile $RemoteLabEnv
-  if ($remoteEnv["HERMES_LAB_TOKEN"]) {
-    $data["remoteApiKey"] = $remoteEnv["HERMES_LAB_TOKEN"]
+  if ($remoteEnv["NASTECH_LAB_TOKEN"]) {
+    $data["remoteApiKey"] = $remoteEnv["NASTECH_LAB_TOKEN"]
   }
   $data | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $DesktopConfig -Encoding UTF8
-  Write-Host "Hermes One sandbox desktop config now points to the SSH dashboard lab in auto mode."
+  Write-Host "Nastech One sandbox desktop config now points to the SSH dashboard lab in auto mode."
 }
 
 switch ($Command) {

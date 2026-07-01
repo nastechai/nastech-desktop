@@ -152,7 +152,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
 const CATEGORY_DEFAULTS: Record<string, LucideIcon> = {
   chat: MessageSquarePlus,
   agent: Bot,
-  "hermes agent": Bot,
+  "nastech agent": Bot,
   tools: Wrench,
   "tools & skills": Wrench,
   info: Info,

@@ -49,20 +49,20 @@ function restoreFile(file, snapshot) {
   let modelsOriginal;
 
   try {
-    ({ browser, page } = await attach({ titleHint: "Hermes" }));
+    ({ browser, page } = await attach({ titleHint: "Nastech" }));
 
-    // Phase A - observe HERMES_HOME + engine version.
+    // Phase A - observe NASTECH_HOME + engine version.
     const home = await page.evaluate(
-      async () => await window.hermesAPI.getHermesHome(),
+      async () => await window.nastechAPI.getNastechHome(),
     );
     const engine = await page.evaluate(
-      async () => await window.hermesAPI.getHermesVersion(),
+      async () => await window.nastechAPI.getNastechVersion(),
     );
-    console.log("HERMES_HOME:", home);
+    console.log("NASTECH_HOME:", home);
     console.log("Engine:    ", engine);
-    const flavor = home.toLowerCase().includes("hermes-oldengine")
+    const flavor = home.toLowerCase().includes("nastech-oldengine")
       ? "OLD"
-      : home.toLowerCase().includes("hermes-newengine")
+      : home.toLowerCase().includes("nastech-newengine")
         ? "NEW"
         : "DEFAULT";
     console.log("Test leg:  ", flavor);
@@ -103,7 +103,7 @@ function restoreFile(file, snapshot) {
       console.log("[C] Temporarily deleted models.json to force re-seed");
     }
     const listed = await page.evaluate(
-      async () => await window.hermesAPI.listModels(),
+      async () => await window.nastechAPI.listModels(),
     );
     const found = listed.find((model) => model.name === PROVIDER_NAME);
     console.log(

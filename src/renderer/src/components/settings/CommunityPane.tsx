@@ -4,9 +4,9 @@ import BrandLogo from "../common/BrandLogo";
 import xLogo from "../../assets/logos/twitter.svg";
 import {
   DISCORD_COMMUNITY_URL,
-  HERMES_TELEGRAM_URL,
-  HERMES_WEBSITE_URL,
-  HERMES_X_URL,
+  NASTECH_TELEGRAM_URL,
+  NASTECH_WEBSITE_URL,
+  NASTECH_X_URL,
   KOFI_SUPPORT_URL,
 } from "./settingsHelpers";
 
@@ -14,7 +14,7 @@ import {
 export default function CommunityPane(): React.JSX.Element {
   const { t } = useI18n();
 
-  const open = (url: string) => () => window.hermesAPI.openExternal(url);
+  const open = (url: string) => () => window.nastechAPI.openExternal(url);
 
   return (
     <div className="settings-modal-pane">
@@ -41,8 +41,8 @@ export default function CommunityPane(): React.JSX.Element {
         <button
           type="button"
           className="settings-link"
-          onClick={open(HERMES_WEBSITE_URL)}
-          title={HERMES_WEBSITE_URL}
+          onClick={open(NASTECH_WEBSITE_URL)}
+          title={NASTECH_WEBSITE_URL}
         >
           <span className="settings-link-icon">
             <Globe size={18} />
@@ -56,8 +56,8 @@ export default function CommunityPane(): React.JSX.Element {
         <button
           type="button"
           className="settings-link"
-          onClick={open(HERMES_X_URL)}
-          title={HERMES_X_URL}
+          onClick={open(NASTECH_X_URL)}
+          title={NASTECH_X_URL}
         >
           <span className="settings-link-icon">
             <img
@@ -75,8 +75,8 @@ export default function CommunityPane(): React.JSX.Element {
         <button
           type="button"
           className="settings-link"
-          onClick={open(HERMES_TELEGRAM_URL)}
-          title={HERMES_TELEGRAM_URL}
+          onClick={open(NASTECH_TELEGRAM_URL)}
+          title={NASTECH_TELEGRAM_URL}
         >
           <span className="settings-link-icon">
             <BrandLogo provider="telegram" size={18} />

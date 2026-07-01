@@ -42,13 +42,13 @@ const RECENT_REFRESH_MS = 60_000;
 // burst of focus/blur events doesn't hammer state.db.
 const REFRESH_THROTTLE_MS = 5_000;
 const INFINITE_SCROLL_THRESHOLD_PX = 180;
-const PROJECTS_OPEN_KEY = "hermes.sidebar.projectsOpen";
-const CHATS_OPEN_KEY = "hermes.sidebar.chatsOpen";
-const FOLDERS_CLOSED_KEY = "hermes.sidebar.closedProjectFolders";
-const PINNED_OPEN_KEY = "hermes.sidebar.pinnedOpen";
+const PROJECTS_OPEN_KEY = "nastech.sidebar.projectsOpen";
+const CHATS_OPEN_KEY = "nastech.sidebar.chatsOpen";
+const FOLDERS_CLOSED_KEY = "nastech.sidebar.closedProjectFolders";
+const PINNED_OPEN_KEY = "nastech.sidebar.pinnedOpen";
 // Pinned session ids live in localStorage like the disclosure state — pinning
 // is a desktop-only UI affordance, not part of the agent session schema.
-const PINNED_IDS_KEY = "hermes.sidebar.pinnedSessions";
+const PINNED_IDS_KEY = "nastech.sidebar.pinnedSessions";
 
 function readStoredPinned(): Set<string> {
   try {
@@ -314,7 +314,7 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
       if (!force && now - lastRefreshRef.current < REFRESH_THROTTLE_MS) return;
       lastRefreshRef.current = now;
       try {
-        const synced = await window.hermesAPI.syncSessionCache();
+        const synced = await window.nastechAPI.syncSessionCache();
         applyLoadedWindow(synced);
       } catch {
         // keep whatever we had — the list is best-effort UI sugar
@@ -328,7 +328,7 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
     loadingMoreRef.current = true;
     setLoadingMore(true);
     try {
-      const nextPage = await window.hermesAPI.listCachedSessions(
+      const nextPage = await window.nastechAPI.listCachedSessions(
         RECENT_SESSIONS_PAGE_SIZE + 1,
         sessionsRef.current.length,
       );
@@ -358,7 +358,7 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
     let cancelled = false;
     void (async () => {
       try {
-        const cached = await window.hermesAPI.listCachedSessions(
+        const cached = await window.nastechAPI.listCachedSessions(
           // One over the page size so the cache read alone can decide whether
           // another page exists without a separate count query.
           RECENT_SESSIONS_PAGE_SIZE + 1,
@@ -369,7 +369,7 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
       }
       lastRefreshRef.current = Date.now();
       try {
-        const synced = await window.hermesAPI.syncSessionCache();
+        const synced = await window.nastechAPI.syncSessionCache();
         if (!cancelled) applyFirstPage(synced);
       } catch {
         // cache read above already painted something
@@ -393,14 +393,14 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
     };
     window.addEventListener("focus", onFocus);
     window.addEventListener(
-      "hermes-session-context-folder-changed",
+      "nastech-session-context-folder-changed",
       onContextFolderChanged,
     );
     return () => {
       clearInterval(timer);
       window.removeEventListener("focus", onFocus);
       window.removeEventListener(
-        "hermes-session-context-folder-changed",
+        "nastech-session-context-folder-changed",
         onContextFolderChanged,
       );
     };
@@ -522,7 +522,7 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
       );
       if (editingIdRef.current === id) cancelRename();
       try {
-        await window.hermesAPI.updateSessionTitle(id, trimmed);
+        await window.nastechAPI.updateSessionTitle(id, trimmed);
       } catch (err) {
         console.error("Failed to rename session", id, err);
         setSessions((prev) =>
@@ -545,11 +545,11 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
         ),
       );
       try {
-        await window.hermesAPI.setSessionContextFolder(id, normalized);
+        await window.nastechAPI.setSessionContextFolder(id, normalized);
         // Other surfaces (chat view, Sessions screen) listen for this to
         // refresh their own grouping.
         window.dispatchEvent(
-          new CustomEvent("hermes-session-context-folder-changed"),
+          new CustomEvent("nastech-session-context-folder-changed"),
         );
       } catch (err) {
         console.error("Failed to move session to project", id, err);
@@ -566,7 +566,7 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
   const handlePickNewFolder = useCallback(
     async (id: string): Promise<void> => {
       try {
-        const folder = await window.hermesAPI.selectFolder();
+        const folder = await window.nastechAPI.selectFolder();
         if (folder) await handleMoveToProject(id, folder);
       } catch (err) {
         console.error("Folder selection failed", err);
@@ -586,7 +586,7 @@ const SidebarRecentSessions = memo(function SidebarRecentSessions({
         return next;
       });
       try {
-        await window.hermesAPI.deleteSession(id);
+        await window.nastechAPI.deleteSession(id);
         onSessionDeleted?.(id);
       } catch (err) {
         console.error("Failed to delete session", id, err);

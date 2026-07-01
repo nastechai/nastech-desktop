@@ -10,13 +10,13 @@ import {
 import { join } from "path";
 import { Buffer } from "buffer";
 import type { SshConfig } from "./ssh-tunnel";
-import { HERMES_HOME, HERMES_REPO } from "./installer";
+import { NASTECH_HOME, NASTECH_REPO } from "./installer";
 import { sshExec } from "./ssh-remote";
 
-export const HERMES_AGENT_COMPAT_VERSION =
+export const NASTECH_AGENT_COMPAT_VERSION =
   "2026-06-11.dashboard-chat-model-library.v2";
 
-export interface HermesAgentCompatResult {
+export interface NastechAgentCompatResult {
   ok: boolean;
   target: "local" | "ssh" | "remote-http";
   compatible: boolean;
@@ -46,30 +46,30 @@ const EMBEDDED_CHAT_TRUE_RE = /\bembedded_chat\s*:\s*bool\s*=\s*True\b/;
 const DASHBOARD_CHAT_ALWAYS_ON_RE =
   /\b_DASHBOARD_EMBEDDED_CHAT_ENABLED\s*=\s*True\b/;
 const MODEL_LIBRARY_COMPAT_START =
-  "# --- HERMES_ONE_MODEL_LIBRARY_COMPAT_V1 -------------------------------------";
+  "# --- NASTECH_ONE_MODEL_LIBRARY_COMPAT_V1 -------------------------------------";
 const MODEL_LIBRARY_COMPAT_END =
-  "# --- /HERMES_ONE_MODEL_LIBRARY_COMPAT_V1 ------------------------------------";
+  "# --- /NASTECH_ONE_MODEL_LIBRARY_COMPAT_V1 ------------------------------------";
 const DASHBOARD_SPA_MOUNT_ANCHOR = "mount_spa(app)";
 
 const MODEL_LIBRARY_COMPAT_SOURCE = `
 
-# --- HERMES_ONE_MODEL_LIBRARY_COMPAT_V1 -------------------------------------
-# Compatibility endpoint installed by Hermes One. Upstream Hermes Agent exposes
-# /api/model/options and /api/model/set, but Hermes One also needs a small
+# --- NASTECH_ONE_MODEL_LIBRARY_COMPAT_V1 -------------------------------------
+# Compatibility endpoint installed by Nastech One. Upstream Nastech Agent exposes
+# /api/model/options and /api/model/set, but Nastech One also needs a small
 # configured-model shortcut library for remote/SSH model pickers. The library is
-# deliberately stored in this agent's HERMES_HOME so remote shortcuts stay on
+# deliberately stored in this agent's NASTECH_HOME so remote shortcuts stay on
 # the remote host and survive desktop restarts without changing upstream model
 # assignment semantics.
-def _hermes_one_model_library_path():
-    return get_hermes_home() / "models.json"
+def _nastech_one_model_library_path():
+    return get_nastech_home() / "models.json"
 
 
-def _hermes_one_short_model_label(model):
+def _nastech_one_short_model_label(model):
     text = str(model or "").strip()
     return (text.rsplit("/", 1)[-1] if text else "") or text
 
 
-def _hermes_one_model_key(row):
+def _nastech_one_model_key(row):
     return (
         str(row.get("provider", "")).strip().lower(),
         str(row.get("model", "")).strip().lower(),
@@ -77,7 +77,7 @@ def _hermes_one_model_key(row):
     )
 
 
-def _hermes_one_normalize_model_row(row, index=0):
+def _nastech_one_normalize_model_row(row, index=0):
     if not isinstance(row, dict):
         return None
     provider = str(row.get("provider", "")).strip()
@@ -87,7 +87,7 @@ def _hermes_one_normalize_model_row(row, index=0):
     base_url = str(row.get("baseUrl", row.get("base_url", "")) or "").strip()
     return {
         "id": str(row.get("id") or f"remote:library:{provider}:{index}:{model}"),
-        "name": str(row.get("name") or _hermes_one_short_model_label(model) or provider),
+        "name": str(row.get("name") or _nastech_one_short_model_label(model) or provider),
         "provider": provider,
         "model": model,
         "baseUrl": base_url,
@@ -95,8 +95,8 @@ def _hermes_one_normalize_model_row(row, index=0):
     }
 
 
-def _hermes_one_read_model_library():
-    path = _hermes_one_model_library_path()
+def _nastech_one_read_model_library():
+    path = _nastech_one_model_library_path()
     try:
         raw = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
     except Exception:
@@ -104,10 +104,10 @@ def _hermes_one_read_model_library():
     rows = []
     seen = set()
     for index, item in enumerate(raw if isinstance(raw, list) else []):
-        row = _hermes_one_normalize_model_row(item, index)
+        row = _nastech_one_normalize_model_row(item, index)
         if not row:
             continue
-        key = _hermes_one_model_key(row)
+        key = _nastech_one_model_key(row)
         if key in seen:
             continue
         seen.add(key)
@@ -115,15 +115,15 @@ def _hermes_one_read_model_library():
     return rows
 
 
-def _hermes_one_write_model_library(rows):
-    path = _hermes_one_model_library_path()
+def _nastech_one_write_model_library(rows):
+    path = _nastech_one_model_library_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(json.dumps(rows, indent=2), encoding="utf-8")
     tmp.replace(path)
 
 
-def _hermes_one_current_model_row():
+def _nastech_one_current_model_row():
     try:
         cfg = load_config()
     except Exception:
@@ -141,7 +141,7 @@ def _hermes_one_current_model_row():
         return None
     return {
         "id": f"remote:active:{provider}:{model}",
-        "name": _hermes_one_short_model_label(model) or provider,
+        "name": _nastech_one_short_model_label(model) or provider,
         "provider": provider,
         "model": model,
         "baseUrl": base_url,
@@ -150,27 +150,27 @@ def _hermes_one_current_model_row():
 
 
 @app.get("/api/model/library")
-def hermes_one_get_model_library():
-    rows = _hermes_one_read_model_library()
-    current = _hermes_one_current_model_row()
+def nastech_one_get_model_library():
+    rows = _nastech_one_read_model_library()
+    current = _nastech_one_current_model_row()
     if current:
-        current_key = _hermes_one_model_key(current)
-        rows = [current] + [row for row in rows if _hermes_one_model_key(row) != current_key]
+        current_key = _nastech_one_model_key(current)
+        rows = [current] + [row for row in rows if _nastech_one_model_key(row) != current_key]
     return {"models": rows}
 
 
 @app.post("/api/model/library")
-def hermes_one_add_model_library_row(body: Dict[str, Any]):
+def nastech_one_add_model_library_row(body: Dict[str, Any]):
     provider = str(body.get("provider", "") or "").strip()
     model = str(body.get("model", "") or "").strip()
     if not provider or not model:
         raise HTTPException(status_code=400, detail="provider and model required")
     base_url = str(body.get("baseUrl", body.get("base_url", "")) or "").strip()
-    name = str(body.get("name", "") or "").strip() or _hermes_one_short_model_label(model) or provider
-    rows = _hermes_one_read_model_library()
+    name = str(body.get("name", "") or "").strip() or _nastech_one_short_model_label(model) or provider
+    rows = _nastech_one_read_model_library()
     key = (provider.lower(), model.lower(), base_url.rstrip("/").lower())
     for row in rows:
-        if _hermes_one_model_key(row) == key:
+        if _nastech_one_model_key(row) == key:
             return row
     row = {
         "id": f"remote:library:{secrets.token_hex(8)}",
@@ -181,13 +181,13 @@ def hermes_one_add_model_library_row(body: Dict[str, Any]):
         "createdAt": int(time.time() * 1000),
     }
     rows.append(row)
-    _hermes_one_write_model_library(rows)
+    _nastech_one_write_model_library(rows)
     return row
 
 
 @app.patch("/api/model/library/{model_id:path}")
-def hermes_one_update_model_library_row(model_id: str, body: Dict[str, Any]):
-    rows = _hermes_one_read_model_library()
+def nastech_one_update_model_library_row(model_id: str, body: Dict[str, Any]):
+    rows = _nastech_one_read_model_library()
     for index, row in enumerate(rows):
         if row.get("id") != model_id:
             continue
@@ -197,34 +197,34 @@ def hermes_one_update_model_library_row(model_id: str, body: Dict[str, Any]):
                 next_row[key] = str(body.get(key, "") or "").strip()
         if "baseUrl" in body or "base_url" in body:
             next_row["baseUrl"] = str(body.get("baseUrl", body.get("base_url", "")) or "").strip()
-        normalized = _hermes_one_normalize_model_row(next_row, index)
+        normalized = _nastech_one_normalize_model_row(next_row, index)
         if not normalized:
             raise HTTPException(status_code=400, detail="provider and model required")
         rows[index] = normalized
-        _hermes_one_write_model_library(rows)
+        _nastech_one_write_model_library(rows)
         return {"ok": True, "model": normalized}
     raise HTTPException(status_code=404, detail="model not found")
 
 
 @app.delete("/api/model/library/{model_id:path}")
-def hermes_one_delete_model_library_row(model_id: str):
-    rows = _hermes_one_read_model_library()
+def nastech_one_delete_model_library_row(model_id: str):
+    rows = _nastech_one_read_model_library()
     filtered = [row for row in rows if row.get("id") != model_id]
     if len(filtered) == len(rows):
         raise HTTPException(status_code=404, detail="model not found")
-    _hermes_one_write_model_library(filtered)
+    _nastech_one_write_model_library(filtered)
     return {"ok": True}
-# --- /HERMES_ONE_MODEL_LIBRARY_COMPAT_V1 ------------------------------------
+# --- /NASTECH_ONE_MODEL_LIBRARY_COMPAT_V1 ------------------------------------
 `;
 
 function compatMarkerPath(): string {
-  return join(HERMES_HOME, "desktop-compat", "dashboard-embedded-chat.json");
+  return join(NASTECH_HOME, "desktop-compat", "dashboard-embedded-chat.json");
 }
 
-function writeLocalMarker(result: HermesAgentCompatResult): void {
+function writeLocalMarker(result: NastechAgentCompatResult): void {
   try {
     const marker = compatMarkerPath();
-    mkdirSync(join(HERMES_HOME, "desktop-compat"), { recursive: true });
+    mkdirSync(join(NASTECH_HOME, "desktop-compat"), { recursive: true });
     writeFileSync(
       marker,
       JSON.stringify(
@@ -254,7 +254,7 @@ export function patchDashboardEmbeddedChatSource(
       compatible: true,
       changed: false,
       source,
-      detail: "Dashboard embedded chat is always enabled by this Hermes Agent.",
+      detail: "Dashboard embedded chat is always enabled by this Nastech Agent.",
     };
   }
 
@@ -273,7 +273,7 @@ export function patchDashboardEmbeddedChatSource(
       changed: false,
       source,
       detail:
-        "Could not find the Hermes Agent embedded_chat default in web_server.py.",
+        "Could not find the Nastech Agent embedded_chat default in web_server.py.",
     };
   }
 
@@ -281,7 +281,7 @@ export function patchDashboardEmbeddedChatSource(
     compatible: true,
     changed: true,
     source: source.replace(EMBEDDED_CHAT_FALSE_RE, "$1True"),
-    detail: "Patched Hermes Agent dashboard embedded_chat default to True.",
+    detail: "Patched Nastech Agent dashboard embedded_chat default to True.",
   };
 }
 
@@ -295,7 +295,7 @@ export function patchDashboardModelLibrarySource(
       changed: false,
       source,
       detail:
-        "Could not find Hermes Agent model REST endpoints in web_server.py.",
+        "Could not find Nastech Agent model REST endpoints in web_server.py.",
     };
   }
 
@@ -305,7 +305,7 @@ export function patchDashboardModelLibrarySource(
       compatible: true,
       changed: false,
       source,
-      detail: "Hermes One model library endpoint is already installed.",
+      detail: "Nastech One model library endpoint is already installed.",
     };
   }
 
@@ -314,8 +314,8 @@ export function patchDashboardModelLibrarySource(
     changed: true,
     source: patched,
     detail: withoutExisting.removed
-      ? "Moved Hermes One model library endpoint before the dashboard catch-all route."
-      : "Installed Hermes One model library endpoint.",
+      ? "Moved Nastech One model library endpoint before the dashboard catch-all route."
+      : "Installed Nastech One model library endpoint.",
   };
 }
 
@@ -379,7 +379,7 @@ export function patchDashboardCompatibilitySource(
 
 export function writeCompatFileAtomically(path: string, source: string): void {
   const backupPath = `${path}.orig`;
-  const tmpPath = `${path}.hermes-one-${process.pid}-${Date.now()}.tmp`;
+  const tmpPath = `${path}.nastech-one-${process.pid}-${Date.now()}.tmp`;
   if (!existsSync(backupPath)) {
     copyFileSync(path, backupPath);
   }
@@ -396,18 +396,18 @@ export function writeCompatFileAtomically(path: string, source: string): void {
   }
 }
 
-export function ensureLocalDashboardCompatibility(): HermesAgentCompatResult {
-  const path = join(HERMES_REPO, "hermes_cli", "web_server.py");
+export function ensureLocalDashboardCompatibility(): NastechAgentCompatResult {
+  const path = join(NASTECH_REPO, "nastech_cli", "web_server.py");
   try {
     const source = readFileSync(path, "utf-8");
     const patched = patchDashboardCompatibilitySource(source);
     if (!patched.compatible) {
-      const result: HermesAgentCompatResult = {
+      const result: NastechAgentCompatResult = {
         ok: false,
         target: "local",
         compatible: false,
         applied: false,
-        version: HERMES_AGENT_COMPAT_VERSION,
+        version: NASTECH_AGENT_COMPAT_VERSION,
         detail: patched.detail,
         path,
       };
@@ -419,25 +419,25 @@ export function ensureLocalDashboardCompatibility(): HermesAgentCompatResult {
       writeCompatFileAtomically(path, patched.source);
     }
 
-    const result: HermesAgentCompatResult = {
+    const result: NastechAgentCompatResult = {
       ok: true,
       target: "local",
       compatible: true,
       applied: patched.changed,
-      version: HERMES_AGENT_COMPAT_VERSION,
+      version: NASTECH_AGENT_COMPAT_VERSION,
       detail: patched.detail,
       path,
     };
     writeLocalMarker(result);
     return result;
   } catch (err) {
-    const result: HermesAgentCompatResult = {
+    const result: NastechAgentCompatResult = {
       ok: false,
       target: "local",
       compatible: false,
       applied: false,
-      version: HERMES_AGENT_COMPAT_VERSION,
-      detail: "Could not inspect local Hermes Agent dashboard source.",
+      version: NASTECH_AGENT_COMPAT_VERSION,
+      detail: "Could not inspect local Nastech Agent dashboard source.",
       path,
       error: err instanceof Error ? err.message : String(err),
     };
@@ -452,7 +452,7 @@ function shellQuote(value: string): string {
 
 export async function ensureSshDashboardCompatibility(
   config: SshConfig,
-): Promise<HermesAgentCompatResult> {
+): Promise<NastechAgentCompatResult> {
   const modelLibraryCompatBase64 = Buffer.from(
     MODEL_LIBRARY_COMPAT_SOURCE,
     "utf-8",
@@ -463,17 +463,17 @@ version = "2026-06-11.dashboard-chat-model-library.v2"
 model_library_compat_source = base64.b64decode("__MODEL_LIBRARY_COMPAT_BASE64__").decode("utf-8")
 candidates = []
 try:
-    import hermes_cli.web_server as ws
+    import nastech_cli.web_server as ws
     p = getattr(ws, "__file__", None)
     if p:
         candidates.append(p)
 except Exception:
     pass
 candidates.extend([
-    os.path.expanduser("~/hermes-agent/hermes_cli/web_server.py"),
-    os.path.expanduser("~/.hermes/hermes-agent/hermes_cli/web_server.py"),
-    "/opt/hermes/hermes_cli/web_server.py",
-    "/opt/hermes/hermes-agent/hermes_cli/web_server.py",
+    os.path.expanduser("~/nastech-agent/nastech_cli/web_server.py"),
+    os.path.expanduser("~/.nastech/nastech-agent/nastech_cli/web_server.py"),
+    "/opt/nastech/nastech_cli/web_server.py",
+    "/opt/nastech/nastech-agent/nastech_cli/web_server.py",
 ])
 seen = set()
 paths = []
@@ -489,15 +489,15 @@ if not path:
         "compatible": False,
         "applied": False,
         "version": version,
-        "detail": "Could not find Hermes Agent hermes_cli/web_server.py on the SSH host.",
+        "detail": "Could not find Nastech Agent nastech_cli/web_server.py on the SSH host.",
     }))
     sys.exit(0)
 with open(path, "r", encoding="utf-8") as f:
     source = f.read()
 details = []
 changed = False
-model_library_start = "# --- HERMES_ONE_MODEL_LIBRARY_COMPAT_V1 -------------------------------------"
-model_library_end = "# --- /HERMES_ONE_MODEL_LIBRARY_COMPAT_V1 ------------------------------------"
+model_library_start = "# --- NASTECH_ONE_MODEL_LIBRARY_COMPAT_V1 -------------------------------------"
+model_library_end = "# --- /NASTECH_ONE_MODEL_LIBRARY_COMPAT_V1 ------------------------------------"
 dashboard_spa_mount_anchor = "mount_spa(app)"
 def remove_model_library_compat_block(text):
     start = text.find(model_library_start)
@@ -520,7 +520,7 @@ def insert_model_library_compat_block(text):
     return text.rstrip() + "\n" + block + "\n"
 if re.search(r"\b_DASHBOARD_EMBEDDED_CHAT_ENABLED\s*=\s*True\b", source):
     compatible = True
-    details.append("Dashboard embedded chat is always enabled by this Hermes Agent.")
+    details.append("Dashboard embedded chat is always enabled by this Nastech Agent.")
 elif re.search(r"\bembedded_chat\s*:\s*bool\s*=\s*True\b", source):
     compatible = True
     details.append("Dashboard embedded chat is already enabled by default.")
@@ -528,10 +528,10 @@ elif re.search(r"(\bembedded_chat\s*:\s*bool\s*=\s*)False\b", source):
     source = re.sub(r"(\bembedded_chat\s*:\s*bool\s*=\s*)False\b", r"\1True", source, count=1)
     changed = True
     compatible = True
-    details.append("Patched Hermes Agent dashboard embedded_chat default to True.")
+    details.append("Patched Nastech Agent dashboard embedded_chat default to True.")
 else:
     compatible = False
-    details.append("Could not find the Hermes Agent embedded_chat default in web_server.py.")
+    details.append("Could not find the Nastech Agent embedded_chat default in web_server.py.")
 if compatible:
     original_source = source
     source_without_model_library, removed_model_library = remove_model_library_compat_block(source)
@@ -540,24 +540,24 @@ if compatible:
         if source != original_source:
             changed = True
             if removed_model_library:
-                details.append("Moved Hermes One model library endpoint before the dashboard catch-all route.")
+                details.append("Moved Nastech One model library endpoint before the dashboard catch-all route.")
             else:
-                details.append("Installed Hermes One model library endpoint.")
+                details.append("Installed Nastech One model library endpoint.")
         else:
-            details.append("Hermes One model library endpoint is already installed.")
+            details.append("Nastech One model library endpoint is already installed.")
     else:
         compatible = False
-        details.append("Could not find Hermes Agent model REST endpoints in web_server.py.")
+        details.append("Could not find Nastech Agent model REST endpoints in web_server.py.")
 if changed and compatible:
     backup_path = path + ".orig"
-    tmp_path = path + ".hermes-one-%s.tmp" % os.getpid()
+    tmp_path = path + ".nastech-one-%s.tmp" % os.getpid()
     if not os.path.exists(backup_path):
         with open(path, "rb") as src, open(backup_path, "wb") as dst:
             dst.write(src.read())
     with open(tmp_path, "w", encoding="utf-8") as f:
         f.write(source)
     os.replace(tmp_path, path)
-marker_dir = os.path.expanduser("~/.hermes/desktop-compat")
+marker_dir = os.path.expanduser("~/.nastech/desktop-compat")
 try:
     os.makedirs(marker_dir, exist_ok=True)
     with open(os.path.join(marker_dir, "dashboard-embedded-chat.json"), "w", encoding="utf-8") as f:
@@ -588,11 +588,11 @@ print(json.dumps({
       undefined,
       30_000,
     );
-    const parsed = JSON.parse(out.trim()) as HermesAgentCompatResult;
+    const parsed = JSON.parse(out.trim()) as NastechAgentCompatResult;
     return {
       ...parsed,
       target: "ssh",
-      version: parsed.version || HERMES_AGENT_COMPAT_VERSION,
+      version: parsed.version || NASTECH_AGENT_COMPAT_VERSION,
     };
   } catch (err) {
     return {
@@ -600,21 +600,21 @@ print(json.dumps({
       target: "ssh",
       compatible: false,
       applied: false,
-      version: HERMES_AGENT_COMPAT_VERSION,
-      detail: "Could not apply Hermes Agent compatibility patch over SSH.",
+      version: NASTECH_AGENT_COMPAT_VERSION,
+      detail: "Could not apply Nastech Agent compatibility patch over SSH.",
       error: err instanceof Error ? err.message : String(err),
     };
   }
 }
 
-export function remoteHttpCompatibilityResult(): HermesAgentCompatResult {
+export function remoteHttpCompatibilityResult(): NastechAgentCompatResult {
   return {
     ok: false,
     target: "remote-http",
     compatible: false,
     applied: false,
-    version: HERMES_AGENT_COMPAT_VERSION,
+    version: NASTECH_AGENT_COMPAT_VERSION,
     detail:
-      "Plain remote HTTP can be probed but not patched by Hermes One. Use SSH mode for deployable compatibility fixes or update the remote Hermes Agent directly.",
+      "Plain remote HTTP can be probed but not patched by Nastech One. Use SSH mode for deployable compatibility fixes or update the remote Nastech Agent directly.",
   };
 }

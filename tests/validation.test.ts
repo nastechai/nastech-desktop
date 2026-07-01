@@ -14,13 +14,13 @@ import { tmpdir } from "os";
  * is a known provider missing its expected env var.
  */
 
-const TEST_DIR = join(tmpdir(), `hermes-test-validation-${Date.now()}`);
+const TEST_DIR = join(tmpdir(), `nastech-test-validation-${Date.now()}`);
 
 async function freshValidation(
   home: string,
 ): Promise<typeof import("../src/main/validation")> {
   vi.resetModules();
-  process.env.HERMES_HOME = home;
+  process.env.NASTECH_HOME = home;
   return await import("../src/main/validation");
 }
 
@@ -37,7 +37,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  delete process.env.HERMES_HOME;
+  delete process.env.NASTECH_HOME;
   vi.resetModules();
   rmSync(TEST_DIR, { recursive: true, force: true });
 });
@@ -110,11 +110,11 @@ describe("validateChatReadiness", () => {
     expect(validateChatReadiness()).toEqual({ ok: true });
   });
 
-  // (`nous` previously fell open here on the assumption that the
+  // (`nastechai` previously fell open here on the assumption that the
   // gateway always had its own credential cache. Issue #367 showed
-  // that's not true — Nous Portal supports BOTH OAuth and API key,
+  // that's not true — Nastechai Portal supports BOTH OAuth and API key,
   // and the user can land in a state where neither is configured.
-  // The Nous-specific tests below cover the new behaviour.)
+  // The Nastechai-specific tests below cover the new behaviour.)
 
   it("fails open for localhost base_url even with no key", async () => {
     writeConfig(
@@ -188,47 +188,47 @@ describe("validateChatReadiness", () => {
     expect(r.expectedEnvKey).toBe("OPENAI_API_KEY");
   });
 
-  // ── Nous Portal (issue #367) ─────────────────────────────────
+  // ── Nastechai Portal (issue #367) ─────────────────────────────────
   //
-  // Nous supports both API key (NOUS_API_KEY in .env) and OAuth (token
+  // Nastechai supports both API key (NASTECHAIAPI_KEY in .env) and OAuth (token
   // cached in auth.json). The validator should fail open whenever the
   // engine has a usable credential — either source — and block only
   // when neither is present.
 
-  it("blocks for nous provider when neither NOUS_API_KEY nor auth.json evidence is present (#367)", async () => {
+  it("blocks for nastechai provider when neither NASTECHAIAPI_KEY nor auth.json evidence is present (#367)", async () => {
     writeConfig(
-      ["model:", "  provider: nous", "  default: hermes-4", ""].join("\n"),
+      ["model:", "  provider: nastechai", "  default: nastech-4", ""].join("\n"),
     );
     // No .env, no auth.json
     const { validateChatReadiness } = await freshValidation(TEST_DIR);
     const r = validateChatReadiness();
     expect(r.ok).toBe(false);
     expect(r.code).toBe("MISSING_API_KEY");
-    expect(r.expectedEnvKey).toBe("NOUS_API_KEY");
+    expect(r.expectedEnvKey).toBe("NASTECHAIAPI_KEY");
   });
 
-  it("allows nous when NOUS_API_KEY is set in .env", async () => {
+  it("allows nastechai when NASTECHAIAPI_KEY is set in .env", async () => {
     writeConfig(
-      ["model:", "  provider: nous", "  default: hermes-4", ""].join("\n"),
+      ["model:", "  provider: nastechai", "  default: nastech-4", ""].join("\n"),
     );
-    writeEnv("NOUS_API_KEY=sk-nous-test-12345\n");
+    writeEnv("NASTECHAIAPI_KEY=sk-nastechai-test-12345\n");
     const { validateChatReadiness } = await freshValidation(TEST_DIR);
     expect(validateChatReadiness()).toEqual({ ok: true });
   });
 
-  it("allows nous when auth.json has a properly-shaped OAuth entry", async () => {
+  it("allows nastechai when auth.json has a properly-shaped OAuth entry", async () => {
     writeConfig(
-      ["model:", "  provider: nous", "  default: hermes-4", ""].join("\n"),
+      ["model:", "  provider: nastechai", "  default: nastech-4", ""].join("\n"),
     );
-    // No NOUS_API_KEY in .env — OAuth-only setup
+    // No NASTECHAIAPI_KEY in .env — OAuth-only setup
     writeFileSync(
       join(TEST_DIR, "auth.json"),
       JSON.stringify(
         {
           version: 1,
           providers: {
-            nous: {
-              access_token: "oauth-token-from-nous-portal",
+            nastechai: {
+              access_token: "oauth-token-from-nastechai-portal",
               refresh_token: "rt-...",
               auth_type: "oauth_device_code",
             },
@@ -242,9 +242,9 @@ describe("validateChatReadiness", () => {
     expect(validateChatReadiness()).toEqual({ ok: true });
   });
 
-  it("allows nous when credential_pool.nous has a usable entry", async () => {
+  it("allows nastechai when credential_pool.nastechai has a usable entry", async () => {
     writeConfig(
-      ["model:", "  provider: nous", "  default: hermes-4", ""].join("\n"),
+      ["model:", "  provider: nastechai", "  default: nastech-4", ""].join("\n"),
     );
     writeFileSync(
       join(TEST_DIR, "auth.json"),
@@ -252,13 +252,13 @@ describe("validateChatReadiness", () => {
         {
           version: 1,
           credential_pool: {
-            nous: [
+            nastechai: [
               {
                 id: "n1",
                 label: "Key 1",
                 auth_type: "api_key",
-                access_token: "sk-nous-pooled-key",
-                base_url: "https://inference-api.nousresearch.com/v1",
+                access_token: "sk-nastechai-pooled-key",
+                base_url: "https://inference-api.nastechairesearch.com/v1",
                 priority: 0,
               },
             ],
@@ -272,11 +272,11 @@ describe("validateChatReadiness", () => {
     expect(validateChatReadiness()).toEqual({ ok: true });
   });
 
-  it("blocks nous when auth.json has only an empty providers entry (the wrong-schema case from #367)", async () => {
+  it("blocks nastechai when auth.json has only an empty providers entry (the wrong-schema case from #367)", async () => {
     // The exact malformed shape the credential-pool UI was writing —
     // `key` field instead of `access_token`. Engine can't read it.
     writeConfig(
-      ["model:", "  provider: nous", "  default: hermes-4", ""].join("\n"),
+      ["model:", "  provider: nastechai", "  default: nastech-4", ""].join("\n"),
     );
     writeFileSync(
       join(TEST_DIR, "auth.json"),
@@ -284,8 +284,8 @@ describe("validateChatReadiness", () => {
         {
           version: 1,
           credential_pool: {
-            nous: [
-              { key: "sk-nous-but-saved-under-wrong-field", label: "Key 1" },
+            nastechai: [
+              { key: "sk-nastechai-but-saved-under-wrong-field", label: "Key 1" },
             ],
           },
         },
@@ -296,17 +296,17 @@ describe("validateChatReadiness", () => {
     const { validateChatReadiness } = await freshValidation(TEST_DIR);
     const r = validateChatReadiness();
     expect(r.ok).toBe(false);
-    expect(r.expectedEnvKey).toBe("NOUS_API_KEY");
+    expect(r.expectedEnvKey).toBe("NASTECHAIAPI_KEY");
   });
 
-  it("nous-api variant is also recognized", async () => {
+  it("nastechai-api variant is also recognized", async () => {
     writeConfig(
-      ["model:", "  provider: nous-api", "  default: hermes-4", ""].join("\n"),
+      ["model:", "  provider: nastechai-api", "  default: nastech-4", ""].join("\n"),
     );
     // No creds anywhere
     const { validateChatReadiness } = await freshValidation(TEST_DIR);
     const r = validateChatReadiness();
     expect(r.ok).toBe(false);
-    expect(r.expectedEnvKey).toBe("NOUS_API_KEY");
+    expect(r.expectedEnvKey).toBe("NASTECHAIAPI_KEY");
   });
 });

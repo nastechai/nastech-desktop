@@ -16,13 +16,13 @@ import { tmpdir } from "os";
 // single-segment keys are pinned to column 0 (top-level only) so they
 // can't silently match a nested occurrence.
 
-const TEST_DIR = join(tmpdir(), `hermes-test-config-paths-${Date.now()}`);
+const TEST_DIR = join(tmpdir(), `nastech-test-config-paths-${Date.now()}`);
 
 async function importConfigWithHome(
   home: string,
 ): Promise<typeof import("../src/main/config")> {
   vi.resetModules();
-  process.env.HERMES_HOME = home;
+  process.env.NASTECH_HOME = home;
   return await import("../src/main/config");
 }
 
@@ -31,7 +31,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  delete process.env.HERMES_HOME;
+  delete process.env.NASTECH_HOME;
   vi.resetModules();
   rmSync(TEST_DIR, { recursive: true, force: true });
 });

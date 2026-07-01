@@ -14,6 +14,6 @@ export default {
     qwenDesc: "השתמשו במנוי Qwen שלכם",
     geminiDesc: "השתמשו בתוכנית Google AI Pro / Gemini שלכם",
     minimaxDesc: "השתמשו במנוי MiniMax שלכם",
-    nousDesc: "התחברו באמצעות מנוי Nous Portal שלכם",
+    nastechaiDesc: "התחברו באמצעות מנוי Nastechai Portal שלכם",
   },
 } as const;

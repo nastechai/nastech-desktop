@@ -1,5 +1,5 @@
 /**
- * Query Nous Portal's /v1/models via the gateway to find free models.
+ * Query Nastechai Portal's /v1/models via the gateway to find free models.
  */
 const { attach } = require("./e2e-attach");
 
@@ -7,8 +7,8 @@ const { attach } = require("./e2e-attach");
   const { browser, page } = await attach();
   const models = await page.evaluate(async () => {
     try {
-      return await window.hermesAPI.discoverProviderModels(
-        "nous",
+      return await window.nastechAPI.discoverProviderModels(
+        "nastechai",
         "",
         "",
       );

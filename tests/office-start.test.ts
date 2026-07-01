@@ -31,7 +31,7 @@ function sshConnection(): ConnectionConfig {
     ssh: {
       host: "office.example.com",
       port: 22,
-      username: "hermes",
+      username: "nastech",
       keyPath: "C:\\keys\\id_rsa",
       remotePort: 8642,
       localPort: 18642,

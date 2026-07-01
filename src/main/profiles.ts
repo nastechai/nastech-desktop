@@ -4,9 +4,9 @@ import { homedir } from "os";
 import { promises as fs } from "fs";
 import { existsSync } from "fs";
 import {
-  HERMES_HOME,
-  HERMES_PYTHON,
-  hermesCliArgs,
+  NASTECH_HOME,
+  NASTECH_PYTHON,
+  nastechCliArgs,
   getEnhancedPath,
 } from "./installer";
 import {
@@ -19,7 +19,7 @@ import {
 import { HIDDEN_SUBPROCESS_OPTIONS } from "./process-options";
 import { readProfileMeta, defaultColorForName } from "./profile-meta";
 
-const PROFILES_DIR = join(HERMES_HOME, "profiles");
+const PROFILES_DIR = join(NASTECH_HOME, "profiles");
 
 function commandErrorMessage(err: unknown): string {
   const e = err as {
@@ -99,7 +99,7 @@ async function isGatewayRunning(profilePath: string): Promise<boolean> {
   const pidFile = join(profilePath, "gateway.pid");
   try {
     const raw = (await fs.readFile(pidFile, "utf-8")).trim();
-    // The Python hermes CLI writes JSON: {"pid": <n>, "kind": ..., ...}.
+    // The Python nastech CLI writes JSON: {"pid": <n>, "kind": ..., ...}.
     // Older builds wrote a bare integer, so fall back to parseInt.
     const parsed = raw.startsWith("{")
       ? (JSON.parse(raw) as { pid?: unknown }).pid
@@ -130,7 +130,7 @@ export async function listProfiles(): Promise<ProfileInfo[]> {
   const activeName = await getActiveProfileName();
   const profiles: ProfileInfo[] = [];
 
-  // Default profile is HERMES_HOME itself
+  // Default profile is NASTECH_HOME itself
   const [
     defaultConfig,
     defaultHasEnv,
@@ -139,17 +139,17 @@ export async function listProfiles(): Promise<ProfileInfo[]> {
     defaultGw,
     defaultMeta,
   ] = await Promise.all([
-    readProfileConfig(HERMES_HOME),
-    fileExists(join(HERMES_HOME, ".env")),
-    fileExists(join(HERMES_HOME, "SOUL.md")),
-    countSkills(HERMES_HOME),
-    isGatewayRunning(HERMES_HOME),
+    readProfileConfig(NASTECH_HOME),
+    fileExists(join(NASTECH_HOME, ".env")),
+    fileExists(join(NASTECH_HOME, "SOUL.md")),
+    countSkills(NASTECH_HOME),
+    isGatewayRunning(NASTECH_HOME),
     readProfileMeta("default"),
   ]);
 
   profiles.push({
     name: "default",
-    path: HERMES_HOME,
+    path: NASTECH_HOME,
     isDefault: true,
     isActive: activeName === "default",
     model: defaultConfig.model,
@@ -162,7 +162,7 @@ export async function listProfiles(): Promise<ProfileInfo[]> {
     avatar: defaultMeta.avatar || null,
   });
 
-  // Named profiles under ~/.hermes/profiles/
+  // Named profiles under ~/.nastech/profiles/
   if (existsSync(PROFILES_DIR)) {
     try {
       const dirs = await fs.readdir(PROFILES_DIR);
@@ -175,7 +175,7 @@ export async function listProfiles(): Promise<ProfileInfo[]> {
         const stat = await fs.stat(profilePath);
         if (!stat.isDirectory()) return null;
 
-        // Any subdirectory of ~/.hermes/profiles/ is treated as a profile.
+        // Any subdirectory of ~/.nastech/profiles/ is treated as a profile.
         // We deliberately do NOT require config.yaml or .env to exist —
         // a freshly created profile may have neither yet, and filtering on
         // them silently hides it from the UI (issue #19).
@@ -243,13 +243,13 @@ export function createProfile(
     const args = cloneFrom
       ? ["profile", "create", name, "--clone-from", cloneFrom]
       : ["profile", "create", name];
-    execFileSync(HERMES_PYTHON, hermesCliArgs(args), {
-      cwd: join(HERMES_HOME, "hermes-agent"),
+    execFileSync(NASTECH_PYTHON, nastechCliArgs(args), {
+      cwd: join(NASTECH_HOME, "nastech-agent"),
       env: {
         ...process.env,
         PATH: getEnhancedPath(),
         HOME: homedir(),
-        HERMES_HOME,
+        NASTECH_HOME,
       },
       stdio: "pipe",
       timeout: 30000,
@@ -273,15 +273,15 @@ export function deleteProfile(name: string): {
 
   try {
     execFileSync(
-      HERMES_PYTHON,
-      hermesCliArgs(["profile", "delete", name, "--yes"]),
+      NASTECH_PYTHON,
+      nastechCliArgs(["profile", "delete", name, "--yes"]),
       {
-        cwd: join(HERMES_HOME, "hermes-agent"),
+        cwd: join(NASTECH_HOME, "nastech-agent"),
         env: {
           ...process.env,
           PATH: getEnhancedPath(),
           HOME: homedir(),
-          HERMES_HOME,
+          NASTECH_HOME,
         },
         stdio: "pipe",
         timeout: 30000,
@@ -300,13 +300,13 @@ export function setActiveProfile(name: string): void {
   }
 
   try {
-    execFileSync(HERMES_PYTHON, hermesCliArgs(["profile", "use", name]), {
-      cwd: join(HERMES_HOME, "hermes-agent"),
+    execFileSync(NASTECH_PYTHON, nastechCliArgs(["profile", "use", name]), {
+      cwd: join(NASTECH_HOME, "nastech-agent"),
       env: {
         ...process.env,
         PATH: getEnhancedPath(),
         HOME: homedir(),
-        HERMES_HOME,
+        NASTECH_HOME,
       },
       stdio: "pipe",
       timeout: 10000,

@@ -1,6 +1,6 @@
 # Profile Modal — Handoff
 
-A global, reusable profile detail/settings modal for Hermes Desktop (Electron + React renderer). Built on branch `pr/746`. This doc is a self-contained handoff so another agent can continue the work.
+A global, reusable profile detail/settings modal for Nastech Desktop (Electron + React renderer). Built on branch `pr/746`. This doc is a self-contained handoff so another agent can continue the work.
 
 ## What it is
 
@@ -36,7 +36,7 @@ openProfile("fatha", {
 });
 ```
 
-The modal **self-loads** its data via `window.hermesAPI.listProfiles()` (there is no single-profile IPC) and re-reads after every mutation, so callers only need `onChanged`/`onDeleted` to refresh their own lists.
+The modal **self-loads** its data via `window.nastechAPI.listProfiles()` (there is no single-profile IPC) and re-reads after every mutation, so callers only need `onChanged`/`onDeleted` to refresh their own lists.
 
 ## Current structure
 
@@ -59,7 +59,7 @@ The modal **self-loads** its data via `window.hermesAPI.listProfiles()` (there i
   skillCount, gatewayRunning, color?, avatar? }
 ```
 
-## IPC available on `window.hermesAPI` (no new IPC was added)
+## IPC available on `window.nastechAPI` (no new IPC was added)
 
 - `listProfiles()` → `ProfileInfo[]`
 - `setProfileColor(name, color)` → `{ success, error? }`

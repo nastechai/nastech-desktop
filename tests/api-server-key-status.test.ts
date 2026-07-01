@@ -9,11 +9,11 @@ import { tmpdir } from "os";
  * missing-key diagnostic in getApiServerKey.
  *
  * Runs the REAL chain (config.yaml → getSecretsProvider →
- * CommandSecretsProvider → /bin/sh) against a temp HERMES_HOME with synthetic
+ * CommandSecretsProvider → /bin/sh) against a temp NASTECH_HOME with synthetic
  * markers, mirroring tests/api-server-key-secrets-provider.test.ts.
  */
 
-const TEST_DIR = join(tmpdir(), `hermes-test-key-status-${Date.now()}`);
+const TEST_DIR = join(tmpdir(), `nastech-test-key-status-${Date.now()}`);
 const itPosix = process.platform === "win32" ? it.skip : it;
 const ORIGINAL_API_SERVER_KEY = process.env.API_SERVER_KEY;
 
@@ -21,7 +21,7 @@ async function freshConfig(
   home: string,
 ): Promise<typeof import("../src/main/config")> {
   vi.resetModules();
-  process.env.HERMES_HOME = home;
+  process.env.NASTECH_HOME = home;
   return await import("../src/main/config");
 }
 
@@ -33,7 +33,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  delete process.env.HERMES_HOME;
+  delete process.env.NASTECH_HOME;
   if (ORIGINAL_API_SERVER_KEY === undefined) delete process.env.API_SERVER_KEY;
   else process.env.API_SERVER_KEY = ORIGINAL_API_SERVER_KEY;
   vi.restoreAllMocks();

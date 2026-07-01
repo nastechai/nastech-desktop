@@ -14,6 +14,6 @@ export default {
     qwenDesc: "Use your Qwen subscription",
     geminiDesc: "Use your Google AI Pro / Gemini plan",
     minimaxDesc: "Use your MiniMax subscription",
-    nousDesc: "Sign in with your Nous Portal subscription",
+    nastechaiDesc: "Sign in with your Nastechai Portal subscription",
   },
 } as const;

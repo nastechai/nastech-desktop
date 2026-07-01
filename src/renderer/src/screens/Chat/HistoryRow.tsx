@@ -4,7 +4,7 @@ import { Brain, ChevronRight, Wrench } from "../../assets/icons";
 import { useI18n } from "../../components/useI18n";
 import { AttachmentChip } from "../../components/AttachmentChip";
 import { ToolGlyph, humanizeToolName } from "../../components/toolMeta";
-import { HermesAvatar, AvatarSpacer } from "./MessageRow";
+import { NastechAvatar, AvatarSpacer } from "./MessageRow";
 import type {
   Attachment,
   ReasoningMessage,
@@ -35,7 +35,7 @@ export const ReasoningRow = memo(function ReasoningRow({
         showAvatar ? "" : " chat-message--grouped"
       }`}
     >
-      {showAvatar ? <HermesAvatar active={active} /> : <AvatarSpacer />}
+      {showAvatar ? <NastechAvatar active={active} /> : <AvatarSpacer />}
       <div
         className={`chat-reasoning-group${
           active ? " chat-reasoning-group--active" : ""
@@ -260,7 +260,7 @@ export const ToolActivityGroup = memo(function ToolActivityGroup({
         showAvatar ? "" : " chat-message--grouped"
       }`}
     >
-      {showAvatar ? <HermesAvatar active={active} /> : <AvatarSpacer />}
+      {showAvatar ? <NastechAvatar active={active} /> : <AvatarSpacer />}
       <div
         className={`chat-tool-group${active ? " chat-tool-group--active" : ""}`}
       >

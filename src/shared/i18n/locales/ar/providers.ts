@@ -14,6 +14,6 @@ export default {
     qwenDesc: "استخدام اشتراك Qwen الخاص بك",
     geminiDesc: "استخدام خطة Google AI Pro / Gemini الخاصة بك",
     minimaxDesc: "استخدام اشتراك MiniMax الخاص بك",
-    nousDesc: "تسجيل الدخول باشتراك Nous Portal الخاص بك",
+    nastechaiDesc: "تسجيل الدخول باشتراك Nastechai Portal الخاص بك",
   },
 } as const;

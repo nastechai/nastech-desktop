@@ -96,12 +96,12 @@ function Harness({
     connectionMode,
     enabled: true,
     fallbackOnUnavailable,
-    hermesSessionId: null,
+    nastechSessionId: null,
     messages,
     model,
     profile: undefined,
     provider,
-    setHermesSessionId: vi.fn(),
+    setNastechSessionId: vi.fn(),
     setIsLoading: vi.fn(),
     setMessages,
     setToolProgress: vi.fn(),
@@ -141,7 +141,7 @@ describe("useDashboardChatTransport recovery", () => {
     dashboardMock.instances.length = 0;
     dashboardMock.onEvent = null;
     dashboardMock.request.mockReset();
-    Object.defineProperty(window, "hermesAPI", {
+    Object.defineProperty(window, "nastechAPI", {
       configurable: true,
       value: {
         recordSessionContinuation: vi.fn(async () => true),
@@ -247,14 +247,14 @@ describe("useDashboardChatTransport recovery", () => {
         ],
       },
     });
-    expect(window.hermesAPI.recordSessionLocalError).toHaveBeenCalledWith(
+    expect(window.nastechAPI.recordSessionLocalError).toHaveBeenCalledWith(
       "stored-chat",
       {
         error: "Invalid API Key",
         userContent: "bad provider turn",
       },
     );
-    expect(window.hermesAPI.recordSessionContinuation).toHaveBeenCalledWith(
+    expect(window.nastechAPI.recordSessionContinuation).toHaveBeenCalledWith(
       "stored-chat",
       [
         { kind: "user", content: "bad provider turn" },
@@ -286,7 +286,7 @@ describe("useDashboardChatTransport recovery", () => {
       return {};
     });
 
-    Object.defineProperty(window, "hermesAPI", {
+    Object.defineProperty(window, "nastechAPI", {
       configurable: true,
       value: {
         recordSessionContinuation: vi.fn(async () => true),
@@ -312,7 +312,7 @@ describe("useDashboardChatTransport recovery", () => {
       firstSend = api.send?.("first prompt") ?? null;
     });
     await waitFor(() =>
-      expect(window.hermesAPI.startDashboard).toHaveBeenCalledTimes(1),
+      expect(window.nastechAPI.startDashboard).toHaveBeenCalledTimes(1),
     );
 
     await act(async () => {
@@ -370,9 +370,9 @@ describe("useDashboardChatTransport unavailable fallback (issue #667)", () => {
   function mockStartDashboard(): ReturnType<typeof vi.fn> {
     const startDashboard = vi.fn(async () => ({
       running: false,
-      error: "Hermes dashboard chat WebSocket is unavailable (404)",
+      error: "Nastech dashboard chat WebSocket is unavailable (404)",
     }));
-    Object.defineProperty(window, "hermesAPI", {
+    Object.defineProperty(window, "nastechAPI", {
       configurable: true,
       value: {
         recordSessionContinuation: vi.fn(async () => true),

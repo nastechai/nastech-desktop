@@ -9,16 +9,16 @@ import { join } from "path";
 import { getConnectionConfig, type ConnectionConfig } from "./config";
 import {
   getEnhancedPath,
-  hermesCliArgs,
-  HERMES_HOME,
-  HERMES_PYTHON,
-  HERMES_REPO,
+  nastechCliArgs,
+  NASTECH_HOME,
+  NASTECH_PYTHON,
+  NASTECH_REPO,
 } from "./installer";
 import { buildLocalDashboardCliArgs } from "./dashboard-launch";
 import {
   ensureLocalDashboardCompatibility,
   ensureSshDashboardCompatibility,
-} from "./hermes-agent-compat";
+} from "./nastech-agent-compat";
 import { HIDDEN_SUBPROCESS_OPTIONS } from "./process-options";
 import { ensureSshTunnel, getSshTunnelUrl } from "./ssh-tunnel";
 import {
@@ -160,11 +160,11 @@ function getManagedDashboard(profile?: string): ManagedDashboard | undefined {
 }
 
 function unsupportedReasonForLocalSpawn(): string | undefined {
-  if (!existsSync(HERMES_REPO)) {
-    return `Hermes repo not found at ${HERMES_REPO}.`;
+  if (!existsSync(NASTECH_REPO)) {
+    return `Nastech repo not found at ${NASTECH_REPO}.`;
   }
-  if (!existsSync(HERMES_PYTHON)) {
-    return `Hermes Python environment not found at ${HERMES_PYTHON}.`;
+  if (!existsSync(NASTECH_PYTHON)) {
+    return `Nastech Python environment not found at ${NASTECH_PYTHON}.`;
   }
   return undefined;
 }
@@ -176,11 +176,11 @@ function dashboardLogPath(profile: string | undefined): string {
 }
 
 function dashboardHasPrebuiltWebDist(): boolean {
-  return existsSync(join(HERMES_REPO, "hermes_cli", "web_dist", "index.html"));
+  return existsSync(join(NASTECH_REPO, "nastech_cli", "web_dist", "index.html"));
 }
 
 async function getFreePort(): Promise<number> {
-  const preferred = Number(process.env.HERMES_DESKTOP_DASHBOARD_PORT);
+  const preferred = Number(process.env.NASTECH_DESKTOP_DASHBOARD_PORT);
   if (Number.isInteger(preferred) && preferred > 0 && preferred < 65536) {
     if (await isPortFree(preferred)) return preferred;
   }
@@ -221,7 +221,7 @@ function requestJson(
         method: "GET",
         headers: {
           "Content-Type": "application/json",
-          "X-Hermes-Session-Token": token,
+          "X-Nastech-Session-Token": token,
         },
       },
       (res) => {
@@ -259,7 +259,7 @@ function requestJson(
     req.setTimeout(timeoutMs, () => {
       req.destroy(
         new Error(
-          `Timed out connecting to Hermes dashboard after ${timeoutMs}ms`,
+          `Timed out connecting to Nastech dashboard after ${timeoutMs}ms`,
         ),
       );
     });
@@ -305,7 +305,7 @@ export function probeDashboardWebSocket(
         const body = Buffer.concat(chunks).toString("utf8").trim();
         finish(
           new Error(
-            `Hermes dashboard chat WebSocket is unavailable (${res.statusCode}${
+            `Nastech dashboard chat WebSocket is unavailable (${res.statusCode}${
               body ? `: ${body.slice(0, 160)}` : ""
             })`,
           ),
@@ -316,7 +316,7 @@ export function probeDashboardWebSocket(
     req.setTimeout(timeoutMs, () => {
       finish(
         new Error(
-          `Timed out connecting to Hermes dashboard chat WebSocket after ${timeoutMs}ms`,
+          `Timed out connecting to Nastech dashboard chat WebSocket after ${timeoutMs}ms`,
         ),
       );
     });
@@ -343,7 +343,7 @@ async function waitForDashboardReady(
     lastError instanceof Error
       ? lastError.message
       : "dashboard did not respond";
-  throw new Error(`Timed out waiting for Hermes dashboard: ${message}`);
+  throw new Error(`Timed out waiting for Nastech dashboard: ${message}`);
 }
 
 function dashboardStatusRequiresOAuth(status: unknown): boolean {
@@ -386,7 +386,7 @@ async function getRemoteDashboardStatusForConfig(
         supported: true,
         running: false,
         error:
-          "Remote dashboard requires OAuth browser authentication. Token-based remote dashboard is supported now; OAuth ticket flow is not wired in Hermes One yet.",
+          "Remote dashboard requires OAuth browser authentication. Token-based remote dashboard is supported now; OAuth ticket flow is not wired in Nastech One yet.",
       };
     }
 
@@ -446,7 +446,7 @@ async function getSshDashboardStatusForConfig(
       supported: true,
       running: false,
       error:
-        "SSH dashboard transport needs an active tunnel and API_SERVER_KEY on the remote Hermes host.",
+        "SSH dashboard transport needs an active tunnel and API_SERVER_KEY on the remote Nastech host.",
     };
   }
 
@@ -461,7 +461,7 @@ async function getSshDashboardStatusForConfig(
         running: false,
         connection,
         error:
-          "SSH dashboard requires OAuth browser authentication. Token-based dashboard over SSH is supported now; OAuth ticket flow is not wired in Hermes One yet.",
+          "SSH dashboard requires OAuth browser authentication. Token-based dashboard over SSH is supported now; OAuth ticket flow is not wired in Nastech One yet.",
       };
     }
 
@@ -560,17 +560,17 @@ export async function startDashboard(
 
   let proc: ChildProcess;
   try {
-    proc = spawn(HERMES_PYTHON, hermesCliArgs(cliArgs), {
-      cwd: HERMES_REPO,
+    proc = spawn(NASTECH_PYTHON, nastechCliArgs(cliArgs), {
+      cwd: NASTECH_REPO,
       env: {
         ...process.env,
         PATH: getEnhancedPath(),
         HOME: process.env.HOME || homedir(),
-        HERMES_HOME,
-        HERMES_DASHBOARD_SESSION_TOKEN: token,
-        HERMES_DESKTOP: "1",
+        NASTECH_HOME,
+        NASTECH_DASHBOARD_SESSION_TOKEN: token,
+        NASTECH_DESKTOP: "1",
         ...(hasPrebuiltWebDist
-          ? { HERMES_WEB_DIST: join(HERMES_REPO, "hermes_cli", "web_dist") }
+          ? { NASTECH_WEB_DIST: join(NASTECH_REPO, "nastech_cli", "web_dist") }
           : {}),
       },
       stdio: ["ignore", "ignore", stderrFd],

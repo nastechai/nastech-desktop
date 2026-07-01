@@ -1,7 +1,7 @@
 /**
  * Slash-command execution pipeline for dashboard (gateway) chat.
  *
- * Mirrors hermes-agent's reference client (`web/src/lib/slashExec.ts`, itself a
+ * Mirrors nastech-agent's reference client (`web/src/lib/slashExec.ts`, itself a
  * port of the Ink TUI's `createSlashHandler.ts`). Without this, the desktop
  * sent a typed `/compact` (and friends) to the agent as a literal user prompt
  * via `prompt.submit`, so the model just echoed it back as prose — useless.

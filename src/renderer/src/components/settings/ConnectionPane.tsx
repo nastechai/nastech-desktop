@@ -119,7 +119,7 @@ export default function ConnectionPane(): React.JSX.Element {
             disabled={generatingKey}
             onClick={async () => {
               setGeneratingKey(true);
-              await window.hermesAPI.generateApiServerKey(profile);
+              await window.nastechAPI.generateApiServerKey(profile);
               setApiServerKeyMissing(false);
               setGeneratingKey(false);
               setConnStatus(t("settings.apiGenerated"));
@@ -202,8 +202,8 @@ export default function ConnectionPane(): React.JSX.Element {
               ))}
             </div>
             <div className="settings-field-hint">
-              Auto tries the Hermes dashboard WebSocket first, then falls back
-              to the legacy remote API. Dashboard requires the remote Hermes
+              Auto tries the Nastech dashboard WebSocket first, then falls back
+              to the legacy remote API. Dashboard requires the remote Nastech
               dashboard URL and a valid dashboard session token.
             </div>
             {transportProbe && (
@@ -216,7 +216,7 @@ export default function ConnectionPane(): React.JSX.Element {
               </div>
             )}
           </div>
-          <div className="settings-hermes-actions">
+          <div className="settings-nastech-actions">
             <button
               className="btn btn-secondary"
               onClick={handleTestConnection}
@@ -323,7 +323,7 @@ export default function ConnectionPane(): React.JSX.Element {
               ))}
             </div>
             <div className="settings-field-hint">
-              Auto tries the Hermes dashboard WebSocket through the SSH tunnel
+              Auto tries the Nastech dashboard WebSocket through the SSH tunnel
               first, then falls back to legacy SSH chat. Dashboard forces the
               upstream dashboard path; Legacy keeps the older SSH transport.
             </div>
@@ -337,7 +337,7 @@ export default function ConnectionPane(): React.JSX.Element {
               </div>
             )}
           </div>
-          <div className="settings-hermes-actions">
+          <div className="settings-nastech-actions">
             <button
               className="btn btn-secondary"
               onClick={handleTestConnection}
@@ -386,7 +386,7 @@ export default function ConnectionPane(): React.JSX.Element {
                 onChange={async (e) => {
                   const val = e.target.checked;
                   setForceIpv4(val);
-                  await window.hermesAPI.setConfig(
+                  await window.nastechAPI.setConfig(
                     "network.force_ipv4",
                     val ? "true" : "false",
                     profile,

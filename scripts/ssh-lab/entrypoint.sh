@@ -6,9 +6,9 @@ if [ ! -s /lab/authorized_keys ]; then
   exit 1
 fi
 
-cp /lab/authorized_keys /home/hermes/.ssh/authorized_keys
-chown -R hermes:hermes /home/hermes/.ssh
-chmod 600 /home/hermes/.ssh/authorized_keys
+cp /lab/authorized_keys /home/nastech/.ssh/authorized_keys
+chown -R nastech:nastech /home/nastech/.ssh
+chmod 600 /home/nastech/.ssh/authorized_keys
 
 cat >/etc/ssh/sshd_config <<'EOF'
 Port 22
@@ -16,7 +16,7 @@ ListenAddress 0.0.0.0
 PasswordAuthentication no
 PubkeyAuthentication yes
 PermitRootLogin no
-AllowUsers hermes
+AllowUsers nastech
 AllowTcpForwarding yes
 PermitOpen any
 GatewayPorts no

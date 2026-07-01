@@ -1,5 +1,5 @@
 /**
- * Full live visual regression suite for Hermes One.
+ * Full live visual regression suite for Nastech One.
  *
  * This drives the running Electron app through Chrome DevTools Protocol and
  * checks the rendered UI. It intentionally uses the real chat composer,
@@ -114,59 +114,59 @@ const args = parseArgs(process.argv.slice(2));
 const RUN_ID =
   args.runId ||
   new Date().toISOString().replace(/\D/g, "").slice(0, 14);
-const MODES = String(args.modes || process.env.HERMES_VISUAL_MODES || "local,remote,ssh")
+const MODES = String(args.modes || process.env.NASTECH_VISUAL_MODES || "local,remote,ssh")
   .split(",")
   .map((m) => m.trim())
   .filter(Boolean);
 const CDP_PORT = args.cdpPort || process.env.CDP_PORT || "19333";
 const REMOTE_URL =
-  args.remoteUrl || process.env.HERMES_REMOTE_URL || DEFAULT_REMOTE_URL;
+  args.remoteUrl || process.env.NASTECH_REMOTE_URL || DEFAULT_REMOTE_URL;
 const REMOTE_MEDIA =
-  args.remoteMedia || process.env.HERMES_REMOTE_MEDIA || DEFAULT_REMOTE_MEDIA;
+  args.remoteMedia || process.env.NASTECH_REMOTE_MEDIA || DEFAULT_REMOTE_MEDIA;
 const LOCAL_MEDIA =
-  args.localMedia || process.env.HERMES_LOCAL_MEDIA || DEFAULT_LOCAL_MEDIA;
+  args.localMedia || process.env.NASTECH_LOCAL_MEDIA || DEFAULT_LOCAL_MEDIA;
 const GOOD_MODEL = {
   provider:
     args.goodProvider ||
-    process.env.HERMES_VISUAL_GOOD_PROVIDER ||
+    process.env.NASTECH_VISUAL_GOOD_PROVIDER ||
     DEFAULT_GOOD_MODEL.provider,
   model:
     args.goodModel ||
-    process.env.HERMES_VISUAL_GOOD_MODEL ||
+    process.env.NASTECH_VISUAL_GOOD_MODEL ||
     DEFAULT_GOOD_MODEL.model,
   baseUrl:
     args.goodBaseUrl ||
-    process.env.HERMES_VISUAL_GOOD_BASE_URL ||
+    process.env.NASTECH_VISUAL_GOOD_BASE_URL ||
     DEFAULT_GOOD_MODEL.baseUrl,
 };
 const BAD_MODEL = {
   provider:
     args.badProvider ||
-    process.env.HERMES_VISUAL_BAD_PROVIDER ||
+    process.env.NASTECH_VISUAL_BAD_PROVIDER ||
     DEFAULT_BAD_MODEL.provider,
   model:
     args.badModel ||
-    process.env.HERMES_VISUAL_BAD_MODEL ||
+    process.env.NASTECH_VISUAL_BAD_MODEL ||
     DEFAULT_BAD_MODEL.model,
   baseUrl:
     args.badBaseUrl ||
-    process.env.HERMES_VISUAL_BAD_BASE_URL ||
+    process.env.NASTECH_VISUAL_BAD_BASE_URL ||
     DEFAULT_BAD_MODEL.baseUrl,
 };
 
 const OUTPUT_DIR = path.resolve(
   args.outputDir ||
-    process.env.HERMES_VISUAL_OUTPUT_DIR ||
+    process.env.NASTECH_VISUAL_OUTPUT_DIR ||
     path.join(".sandbox", "live-visual-regression", RUN_ID),
 );
 const REPORT_PATH = path.resolve(
   args.report ||
-    process.env.HERMES_VISUAL_REPORT ||
+    process.env.NASTECH_VISUAL_REPORT ||
     path.join(OUTPUT_DIR, "report.json"),
 );
 const PASTE_IMAGE = path.resolve(
   args.pasteImage ||
-    process.env.HERMES_VISUAL_PASTE_IMAGE ||
+    process.env.NASTECH_VISUAL_PASTE_IMAGE ||
     firstExisting([
       path.join(os.tmpdir(), "codex-clipboard-bd73d905-fefb-4510-8e87-5bee9e0d7a22.png"),
       LOCAL_MEDIA,
@@ -183,11 +183,11 @@ const TIMEOUTS = {
   restore: Number(args.restoreTimeout || 45_000),
 };
 
-let cachedRemoteToken = args.remoteToken || process.env.HERMES_REMOTE_TOKEN || "";
+let cachedRemoteToken = args.remoteToken || process.env.NASTECH_REMOTE_TOKEN || "";
 
 if (args.help) {
   console.log(`
-Hermes One live visual regression suite
+Nastech One live visual regression suite
 
 Usage:
   node scripts/drive-live-regression-suite.js [options]
@@ -260,7 +260,7 @@ async function readRemoteDashboardToken() {
     signal: AbortSignal.timeout(15_000),
   });
   const html = await response.text();
-  const match = /__HERMES_SESSION_TOKEN__\s*=\s*"([^"]+)"/.exec(html);
+  const match = /__NASTECH_SESSION_TOKEN__\s*=\s*"([^"]+)"/.exec(html);
   assert(match, "Remote dashboard token was not found in dashboard shell HTML", {
     remoteUrl: REMOTE_URL,
   });
@@ -447,26 +447,26 @@ async function newChat(page) {
 
 async function setConnectionMode(page, mode) {
   if (mode === "local") {
-    await renderer(page, () => window.hermesAPI.setConnectionConfig("local", "", ""));
+    await renderer(page, () => window.nastechAPI.setConnectionConfig("local", "", ""));
   } else if (mode === "remote") {
     const token = await readRemoteDashboardToken();
     await renderer(
       page,
-      ({ url, token }) => window.hermesAPI.setConnectionConfig("remote", url, token),
+      ({ url, token }) => window.nastechAPI.setConnectionConfig("remote", url, token),
       { url: REMOTE_URL, token },
     );
   } else if (mode === "ssh") {
     const token = await readRemoteDashboardToken();
     await renderer(
       page,
-      ({ url, token }) => window.hermesAPI.setConnectionConfig("remote", url, token),
+      ({ url, token }) => window.nastechAPI.setConnectionConfig("remote", url, token),
       { url: REMOTE_URL, token },
     );
-    const cfg = await renderer(page, () => window.hermesAPI.getConnectionConfig());
+    const cfg = await renderer(page, () => window.nastechAPI.getConnectionConfig());
     await renderer(
       page,
       (ssh) =>
-        window.hermesAPI.setSshConfig(
+        window.nastechAPI.setSshConfig(
           ssh.host,
           ssh.port,
           ssh.username,
@@ -481,7 +481,7 @@ async function setConnectionMode(page, mode) {
   }
 
   await sleep(mode === "ssh" ? 5_000 : 2_500);
-  const cfg = await renderer(page, () => window.hermesAPI.getConnectionConfig());
+  const cfg = await renderer(page, () => window.nastechAPI.getConnectionConfig());
   assert(cfg.mode === mode, `Connection mode did not switch to ${mode}`, { cfg });
   return cfg;
 }
@@ -490,7 +490,7 @@ async function setModel(page, model) {
   await renderer(
     page,
     ({ provider, model, baseUrl }) =>
-      window.hermesAPI.setModelConfig(provider, model, baseUrl || ""),
+      window.nastechAPI.setModelConfig(provider, model, baseUrl || ""),
     model,
   );
   await sleep(1_000);
@@ -516,7 +516,7 @@ async function setModelConfigOnly(page, model) {
   await renderer(
     page,
     ({ provider, model, baseUrl }) =>
-      window.hermesAPI.setModelConfig(provider, model, baseUrl || ""),
+      window.nastechAPI.setModelConfig(provider, model, baseUrl || ""),
     model,
   );
   await sleep(1_000);
@@ -603,7 +603,7 @@ async function addTemporaryModel(page, mode, runId) {
 async function addConfiguredModel(page, model) {
   const added = await renderer(
     page,
-    (m) => window.hermesAPI.addModel(m.name, m.provider, m.model, m.baseUrl),
+    (m) => window.nastechAPI.addModel(m.name, m.provider, m.model, m.baseUrl),
     model,
   );
   await sleep(1_500);
@@ -612,7 +612,7 @@ async function addConfiguredModel(page, model) {
 
 async function removeTemporaryModel(page, id) {
   if (!id) return;
-  await renderer(page, (modelId) => window.hermesAPI.removeModel(modelId), id).catch(
+  await renderer(page, (modelId) => window.nastechAPI.removeModel(modelId), id).catch(
     () => false,
   );
   await sleep(1_500);
@@ -813,7 +813,7 @@ async function runMode(page, report, mode) {
       await setConnectionMode(page, opposite);
       await setConnectionMode(page, mode);
       const persisted = await renderer(page, (model) =>
-        window.hermesAPI
+        window.nastechAPI
           .listModels()
           .then((rows) => rows.some((row) => row.model === model)),
         added.model,
@@ -822,7 +822,7 @@ async function runMode(page, report, mode) {
 
       await removeTemporaryModel(page, added.id);
       const removed = await renderer(page, (model) =>
-        window.hermesAPI
+        window.nastechAPI
           .listModels()
           .then((rows) => !rows.some((row) => row.model === model)),
         added.model,
@@ -976,13 +976,13 @@ async function runMode(page, report, mode) {
   ensureDir(OUTPUT_DIR);
   const { browser, page } = await attach({
     cdpUrl: `http://127.0.0.1:${CDP_PORT}`,
-    titleHint: "Hermes One",
+    titleHint: "Nastech One",
   });
   page.setDefaultTimeout(15_000);
 
   const original = await renderer(page, async () => ({
-    connection: await window.hermesAPI.getConnectionConfig(),
-    model: await window.hermesAPI.getModelConfig().catch(() => null),
+    connection: await window.nastechAPI.getConnectionConfig(),
+    model: await window.nastechAPI.getModelConfig().catch(() => null),
   }));
 
   if (original.connection.mode !== "local" && !cachedRemoteToken) {
@@ -1017,8 +1017,8 @@ async function runMode(page, report, mode) {
     assert(page.url(), "No renderer page attached");
     assert(await page.title(), "Renderer page has no title");
     assert(
-      await renderer(page, () => Boolean(window.hermesAPI && window.hermesAPI.sendMessage)),
-      "Renderer hermesAPI is not available",
+      await renderer(page, () => Boolean(window.nastechAPI && window.nastechAPI.sendMessage)),
+      "Renderer nastechAPI is not available",
     );
     assert(
       fs.existsSync(PASTE_IMAGE),
@@ -1036,10 +1036,10 @@ async function runMode(page, report, mode) {
         async ({ connection, model, remoteToken }) => {
           try {
             if (connection.mode === "local") {
-              await window.hermesAPI.setConnectionConfig("local", "", "");
+              await window.nastechAPI.setConnectionConfig("local", "", "");
             } else if (connection.mode === "remote") {
               if (remoteToken) {
-                await window.hermesAPI.setConnectionConfig(
+                await window.nastechAPI.setConnectionConfig(
                   "remote",
                   connection.remoteUrl || "",
                   remoteToken,
@@ -1047,14 +1047,14 @@ async function runMode(page, report, mode) {
               }
             } else if (connection.mode === "ssh") {
               if (remoteToken) {
-                await window.hermesAPI.setConnectionConfig(
+                await window.nastechAPI.setConnectionConfig(
                   "remote",
                   connection.remoteUrl || "",
                   remoteToken,
                 );
               }
               if (connection.ssh) {
-                await window.hermesAPI.setSshConfig(
+                await window.nastechAPI.setSshConfig(
                   connection.ssh.host,
                   connection.ssh.port,
                   connection.ssh.username,
@@ -1068,7 +1068,7 @@ async function runMode(page, report, mode) {
             /* best effort */
           }
           try {
-            await window.hermesAPI.setConnectionChatTransports(
+            await window.nastechAPI.setConnectionChatTransports(
               connection.remoteChatTransport || "auto",
               connection.sshChatTransport || "auto",
             );
@@ -1077,7 +1077,7 @@ async function runMode(page, report, mode) {
           }
           if (model) {
             try {
-              await window.hermesAPI.setModelConfig(
+              await window.nastechAPI.setModelConfig(
                 model.provider,
                 model.model,
                 model.baseUrl || "",

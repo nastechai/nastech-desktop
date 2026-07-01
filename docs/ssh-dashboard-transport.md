@@ -9,19 +9,19 @@ Status: **design / not yet implemented.** A reliable legacy-HTTP fallback shippe
 The desktop's dashboard chat transport speaks WebSocket JSON-RPC at **`/api/ws`**
 (`src/renderer/src/screens/Chat/dashboardGatewayClient.ts`, URL built in `src/main/dashboard.ts`).
 
-In `hermes-agent`, `/api/ws` is served **only** by `hermes dashboard`
-(`hermes_cli/web_server.py` → `start_server`, gated by `_DASHBOARD_EMBEDDED_CHAT_ENABLED = True`). It is
-**never** served by `hermes gateway` (`gateway/...`, the api_server, which serves `/v1/chat/completions`,
+In `nastech-agent`, `/api/ws` is served **only** by `nastech dashboard`
+(`nastech_cli/web_server.py` → `start_server`, gated by `_DASHBOARD_EMBEDDED_CHAT_ENABLED = True`). It is
+**never** served by `nastech gateway` (`gateway/...`, the api_server, which serves `/v1/chat/completions`,
 `/health`, etc.).
 
 But SSH mode today:
 
-1. Starts `hermes gateway start` on the remote — `buildGatewayStartCommand` in `src/main/ssh-remote.ts`.
+1. Starts `nastech gateway start` on the remote — `buildGatewayStartCommand` in `src/main/ssh-remote.ts`.
 2. Tunnels the **gateway** port (`config.remotePort`, default 8642) — `ensureSshTunnel` in
    `src/main/ssh-tunnel.ts`.
 3. Connects `ws://127.0.0.1:{tunnelPort}/api/ws` — which 404s on the gateway.
 
-A second, independent blocker: `/api/ws` authenticates with `HERMES_DASHBOARD_SESSION_TOKEN`
+A second, independent blocker: `/api/ws` authenticates with `NASTECH_DASHBOARD_SESSION_TOKEN`
 (`web_server.py` `_SESSION_TOKEN`; `?token=<…>` on loopback), but the SSH path passes the remote
 `API_SERVER_KEY` (`sshReadRemoteApiKey` in `src/main/ssh-remote.ts`). Even a correctly-tunneled
 dashboard would reject the WS upgrade.
@@ -36,9 +36,9 @@ _immediately_ instead of re-running the multi-second status+probe each time. It 
 connection change. This makes SSH chat **work** (degraded: no profile switching / session history /
 dashboard slash commands).
 
-## Full design: run a remote `hermes dashboard` and tunnel it
+## Full design: run a remote `nastech dashboard` and tunnel it
 
-Goal: restore the dashboard transport over SSH by talking to a real remote `hermes dashboard`.
+Goal: restore the dashboard transport over SSH by talking to a real remote `nastech dashboard`.
 
 ### 1. Start the remote dashboard (not the gateway)
 
@@ -46,13 +46,13 @@ Add `sshStartDashboard(config, sessionToken, port)` in `src/main/ssh-remote.ts`,
 `buildGatewayStartCommand`. It should run, detached:
 
 ```
-HERMES_DASHBOARD_SESSION_TOKEN=<sessionToken> \
-  nohup hermes dashboard --no-open --host 127.0.0.1 --port <port> \
-  > $HOME/.hermes/dashboard.log 2>&1 &
+NASTECH_DASHBOARD_SESSION_TOKEN=<sessionToken> \
+  nohup nastech dashboard --no-open --host 127.0.0.1 --port <port> \
+  > $HOME/.nastech/dashboard.log 2>&1 &
 ```
 
-This mirrors the **local** spawn in `src/main/hermes.ts:559` (`dashboard --no-open --host 127.0.0.1
---port <port>`, gated by `HERMES_DASHBOARD_SESSION_TOKEN`) — reuse that flag/arg shape. Add a matching
+This mirrors the **local** spawn in `src/main/nastech.ts:559` (`dashboard --no-open --host 127.0.0.1
+--port <port>`, gated by `NASTECH_DASHBOARD_SESSION_TOKEN`) — reuse that flag/arg shape. Add a matching
 status/stop command pair (`buildDashboardStatusCommand` / `buildDashboardStopCommand`).
 
 ### 2. Tunnel the dashboard port (in addition to / instead of the gateway port)
@@ -76,14 +76,14 @@ endpoint is loopback on the remote, so this should hold — **verify on a real h
 
 ### 4. Compatibility
 
-`ensureSshDashboardCompatibility` (`src/main/hermes-agent-compat.ts`) already patches `web_server.py`'s
-embedded-chat default and `/api/model/set`; keep it. Confirm the remote `hermes` build accepts
-`dashboard --no-open --host --port` and the `HERMES_DASHBOARD_SESSION_TOKEN` env (v0.16.0 has
+`ensureSshDashboardCompatibility` (`src/main/nastech-agent-compat.ts`) already patches `web_server.py`'s
+embedded-chat default and `/api/model/set`; keep it. Confirm the remote `nastech` build accepts
+`dashboard --no-open --host --port` and the `NASTECH_DASHBOARD_SESSION_TOKEN` env (v0.16.0 has
 `_DASHBOARD_EMBEDDED_CHAT_ENABLED = True`, so embedded chat is available).
 
 ### 5. Lifecycle
 
-- Stop the remote `hermes dashboard` on disconnect / app quit (best-effort, like `sshStopGateway`).
+- Stop the remote `nastech dashboard` on disconnect / app quit (best-effort, like `sshStopGateway`).
 - Health-check the dashboard (`/api/status` through the tunnel) and restart on failure.
 - Keep the gateway running too if other features depend on it.
 
@@ -91,7 +91,7 @@ embedded-chat default and `/api/model/set`; keep it. Confirm the remote `hermes`
 
 - **Unit**: command builders (`sshStartDashboard` / status / stop) and the multi-forward tunnel wiring,
   following the existing `ssh-remote` / `ssh-tunnel` test patterns.
-- **Manual E2E (required before merge)**: an SSH host running `hermes-agent` (see
+- **Manual E2E (required before merge)**: an SSH host running `nastech-agent` (see
   `docs/SSH-TUNNEL-VPS.md`). Verify: tunnel up → dashboard starts remotely → `/api/ws` connects with the
   session token → a sent message streams back → profile switching and session history work. This step
   cannot be exercised without a real remote host.

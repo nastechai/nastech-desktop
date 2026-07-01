@@ -47,7 +47,7 @@ function Agents({
   const [startingProfile, setStartingProfile] = useState<string | null>(null);
 
   const loadProfiles = useCallback(async (): Promise<void> => {
-    const list = await window.hermesAPI.listProfiles();
+    const list = await window.nastechAPI.listProfiles();
     setProfiles(list);
     setLoading(false);
   }, []);
@@ -75,7 +75,7 @@ function Agents({
       const tick = async (): Promise<void> => {
         attemptsLeft -= 1;
         try {
-          const list = await window.hermesAPI.listProfiles();
+          const list = await window.nastechAPI.listProfiles();
           setProfiles(list);
           if (list.find((p) => p.name === name)?.gatewayRunning) {
             settle();
@@ -122,7 +122,7 @@ function Agents({
     if (!name) return;
     setCreating(true);
     setError("");
-    const result = await window.hermesAPI.createProfile(
+    const result = await window.nastechAPI.createProfile(
       name,
       cloneConfig ? cloneSource : null,
     );
@@ -143,7 +143,7 @@ function Agents({
       (p) => p.name === name,
     )?.gatewayRunning;
     setStartingProfile(alreadyRunning ? null : name);
-    await window.hermesAPI.setActiveProfile(name);
+    await window.nastechAPI.setActiveProfile(name);
     onSelectProfile(name);
     loadProfiles();
     pollGatewayReady(name);
@@ -152,7 +152,7 @@ function Agents({
   // "Chat" button — make the agent active (starts its gateway) then open a
   // conversation with it. The only path here that starts a chat.
   async function handleChatWith(name: string): Promise<void> {
-    await window.hermesAPI.setActiveProfile(name);
+    await window.nastechAPI.setActiveProfile(name);
     onChatWith(name);
     loadProfiles();
   }

@@ -44,7 +44,7 @@ export default function LogsPane(): React.JSX.Element {
               className={`btn btn-sm ${logFile === file ? "btn-primary" : "btn-secondary"}`}
               onClick={() => {
                 setLogFile(file);
-                window.hermesAPI.readLogs(file, 300).then((r) => {
+                window.nastechAPI.readLogs(file, 300).then((r) => {
                   setLogContent(r.content);
                   setLogPath(r.path);
                 });
@@ -65,7 +65,7 @@ export default function LogsPane(): React.JSX.Element {
           </div>
         )}
         <pre
-          className="settings-hermes-doctor"
+          className="settings-nastech-doctor"
           style={{
             maxHeight: 360,
             overflow: "auto",

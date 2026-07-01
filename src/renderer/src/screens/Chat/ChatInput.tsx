@@ -129,7 +129,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
 
     // Resize the textarea once per committed value, in a layout effect, rather
     // than reading `scrollHeight` inside a requestAnimationFrame on every
-    // keystroke. The synchronous scrollHeight read forces a document reflow;
+    // keystroke. The synchronastechaiscrollHeight read forces a document reflow;
     // doing it here (post-commit, pre-paint) keeps it to a single measurement
     // and lets `content-visibility` on off-screen rows bound its cost — this is
     // the input-lag fix for long conversations (#748). All `setInput` paths
@@ -345,7 +345,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(
         case "tools":
           return "Tools & skills";
         case "agent":
-          return "Hermes Agent";
+          return "Nastech Agent";
       }
     }
 

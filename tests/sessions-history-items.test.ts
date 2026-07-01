@@ -360,7 +360,7 @@ describe("expandRowsToHistory", () => {
     ).toBe("data:image/png;base64,AAA=");
   });
 
-  it("hides Hermes vision fallback text when restoring pasted-image prompts", () => {
+  it("hides Nastech vision fallback text when restoring pasted-image prompts", () => {
     const items = expandRowsToHistory([
       row({
         id: 20,
@@ -383,8 +383,8 @@ describe("expandRowsToHistory", () => {
     expect("attachments" in merged[0]).toBe(false);
   });
 
-  it("rehydrates a local image referenced by Hermes vision fallback text", () => {
-    const dir = mkdtempSync(join(tmpdir(), "hermes-session-image-"));
+  it("rehydrates a local image referenced by Nastech vision fallback text", () => {
+    const dir = mkdtempSync(join(tmpdir(), "nastech-session-image-"));
     const imagePath = join(dir, "upload.png");
     try {
       writeFileSync(
@@ -424,8 +424,8 @@ describe("expandRowsToHistory", () => {
     }
   });
 
-  it("rehydrates a local image referenced by Hermes successful vision preface", () => {
-    const dir = mkdtempSync(join(tmpdir(), "hermes-session-image-"));
+  it("rehydrates a local image referenced by Nastech successful vision preface", () => {
+    const dir = mkdtempSync(join(tmpdir(), "nastech-session-image-"));
     const imagePath = join(dir, "upload.png");
     try {
       writeFileSync(
@@ -466,7 +466,7 @@ describe("expandRowsToHistory", () => {
   });
 
   it("rehydrates a local image referenced by trailing desktop image marker", () => {
-    const dir = mkdtempSync(join(tmpdir(), "hermes-session-image-"));
+    const dir = mkdtempSync(join(tmpdir(), "nastech-session-image-"));
     const imagePath = join(dir, "upload.png");
     try {
       writeFileSync(

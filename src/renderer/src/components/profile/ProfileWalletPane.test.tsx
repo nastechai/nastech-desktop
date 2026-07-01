@@ -63,7 +63,7 @@ const BALANCES: TokenBalancesResponse = {
 };
 
 function installApi(): void {
-  Object.defineProperty(window, "hermesAPI", {
+  Object.defineProperty(window, "nastechAPI", {
     configurable: true,
     value: {
       listWallets: vi.fn().mockResolvedValue([WALLET]),

@@ -19,7 +19,7 @@ interface UseChatIPCArgs {
   /** The session currently visible in this Chat, if already known. */
   sessionScopeId: string | null;
   setMessages: React.Dispatch<React.SetStateAction<ChatMessage[]>>;
-  setHermesSessionId: (id: string) => void;
+  setNastechSessionId: (id: string) => void;
   setToolProgress: (tool: string | null) => void;
   setIsLoading: (loading: boolean) => void;
   setUsage: React.Dispatch<React.SetStateAction<UsageState | null>>;
@@ -46,7 +46,7 @@ export function useChatIPC({
   runId,
   sessionScopeId,
   setMessages,
-  setHermesSessionId,
+  setNastechSessionId,
   setToolProgress,
   setIsLoading,
   setUsage,
@@ -87,7 +87,7 @@ export function useChatIPC({
       dbPollInFlightRef.current = true;
       const activeTurn = activeTurnRef.current ?? undefined;
       try {
-        const items = (await window.hermesAPI.getSessionMessages(
+        const items = (await window.nastechAPI.getSessionMessages(
           sessionId,
         )) as DbHistoryItem[];
         if (
@@ -117,16 +117,16 @@ export function useChatIPC({
       }, 750);
     };
 
-    const cleanupSessionStarted = window.hermesAPI.onChatSessionStarted(
+    const cleanupSessionStarted = window.nastechAPI.onChatSessionStarted(
       (eventRunId, sessionId) => {
         if (!eventMatchesRun(eventRunId, runId) || !sessionId) return;
         acceptedSessionIdRef.current = sessionId;
-        setHermesSessionId(sessionId);
+        setNastechSessionId(sessionId);
         startDbPolling(sessionId);
       },
     );
 
-    const cleanupChunk = window.hermesAPI.onChatChunk((eventRunId, chunk) => {
+    const cleanupChunk = window.nastechAPI.onChatChunk((eventRunId, chunk) => {
       if (!eventMatchesRun(eventRunId, runId)) return;
       if (!activeTurnRef.current) return;
       setMessages((prev) => {
@@ -163,7 +163,7 @@ export function useChatIPC({
       });
     });
 
-    const cleanupReasoning = window.hermesAPI.onChatReasoningChunk(
+    const cleanupReasoning = window.nastechAPI.onChatReasoningChunk(
       (eventRunId, chunk) => {
         if (!eventMatchesRun(eventRunId, runId)) return;
         if (!activeTurnRef.current) return;
@@ -176,7 +176,7 @@ export function useChatIPC({
       },
     );
 
-    const cleanupDone = window.hermesAPI.onChatDone(
+    const cleanupDone = window.nastechAPI.onChatDone(
       async (eventRunId, sessionId) => {
         if (!eventMatchesRun(eventRunId, runId)) return;
         reasoningSegmentClosedRef.current = false;
@@ -191,7 +191,7 @@ export function useChatIPC({
         }
         if (sessionId) {
           acceptedSessionIdRef.current = sessionId;
-          setHermesSessionId(sessionId);
+          setNastechSessionId(sessionId);
         }
         if (!sessionId || activeTurn?.status === "failed") {
           activeTurnRef.current = null;
@@ -200,7 +200,7 @@ export function useChatIPC({
           return;
         }
         try {
-          const items = (await window.hermesAPI.getSessionMessages(
+          const items = (await window.nastechAPI.getSessionMessages(
             sessionId,
           )) as DbHistoryItem[];
           const dbMessages = dbItemsToChatMessages(items);
@@ -222,7 +222,7 @@ export function useChatIPC({
       },
     );
 
-    const cleanupError = window.hermesAPI.onChatError((eventRunId, error) => {
+    const cleanupError = window.nastechAPI.onChatError((eventRunId, error) => {
       if (!eventMatchesRun(eventRunId, runId)) return;
       reasoningSegmentClosedRef.current = false;
       stopDbPolling();
@@ -234,7 +234,7 @@ export function useChatIPC({
       setIsLoading(false);
     });
 
-    const cleanupClarify = window.hermesAPI.onClarifyRequest(
+    const cleanupClarify = window.nastechAPI.onClarifyRequest(
       (eventRunId, req) => {
         if (!eventMatchesRun(eventRunId, runId)) return;
         reasoningSegmentClosedRef.current = true;
@@ -263,7 +263,7 @@ export function useChatIPC({
       },
     );
 
-    const cleanupToolProgress = window.hermesAPI.onChatToolProgress(
+    const cleanupToolProgress = window.nastechAPI.onChatToolProgress(
       (eventRunId, tool) => {
         if (!eventMatchesRun(eventRunId, runId)) return;
         if (!activeTurnRef.current) return;
@@ -299,7 +299,7 @@ export function useChatIPC({
       },
     );
 
-    const cleanupToolEvent = window.hermesAPI.onChatToolEvent(
+    const cleanupToolEvent = window.nastechAPI.onChatToolEvent(
       (eventRunId, toolEvent) => {
         if (!eventMatchesRun(eventRunId, runId)) return;
         if (!activeTurnRef.current) return;
@@ -331,7 +331,7 @@ export function useChatIPC({
       },
     );
 
-    const cleanupUsage = window.hermesAPI.onChatUsage((eventRunId, u) => {
+    const cleanupUsage = window.nastechAPI.onChatUsage((eventRunId, u) => {
       if (!eventMatchesRun(eventRunId, runId)) return;
       setUsage((prev) => ({
         promptTokens: (prev?.promptTokens || 0) + u.promptTokens,
@@ -360,7 +360,7 @@ export function useChatIPC({
   }, [
     runId,
     setMessages,
-    setHermesSessionId,
+    setNastechSessionId,
     setToolProgress,
     setIsLoading,
     setUsage,

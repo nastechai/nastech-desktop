@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // S1 regression — providerListSafe spawn-rate floor.
 // A renderer-callable `invalidate-secrets-cache` IPC with no throttle must
 // NOT translate into unbounded helper spawns: each command-provider list()
-// is a SYNCHRONOUS spawn of up to 3s on the Electron main process, so
+// is a SYNCHRONASTECHAIspawn of up to 3s on the Electron main process, so
 // alternating invalidate + status-check from a compromised renderer would
 // wedge the UI. The fix: a TTL cache plus a hard MIN_SPAWN_INTERVAL floor
 // that survives invalidation (invalidation marks data stale; a re-spawn is

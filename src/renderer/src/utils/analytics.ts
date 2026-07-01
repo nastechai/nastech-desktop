@@ -1,6 +1,6 @@
 // In-house analytics client.
 //
-// Events are POSTed to the Hermes analytics service:
+// Events are POSTed to the Nastech analytics service:
 //   POST {VITE_ANALYTICS_BASE_URL}/v1/events
 //   header: x-api-key: {VITE_ANALYTICS_API_KEY}
 //   body:   { anonymous_id, event, source: "desktop", properties }
@@ -17,8 +17,8 @@ const ANALYTICS_API_KEY = import.meta.env.VITE_ANALYTICS_API_KEY || "";
 const EVENTS_PATH = "/v1/events";
 const SOURCE = "desktop";
 
-const ANALYTICS_CONSENT_KEY = "hermes-analytics-enabled";
-const ANONYMOUS_ID_KEY = "hermes-anonymous-id";
+const ANALYTICS_CONSENT_KEY = "nastech-analytics-enabled";
+const ANONYMOUS_ID_KEY = "nastech-anonymous-id";
 
 function isConfigured(): boolean {
   // Never emit from the Vite dev server: its origin (http://localhost:5173)
@@ -74,11 +74,11 @@ export function initAnalytics(): void {
   getOrCreateAnonymousId();
   initialized = true;
 
-  // app_version is the Hermes app version (package.json), fetched over IPC.
+  // app_version is the Nastech app version (package.json), fetched over IPC.
   // The Electron/Node runtime versions are reported separately. getAppVersion
   // is async, so resolve it before emitting app_opened.
   void Promise.resolve()
-    .then(() => window.hermesAPI?.getAppVersion?.())
+    .then(() => window.nastechAPI?.getAppVersion?.())
     .catch(() => undefined)
     .then((appVersion) => {
       capture("app_opened", {

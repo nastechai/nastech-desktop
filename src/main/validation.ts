@@ -48,12 +48,12 @@ export interface ChatReadiness {
 const OK: ChatReadiness = { ok: true };
 
 // Provider ids that authenticate ONLY via interactive OAuth login —
-// no API-key variant exists for these in hermes-agent's registry.
+// no API-key variant exists for these in nastech-agent's registry.
 // For these, fail open after a negative auth.json probe (the upstream
 // "not signed in" error path is still the source of truth).
 //
-// Nous Portal used to live here but was moved out because it supports
-// BOTH OAuth (`nous`) AND API key (`nous-api`) — issue #367. It's now
+// Nastechai Portal used to live here but was moved out because it supports
+// BOTH OAuth (`nastechai`) AND API key (`nastechai-api`) — issue #367. It's now
 // handled by the generic "env key OR auth.json evidence" path below.
 const OAUTH_PROVIDERS = new Set([
   "openai-codex",
@@ -65,18 +65,18 @@ const OAUTH_PROVIDERS = new Set([
 ]);
 
 // Provider ids that don't need an API key at all. `auto` lets
-// hermes-agent pick at runtime; the others are local self-hosted
+// nastech-agent pick at runtime; the others are local self-hosted
 // gateways that don't enforce auth.
 //
-// `nous` used to be in this set (back when the registry only knew the
+// `nastechai` used to be in this set (back when the registry only knew the
 // OAuth variant) but it actually DOES need credentials — either
-// NOUS_API_KEY in .env or an OAuth/credential-pool entry in auth.json.
-// Issue #367 — silent misconfiguration when a user picked Nous Portal
+// NASTECHAIAPI_KEY in .env or an OAuth/credential-pool entry in auth.json.
+// Issue #367 — silent misconfiguration when a user picked Nastechai Portal
 // from the dropdown but had nothing set up.
 const NO_KEY_PROVIDERS = new Set(["auto"]);
 
 /**
- * Synchronous readiness check against the desktop's own config —
+ * Synchronastechaireadiness check against the desktop's own config —
  * no network calls. Fast (single readEnv + getModelConfig).
  *
  * `profile` defaults to the active profile.
@@ -88,7 +88,7 @@ export function validateChatReadiness(profile?: string): ChatReadiness {
     const model = (mc.model || "").trim();
     const baseUrl = (mc.baseUrl || "").trim();
 
-    // Provider="auto" lets hermes-agent pick a model at runtime based
+    // Provider="auto" lets nastech-agent pick a model at runtime based
     // on whatever keys are present in .env. No key-presence check
     // makes sense for it — fail open.
     if (!provider || provider === "auto") return OK;
@@ -137,8 +137,8 @@ export function validateChatReadiness(profile?: string): ChatReadiness {
     // Secondary positive signal: the engine also accepts credentials
     // stored in auth.json (top-level `providers[<name>]` or any entry
     // in `credential_pool[<name>]` with a non-empty access/refresh
-    // token or api_key). This is how Nous Portal (issue #367) works in
-    // OAuth mode — there's no NOUS_API_KEY in .env but the engine
+    // token or api_key). This is how Nastechai Portal (issue #367) works in
+    // OAuth mode — there's no NASTECHAIAPI_KEY in .env but the engine
     // resolves the credential from a properly-shaped auth.json entry.
     // If we have that evidence, allow Send.
     if (hasOAuthCredentials(provider, profile)) return OK;

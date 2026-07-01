@@ -28,7 +28,7 @@ describe("Electron main process hardening", () => {
   });
 
   it("keeps a production diagnostics path for renderer DevTools", () => {
-    expect(mainSrc).toContain("HERMES_OPEN_DEVTOOLS");
+    expect(mainSrc).toContain("NASTECH_OPEN_DEVTOOLS");
     expect(mainSrc).toContain("openDevTools({ mode: \"detach\" })");
     expect(menuSrc).toContain("Toggle Developer Tools");
     expect(menuSrc).toContain("toggleDevTools()");
@@ -79,9 +79,9 @@ describe("Electron main process hardening", () => {
     expect(preloadSrc).not.toContain("@electron-toolkit/preload");
   });
 
-  it("runs hermes doctor without a shell-built command string", () => {
+  it("runs nastech doctor without a shell-built command string", () => {
     expect(installerSrc).toContain(
-      'execFileSync(HERMES_PYTHON, hermesCliArgs(["doctor"])',
+      'execFileSync(NASTECH_PYTHON, nastechCliArgs(["doctor"])',
     );
     expect(installerSrc).not.toContain("execSync(`");
   });

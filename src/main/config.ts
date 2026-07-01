@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import { randomBytes } from "crypto";
 import { join } from "path";
-import { HERMES_HOME, expectedEnvKeyForModel } from "./installer";
+import { NASTECH_HOME, expectedEnvKeyForModel } from "./installer";
 import {
   escapeRegex,
   getActiveProfileNameSync,
@@ -65,9 +65,9 @@ export interface PublicConnectionConfig {
 }
 
 // Lazy getter — avoids circular dependency with installer.ts
-// (HERMES_HOME may not be assigned yet when this module first loads)
+// (NASTECH_HOME may not be assigned yet when this module first loads)
 function desktopConfigFile(): string {
-  return join(HERMES_HOME, "desktop.json");
+  return join(NASTECH_HOME, "desktop.json");
 }
 
 export function normalizeRemoteChatTransport(
@@ -87,8 +87,8 @@ export function readDesktopConfig(): Record<string, unknown> {
 }
 
 export function writeDesktopConfig(data: Record<string, unknown>): void {
-  if (!existsSync(HERMES_HOME)) {
-    mkdirSync(HERMES_HOME, { recursive: true });
+  if (!existsSync(NASTECH_HOME)) {
+    mkdirSync(NASTECH_HOME, { recursive: true });
   }
   writeFileSync(desktopConfigFile(), JSON.stringify(data, null, 2), "utf-8");
 }
@@ -538,7 +538,7 @@ export function setConfigValue(
 ): void {
   // Invalidate the apiServerKey cache when either of the two canonical
   // gateway-secret locations is written: the legacy top-level
-  // `API_SERVER_KEY` *or* the hermes-agent canonical `api_server.token`
+  // `API_SERVER_KEY` *or* the nastech-agent canonical `api_server.token`
   // path. Without the second check, editing `api_server.token` via the
   // desktop would leave the cached value stale for up to the 5s TTL.
   if (
@@ -743,7 +743,7 @@ export function getModelContextLengthOverride(
 
 /**
  * Mirror of the runtime key-resolution fallback for OpenAI-compatible /
- * custom endpoints (see `sendMessageViaCli` in hermes.ts): the gateway tries
+ * custom endpoints (see `sendMessageViaCli` in nastech.ts): the gateway tries
  * the URL-specific key, then `CUSTOM_API_KEY`, then `OPENAI_API_KEY`. Returns
  * true when any link in that chain is populated for `profile`.
  *
@@ -878,8 +878,8 @@ export function removeBlockChild(
  * provider="custom" entry pointing at a known commercial host (DeepSeek,
  * Groq, Mistral, etc.).
  *
- * Workaround for an upstream hermes-agent bug
- * (NousResearch/hermes-agent #?? — see fathah/hermes-desktop#260): the
+ * Workaround for an upstream nastech-agent bug
+ * (NastechaiResearch/nastech-agent #?? — see nastechai/nastech-desktop#260): the
  * gateway's ``_resolve_openrouter_runtime`` fallback chain reaches
  * ``OPENAI_API_KEY``/``OPENROUTER_API_KEY`` when a bare ``custom``
  * provider's credential pool is empty, which leaks unrelated keys to
@@ -954,7 +954,7 @@ export function setModelConfig(
   const { configFile } = profilePaths(profile);
 
   // Bootstrap an empty config.yaml when it's missing — previously this
-  // function early-returned, so users on a custom HERMES_HOME where the
+  // function early-returned, so users on a custom NASTECH_HOME where the
   // file hadn't been created (issue #228) had their model selection
   // silently dropped: the desktop appeared to save it but config.yaml
   // never got written, and the Python gateway saw an empty model and
@@ -1083,7 +1083,7 @@ export function setModelConfig(
   // by a previously-active model would route the new endpoint over the wrong
   // protocol — e.g. switching from an Anthropic-compatible endpoint
   // (api_mode: anthropic_messages) to an OpenAI-compatible one would keep
-  // hitting /v1/messages and 404 / drop the connection (fathah/hermes-desktop
+  // hitting /v1/messages and 404 / drop the connection (nastechai/nastech-desktop
   // — "connection lost switching OpenAI- and Anthropic-compatible models").
   // Skip when `undefined` so callers that don't track it leave any user-set
   // value alone; a non-empty string sets it; `null`/empty removes it so the
@@ -1100,7 +1100,7 @@ export function setModelConfig(
   safeWriteFile(configFile, content);
 }
 
-export function getHermesHome(profile?: string): string {
+export function getNastechHome(profile?: string): string {
   return profilePaths(profile).home;
 }
 
@@ -1112,7 +1112,7 @@ export function getHermesHome(profile?: string): string {
 const warnedUnresolvedApiKey = new Set<string>();
 
 /**
- * Resolve the API server's shared secret. Honoured by the local hermes
+ * Resolve the API server's shared secret. Honoured by the local nastech
  * gateway (`api_server.token` in `config.yaml` / `API_SERVER_KEY` in
  * `.env`) when present; the desktop must include it as
  * `Authorization: Bearer …` on every chat request, otherwise the gateway
@@ -1125,12 +1125,12 @@ const warnedUnresolvedApiKey = new Set<string>();
  *   2. Default `config.yaml` top-level `API_SERVER_KEY` (legacy override)
  *   3. Profile `.env` `API_SERVER_KEY` (matches what the gateway reads)
  *   4. Default `.env` `API_SERVER_KEY`
- *   5. Profile `config.yaml` `api_server.token` (canonical hermes-agent
+ *   5. Profile `config.yaml` `api_server.token` (canonical nastech-agent
  *      gateway-secret location — issue #333)
  *   6. Default `config.yaml` `api_server.token`
  *
  * The `api_server.token` candidates are the bug fix for #333: users who
- * ran `hermes setup` (which writes `api_server.token` into `config.yaml`
+ * ran `nastech setup` (which writes `api_server.token` into `config.yaml`
  * but does not touch `.env`) would otherwise see chat fail on the
  * second message with *"Session continuation requires API key
  * authentication. Configure API_SERVER_KEY to enable this feature."*
@@ -1251,8 +1251,8 @@ export function getApiServerKey(profile?: string): string {
         from: source,
         to:
           profile && profile !== "default"
-            ? `~/.hermes/profiles/${profile}/.env`
-            : "~/.hermes/.env",
+            ? `~/.nastech/profiles/${profile}/.env`
+            : "~/.nastech/.env",
         profile: profile || "default",
         valueMasked: maskKey(value),
       });
@@ -1378,7 +1378,7 @@ export function maskKey(value: string): string {
 }
 
 /**
- * Append a JSONL entry to `~/.hermes/logs/config-fixes.log` recording
+ * Append a JSONL entry to `~/.nastech/logs/config-fixes.log` recording
  * an automated or user-initiated config migration. Auto-truncates the
  * log to the most-recent 1000 entries on each write so it doesn't grow
  * unbounded. Best-effort — any I/O error is silently swallowed so a
@@ -1399,7 +1399,7 @@ const CONFIG_FIX_LOG_MAX_LINES = 1000;
 
 export function appendConfigFixLog(entry: ConfigFixLogEntry): void {
   try {
-    const logDir = join(HERMES_HOME, "logs");
+    const logDir = join(NASTECH_HOME, "logs");
     if (!existsSync(logDir)) mkdirSync(logDir, { recursive: true });
     const logFile = join(logDir, "config-fixes.log");
     let existing = "";
@@ -1423,7 +1423,7 @@ export function appendConfigFixLog(entry: ConfigFixLogEntry): void {
 
 // ── Platform enabled/disabled ─────────────────────────────
 //
-// The Python hermes gateway (gateway/config.py) decides which messaging
+// The Python nastech gateway (gateway/config.py) decides which messaging
 // platforms to start from env vars in .env; it doesn't look at a fictional
 // `platforms:` YAML section. config.yaml only carries an override-disable
 // switch: `<platform>.enabled: false` at the top level. Earlier the desktop
@@ -1724,13 +1724,13 @@ function authFilePath(profile?: string): string {
 /**
  * Shape of a credential-pool entry as the upstream gateway expects it.
  *
- * The engine's resolver (`hermes_cli/auth.py` and the credential-pool
+ * The engine's resolver (`nastech_cli/auth.py` and the credential-pool
  * entry parser) reads `access_token` (not `key`), needs an
  * `auth_type` to distinguish OAuth from API-key entries inside the
  * same pool, and uses `id` / `priority` / `source` for rotation and
  * telemetry. Issue #367 — pool entries written by the desktop with
- * just `{key, label}` were rejected at runtime ("Hermes is not
- * logged into Nous Portal") because none of the canonical fields
+ * just `{key, label}` were rejected at runtime ("Nastech is not
+ * logged into Nastechai Portal") because none of the canonical fields
  * were present.
  *
  * `key` is retained for read-only compatibility — old auth.json files

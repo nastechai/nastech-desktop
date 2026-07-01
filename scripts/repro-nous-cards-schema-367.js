@@ -1,9 +1,9 @@
 /**
  * Live verification of issue #367's PR (Bugs 1, 2, 3).
  *
- *   A. Bug 1 — Nous Portal API Key card renders in the LLM Providers
+ *   A. Bug 1 — Nastechai Portal API Key card renders in the LLM Providers
  *              section.
- *   B. Bug 2 — Nous Portal OAuth Sign-in card renders in the OAuth
+ *   B. Bug 2 — Nastechai Portal OAuth Sign-in card renders in the OAuth
  *              section.
  *   C. Bug 3 — Adding a credential-pool entry writes the upstream
  *              engine schema (`access_token`, `auth_type`, `id`,
@@ -15,8 +15,8 @@ const fs = require("fs");
 const path = require("path");
 const os = require("os");
 
-const AUTH = path.join(os.homedir(), "AppData", "Local", "hermes", "auth.json");
-const AUTH_BAK = AUTH + ".nous-cards-bk";
+const AUTH = path.join(os.homedir(), "AppData", "Local", "nastech", "auth.json");
+const AUTH_BAK = AUTH + ".nastechai-cards-bk";
 
 (async () => {
   if (fs.existsSync(AUTH)) fs.copyFileSync(AUTH, AUTH_BAK);
@@ -28,41 +28,41 @@ const AUTH_BAK = AUTH + ".nous-cards-bk";
     await page.click('text=/^Providers$/').catch(() => {});
     await new Promise((r) => setTimeout(r, 600));
 
-    // --- A. Nous API Key card present in LLM Providers section ---
+    // --- A. Nastechai API Key card present in LLM Providers section ---
     const apiKeyCardPresent = await page.evaluate(() => {
       // The card renders the input with placeholder = card's title.
       // We can find it by attribute or by walking the section.
       const inputs = Array.from(
         document.querySelectorAll(".provider-key-card input"),
       );
-      // Match by surrounding text "Nous Portal API Key"
+      // Match by surrounding text "Nastechai Portal API Key"
       const cards = Array.from(document.querySelectorAll(".provider-key-card"));
       return cards.some((c) =>
-        /Nous Portal API Key/i.test(c.textContent || ""),
+        /Nastechai Portal API Key/i.test(c.textContent || ""),
       ) && inputs.length > 0;
     });
-    console.log(`[A] Nous Portal API Key card: present=${apiKeyCardPresent}`);
+    console.log(`[A] Nastechai Portal API Key card: present=${apiKeyCardPresent}`);
 
-    // --- B. Nous OAuth card present ---
+    // --- B. Nastechai OAuth card present ---
     const oauthCardPresent = await page.evaluate(() => {
       const cards = Array.from(document.querySelectorAll(".provider-key-card"));
-      // OAuth cards have a "Sign in" button; the Nous card's title
-      // is "Nous Portal (OAuth)".
+      // OAuth cards have a "Sign in" button; the Nastechai card's title
+      // is "Nastechai Portal (OAuth)".
       return cards.some(
         (c) =>
-          /Nous Portal \(OAuth\)/i.test(c.textContent || "") &&
+          /Nastechai Portal \(OAuth\)/i.test(c.textContent || "") &&
           c.querySelector(".oauth-signin-btn") !== null,
       );
     });
-    console.log(`[B] Nous Portal OAuth card: present=${oauthCardPresent}`);
+    console.log(`[B] Nastechai Portal OAuth card: present=${oauthCardPresent}`);
 
     // --- C. Schema fix: add a pool entry via IPC, verify shape ---
-    const TEST_LABEL = `__nous-test-${Date.now()}__`;
-    const TEST_KEY = `sk-nous-test-${Date.now()}`;
+    const TEST_LABEL = `__nastechai-test-${Date.now()}__`;
+    const TEST_KEY = `sk-nastechai-test-${Date.now()}`;
     const entries = await page.evaluate(
       async ({ label, key }) => {
-        return await window.hermesAPI.addCredentialPoolEntry(
-          "nous",
+        return await window.nastechAPI.addCredentialPoolEntry(
+          "nastechai",
           key,
           label,
         );
@@ -74,7 +74,7 @@ const AUTH_BAK = AUTH + ".nous-cards-bk";
 
     // Also confirm it landed on disk
     const auth = JSON.parse(fs.readFileSync(AUTH, "utf-8"));
-    const onDisk = (auth.credential_pool?.nous || []).find(
+    const onDisk = (auth.credential_pool?.nastechai || []).find(
       (e) => e.label === TEST_LABEL,
     );
     console.log(`[C] on-disk entry:`, JSON.stringify(onDisk));
@@ -99,8 +99,8 @@ const AUTH_BAK = AUTH + ".nous-cards-bk";
       onDisk.auth_type === "api_key" &&
       onDisk.key === undefined;
     console.log();
-    console.log(`[VERDICT A] ${aPass ? "✅" : "🔴"} Nous Portal API Key card renders in LLM Providers section`);
-    console.log(`[VERDICT B] ${bPass ? "✅" : "🔴"} Nous Portal OAuth Sign-in card renders in OAuth section`);
+    console.log(`[VERDICT A] ${aPass ? "✅" : "🔴"} Nastechai Portal API Key card renders in LLM Providers section`);
+    console.log(`[VERDICT B] ${bPass ? "✅" : "🔴"} Nastechai Portal OAuth Sign-in card renders in OAuth section`);
     console.log(`[VERDICT C] ${cPass ? "✅" : "🔴"} addCredentialPoolEntry returns canonical engine schema (no legacy {key, label})`);
     console.log(`[VERDICT D] ${cDisk ? "✅" : "🔴"} canonical schema persisted to auth.json`);
   } finally {

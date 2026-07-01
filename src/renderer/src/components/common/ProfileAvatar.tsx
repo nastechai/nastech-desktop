@@ -1,4 +1,4 @@
-import HermesLogo from "./HermesLogo";
+import NastechLogo from "./NastechLogo";
 import { defaultColorForName } from "../../../../shared/profileColors";
 
 interface ProfileAvatarProps {
@@ -10,7 +10,7 @@ interface ProfileAvatarProps {
   avatar?: string | null;
   /** Pixel diameter. */
   size?: number;
-  /** Show the Hermes logo (instead of a letter) for the default profile when
+  /** Show the Nastech logo (instead of a letter) for the default profile when
    *  it has no custom avatar. */
   defaultLogo?: boolean;
   className?: string;
@@ -19,7 +19,7 @@ interface ProfileAvatarProps {
 /**
  * Unified profile/agent avatar used in the nav, the active-sessions bar and the
  * manage page. Renders a custom image when one is set, otherwise a flat
- * coloured circle with the profile's initial (or the Hermes logo for the
+ * coloured circle with the profile's initial (or the Nastech logo for the
  * default profile).
  */
 export default function ProfileAvatar({
@@ -50,7 +50,7 @@ export default function ProfileAvatar({
         className={`profile-avatar profile-avatar-logo ${className}`}
         style={dimension}
       >
-        <HermesLogo size={Math.round(size * 0.82)} />
+        <NastechLogo size={Math.round(size * 0.82)} />
       </div>
     );
   }

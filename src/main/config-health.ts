@@ -8,7 +8,7 @@
  * Each issue carries an `autoFixable` flag and a fix description; the
  * renderer's Diagnose UI renders a per-issue "Fix" button for those.
  *
- * Audit log: every auto-fix appends to `~/.hermes/logs/config-fixes.log`
+ * Audit log: every auto-fix appends to `~/.nastech/logs/config-fixes.log`
  * via `appendConfigFixLog` (capped at 1000 entries).
  */
 
@@ -29,10 +29,10 @@ import {
   upsertBlockChild,
 } from "./config";
 import { safeWriteFile } from "./utils";
-import { HERMES_HOME } from "./installer";
+import { NASTECH_HOME } from "./installer";
 import { expectedEnvKeyForModel } from "./installer";
 import { expectedEnvKeyForUrl, isLocalBaseUrl } from "../shared/url-key-map";
-import { findSiblingHermesHomes } from "./wsl-detection";
+import { findSiblingNastechHomes } from "./wsl-detection";
 // Audit checks must consult the secrets provider too — a vault-only user has
 // their keys in the provider's backing store, not in `.env`. Importing the
 // overlay helper (rather than calling readEnv directly) makes that explicit
@@ -51,7 +51,7 @@ export type IssueCode =
   | "MODEL_KEY_MISSING"
   | "UI_RUNTIME_ENVKEY_MISMATCH"
   | "NON_ASCII_CREDENTIAL"
-  | "SIBLING_HERMES_HOME_DRIFT"
+  | "SIBLING_NASTECH_HOME_DRIFT"
   | "LEGACY_TOOLSET_NAME";
 
 export interface ConfigHealthIssue {
@@ -95,7 +95,7 @@ export function runConfigHealthCheck(profile?: string): ConfigHealthReport {
     checkActiveModelKeyPresence,
     checkRuntimeEnvKeyMismatch,
     checkNonAsciiCredentials,
-    checkSiblingHermesHomeDrift,
+    checkSiblingNastechHomeDrift,
     checkLegacyToolsetName,
   ];
 
@@ -136,8 +136,8 @@ export function autoFixIssue(
         return fixRuntimeEnvKeyMismatch(profile, context);
       case "NON_ASCII_CREDENTIAL":
         return fixNonAsciiCredential(profile, context);
-      case "SIBLING_HERMES_HOME_DRIFT":
-        return fixSiblingHermesHomeDrift(profile, context);
+      case "SIBLING_NASTECH_HOME_DRIFT":
+        return fixSiblingNastechHomeDrift(profile, context);
       case "LEGACY_TOOLSET_NAME":
         return fixLegacyToolsetName(profile);
       default:
@@ -242,9 +242,9 @@ function checkApiServerKeyPlacement(profile?: string): ConfigHealthIssue[] {
         code: "EMPTY_API_SERVER_KEY",
         severity: "warning",
         message:
-          "No API_SERVER_KEY is set — chat will fail because the Hermes gateway requires auth.",
+          "No API_SERVER_KEY is set — chat will fail because the Nastech gateway requires auth.",
         detail:
-          "API_SERVER_KEY is mandatory for Hermes API access. " +
+          "API_SERVER_KEY is mandatory for Nastech API access. " +
           "Set it in .env (or under Settings → Providers) to authenticate requests.",
         locations: [envFile],
         autoFixable: false,
@@ -298,7 +298,7 @@ function checkActiveModelKeyPresence(profile?: string): ConfigHealthIssue[] {
 
   // Secondary positive signal: auth.json may carry the credentials
   // (OAuth tokens, or properly-shaped credential-pool entries).
-  // Issue #367 — Nous Portal in OAuth mode has no NOUS_API_KEY in
+  // Issue #367 — Nastechai Portal in OAuth mode has no NASTECHAIAPI_KEY in
   // .env, the engine resolves from auth.json instead. Don't flag if
   // we see real evidence there.
   if (hasOAuthCredentials(mc.provider, profile)) return [];
@@ -518,25 +518,25 @@ function fixNonAsciiCredential(
 }
 
 // ───────────────────────────────────────────────────────
-//  Sibling-hermes-home drift check (Windows + WSL)
+//  Sibling-nastech-home drift check (Windows + WSL)
 //
-//  Hermes One reads its config from %LocalAppData%\hermes\. Users
-//  who also run the `hermes` CLI inside a WSL distro have a second,
-//  separate ~/.hermes/ at /home/<user>/.hermes/ on the WSL fs. The
+//  Nastech One reads its config from %LocalAppData%\nastech\. Users
+//  who also run the `nastech` CLI inside a WSL distro have a second,
+//  separate ~/.nastech/ at /home/<user>/.nastech/ on the WSL fs. The
 //  two are independent. When they drift (a key set on one side but
 //  not the other, two different keys, etc.), the user gets confusing
 //  errors like "Invalid token payload" because chat goes through the
 //  Windows-side config but they configured the WSL-side. Issue #384
 //  is a textbook case.
 //
-//  The check enumerates accessible WSL ~/.hermes/ directories
+//  The check enumerates accessible WSL ~/.nastech/ directories
 //  (fail-soft — no WSL, no result), compares a curated set of
 //  fields, and emits one issue per drifting field. Auto-fix is
 //  offered ONLY when the direction is unambiguous (one side empty,
 //  the other has a value).
 // ───────────────────────────────────────────────────────
 
-/** Fields we compare across sibling hermes-homes. Each entry is
+/** Fields we compare across sibling nastech-homes. Each entry is
  *  `{ source, field, label }`:
  *   - `source` — `env` (reads from `.env`) or `config` (reads
  *     from `config.yaml` via dotted-path getConfigValue equivalent)
@@ -592,7 +592,7 @@ const DRIFT_FIELDS: ReadonlyArray<{
   },
   { source: "env", field: "GOOGLE_API_KEY", label: "GOOGLE_API_KEY (.env)" },
   { source: "env", field: "XAI_API_KEY", label: "XAI_API_KEY (.env)" },
-  { source: "env", field: "NOUS_API_KEY", label: "NOUS_API_KEY (.env)" },
+  { source: "env", field: "NASTECHAIAPI_KEY", label: "NASTECHAIAPI_KEY (.env)" },
   { source: "env", field: "HF_TOKEN", label: "HF_TOKEN (.env)" },
   { source: "env", field: "CUSTOM_API_KEY", label: "CUSTOM_API_KEY (.env)" },
   // config.yaml fields — the model-specific ones, including the
@@ -636,7 +636,7 @@ interface SiblingEnv {
   configFile: string;
 }
 
-/** Read the curated subset of fields from a sibling hermes-home. */
+/** Read the curated subset of fields from a sibling nastech-home. */
 function readSiblingFields(home: string): SiblingEnv {
   const envFile = join(home, ".env");
   const configFile = join(home, "config.yaml");
@@ -704,15 +704,15 @@ function readCurrentFields(profile: string | undefined): SiblingEnv {
   return readSiblingFields(profilePaths(profile).home);
 }
 
-function checkSiblingHermesHomeDrift(profile?: string): ConfigHealthIssue[] {
-  const siblings = findSiblingHermesHomes();
+function checkSiblingNastechHomeDrift(profile?: string): ConfigHealthIssue[] {
+  const siblings = findSiblingNastechHomes();
   if (siblings.length === 0) return [];
 
   const current = readCurrentFields(profile);
   const issues: ConfigHealthIssue[] = [];
 
   for (const sibling of siblings) {
-    const siblingFields = readSiblingFields(sibling.hermesHome);
+    const siblingFields = readSiblingFields(sibling.nastechHome);
 
     for (const { field, label } of DRIFT_FIELDS) {
       const winValue = current.values[field] ?? "";
@@ -722,23 +722,23 @@ function checkSiblingHermesHomeDrift(profile?: string): ConfigHealthIssue[] {
       const isSecret = isSecretField(label);
       const winMasked = isSecret ? maskKey(winValue) : winValue;
       const wslMasked = isSecret ? maskKey(wslValue) : wslValue;
-      const where = `${sibling.distro}:/home/${sibling.user}/.hermes`;
+      const where = `${sibling.distro}:/home/${sibling.user}/.nastech`;
 
       // Direction A: one side empty, the other has a value →
       // unambiguous, auto-fixable. Default direction WSL → Windows
-      // (assumption: Hermes One is the broken side, the user's
+      // (assumption: Nastech One is the broken side, the user's
       // CLI on WSL is the working setup). If reverse direction is
       // ever needed, expose a second fixId.
       if (!winValue && wslValue) {
         issues.push({
-          code: "SIBLING_HERMES_HOME_DRIFT",
+          code: "SIBLING_NASTECH_HOME_DRIFT",
           severity: "warning",
-          message: `${label} is set on WSL (${sibling.distro}) but not on the Windows side that Hermes One reads.`,
+          message: `${label} is set on WSL (${sibling.distro}) but not on the Windows side that Nastech One reads.`,
           detail:
             `WSL value (${where}): ${wslMasked}\n` +
             `Windows value: (not set)\n\n` +
-            `Hermes One reads only ${current.envFile.replace(/\\\.env$/, "")} — your CLI on WSL works, the desktop doesn't, because the value never made it across. Auto-fix copies the WSL value into the Windows-side file.`,
-          locations: [current.configFile, current.envFile, sibling.hermesHome],
+            `Nastech One reads only ${current.envFile.replace(/\\\.env$/, "")} — your CLI on WSL works, the desktop doesn't, because the value never made it across. Auto-fix copies the WSL value into the Windows-side file.`,
+          locations: [current.configFile, current.envFile, sibling.nastechHome],
           autoFixable: true,
           fixDescription: `Copy ${label} from WSL (${sibling.distro}) → Windows side.`,
           fixLocation: ".env",
@@ -746,7 +746,7 @@ function checkSiblingHermesHomeDrift(profile?: string): ConfigHealthIssue[] {
             field,
             distro: sibling.distro,
             user: sibling.user,
-            wslHome: sibling.hermesHome,
+            wslHome: sibling.nastechHome,
             direction: "wsl-to-windows",
           },
         });
@@ -756,14 +756,14 @@ function checkSiblingHermesHomeDrift(profile?: string): ConfigHealthIssue[] {
         // broken). Surface as info, not auto-fixable from here
         // (we don't want to write to WSL silently).
         issues.push({
-          code: "SIBLING_HERMES_HOME_DRIFT",
+          code: "SIBLING_NASTECH_HOME_DRIFT",
           severity: "info",
           message: `${label} is set on Windows but not on WSL (${sibling.distro}).`,
           detail:
             `Windows value: ${winMasked}\n` +
             `WSL value (${where}): (not set)\n\n` +
-            `Hermes One reads the Windows side, so this isn't blocking the desktop. Just a heads-up that your CLI on WSL is missing this value if you also use it there.`,
-          locations: [current.envFile, sibling.hermesHome],
+            `Nastech One reads the Windows side, so this isn't blocking the desktop. Just a heads-up that your CLI on WSL is missing this value if you also use it there.`,
+          locations: [current.envFile, sibling.nastechHome],
           autoFixable: false,
           context: {
             field,
@@ -777,14 +777,14 @@ function checkSiblingHermesHomeDrift(profile?: string): ConfigHealthIssue[] {
         // intentional (separate billing accounts, dev vs prod
         // keys). Surface as info, no auto-fix.
         issues.push({
-          code: "SIBLING_HERMES_HOME_DRIFT",
+          code: "SIBLING_NASTECH_HOME_DRIFT",
           severity: "info",
           message: `${label} has different values on Windows and WSL (${sibling.distro}).`,
           detail:
             `Windows value: ${winMasked}\n` +
             `WSL value (${where}): ${wslMasked}\n\n` +
-            `Hermes One reads only the Windows side. If these were supposed to be the same, copy whichever value is current to the other side. If they're intentionally different, this notice is informational.`,
-          locations: [current.envFile, sibling.hermesHome],
+            `Nastech One reads only the Windows side. If these were supposed to be the same, copy whichever value is current to the other side. If they're intentionally different, this notice is informational.`,
+          locations: [current.envFile, sibling.nastechHome],
           autoFixable: false,
           context: {
             field,
@@ -800,7 +800,7 @@ function checkSiblingHermesHomeDrift(profile?: string): ConfigHealthIssue[] {
   return issues;
 }
 
-function fixSiblingHermesHomeDrift(
+function fixSiblingNastechHomeDrift(
   profile: string | undefined,
   context: Record<string, string> | undefined,
 ): { ok: boolean; message?: string } {
@@ -861,13 +861,13 @@ function fixSiblingHermesHomeDrift(
     }
     appendConfigFixLog({
       ts: Date.now(),
-      issueCode: "SIBLING_HERMES_HOME_DRIFT",
+      issueCode: "SIBLING_NASTECH_HOME_DRIFT",
       action: "autofix",
       from: `wsl:${wslHome}/${fieldDef.source === "env" ? ".env" : "config.yaml"}`,
       to:
         fieldDef.source === "env"
-          ? "%LocalAppData%/hermes/.env"
-          : "%LocalAppData%/hermes/config.yaml",
+          ? "%LocalAppData%/nastech/.env"
+          : "%LocalAppData%/nastech/config.yaml",
       profile: profile || "default",
       valueMasked: isSecretField(fieldDef.label) ? maskKey(value) : value,
       detail: field,
@@ -883,22 +883,22 @@ function fixSiblingHermesHomeDrift(
 
 // Re-export for tests that want to call the check directly without
 // going through `runConfigHealthCheck`.
-export { checkSiblingHermesHomeDrift, fixSiblingHermesHomeDrift };
+export { checkSiblingNastechHomeDrift, fixSiblingNastechHomeDrift };
 
 // ───────────────────────────────────────────────────────
-//  LEGACY_TOOLSET_NAME — `toolsets:` list still has "hermes"
+//  LEGACY_TOOLSET_NAME — `toolsets:` list still has "nastech"
 // ───────────────────────────────────────────────────────
 
 /**
- * The bundled hermes-agent CLI renamed its default toolset alias from
- * "hermes" (legacy) to "hermes-cli". Configs written by older versions —
- * either an older bundled engine or a prior standalone hermes CLI install —
+ * The bundled nastech-agent CLI renamed its default toolset alias from
+ * "nastech" (legacy) to "nastech-cli". Configs written by older versions —
+ * either an older bundled engine or a prior standalone nastech CLI install —
  * still reference the legacy name in their top-level `toolsets:` block.
- * The current engine's validator no longer recognises `"hermes"` and
- * prints `Warning: Unknown toolsets: hermes` on every agent invocation
+ * The current engine's validator no longer recognises `"nastech"` and
+ * prints `Warning: Unknown toolsets: nastech` on every agent invocation
  * (issues #353, fresh #385/Telegram reports).
  *
- * The fix is a one-line YAML rewrite: `- hermes` → `- hermes-cli`. The
+ * The fix is a one-line YAML rewrite: `- nastech` → `- nastech-cli`. The
  * agent still functions today — it's a cosmetic warning — but it
  * clutters every chat session and looks broken to new users.
  */
@@ -920,28 +920,28 @@ function checkLegacyToolsetName(profile?: string): ConfigHealthIssue[] {
     code: "LEGACY_TOOLSET_NAME",
     severity: "warning",
     message:
-      'config.yaml references the legacy toolset name "hermes" — the current engine expects "hermes-cli".',
+      'config.yaml references the legacy toolset name "nastech" — the current engine expects "nastech-cli".',
     detail:
-      "The bundled hermes-agent CLI renamed the default toolset alias " +
-      'from "hermes" to "hermes-cli". The agent still runs, but every ' +
-      "invocation prints `Warning: Unknown toolsets: hermes` until the " +
+      "The bundled nastech-agent CLI renamed the default toolset alias " +
+      'from "nastech" to "nastech-cli". The agent still runs, but every ' +
+      "invocation prints `Warning: Unknown toolsets: nastech` until the " +
       "entry is updated. Auto-fix rewrites the line in place.",
     locations: [configFile],
     autoFixable: true,
-    fixDescription: "Rewrite `- hermes` → `- hermes-cli` in config.yaml.",
+    fixDescription: "Rewrite `- nastech` → `- nastech-cli` in config.yaml.",
     fixLocation: "config.yaml",
   });
   return issues;
 }
 
 /**
- * Scan the top-level `toolsets:` block for a literal `- hermes` entry
+ * Scan the top-level `toolsets:` block for a literal `- nastech` entry
  * (the legacy alias). Returns true on the first match. Indentation-
  * aware: stops at the first top-level (non-indented) line after the
- * `toolsets:` header. Tolerates quoted forms (`- "hermes"`, `- 'hermes'`)
+ * `toolsets:` header. Tolerates quoted forms (`- "nastech"`, `- 'nastech'`)
  * and trailing comments.
  *
- * Does NOT match `hermes-cli` / `hermes-telegram` / `hermes-discord` /
+ * Does NOT match `nastech-cli` / `nastech-telegram` / `nastech-discord` /
  * etc. — those are the current canonical names and must not be touched.
  */
 function findLegacyToolsetEntry(content: string): boolean {
@@ -955,7 +955,7 @@ function findLegacyToolsetEntry(content: string): boolean {
     if (!inToolsets) continue;
     // Exit the block on the next un-indented (top-level) non-empty line
     // that ISN'T a list item. YAML allows `- foo` at zero indent under
-    // a parent key (and that's what `hermes setup` actually writes), so
+    // a parent key (and that's what `nastech setup` actually writes), so
     // a line starting with `-` is still part of the block.
     if (/^[^\s-]/.test(line) && line.trim() !== "") {
       inToolsets = false;
@@ -963,16 +963,16 @@ function findLegacyToolsetEntry(content: string): boolean {
     }
     // List item shape: optional whitespace, dash, whitespace, optional
     // quote, NAME, optional matching quote, optional trailing comment.
-    // NAME captured tightly so `hermes-cli` doesn't match `hermes`.
+    // NAME captured tightly so `nastech-cli` doesn't match `nastech`.
     const m = line.match(/^\s*-\s+(["']?)([\w-]+)\1\s*(#.*)?$/);
-    if (m && m[2] === "hermes") return true;
+    if (m && m[2] === "nastech") return true;
   }
   return false;
 }
 
 /**
- * Rewrite every `- hermes` entry inside the top-level `toolsets:` block
- * to `- hermes-cli`, preserving indentation, quoting style, and any
+ * Rewrite every `- nastech` entry inside the top-level `toolsets:` block
+ * to `- nastech-cli`, preserving indentation, quoting style, and any
  * trailing comment. Re-runs `findLegacyToolsetEntry` on the result so
  * the function is a no-op if there's nothing to fix.
  */
@@ -1007,14 +1007,14 @@ function fixLegacyToolsetName(profile?: string): {
           out.push(line);
           continue;
         }
-        // Rewrite the legacy entry only — leave hermes-cli et al alone.
-        // Accept both zero-indent (`- hermes`) and indented (`  - hermes`).
-        const m = line.match(/^(\s*-\s+)(["']?)hermes\2(\s*(?:#.*)?)$/);
+        // Rewrite the legacy entry only — leave nastech-cli et al alone.
+        // Accept both zero-indent (`- nastech`) and indented (`  - nastech`).
+        const m = line.match(/^(\s*-\s+)(["']?)nastech\2(\s*(?:#.*)?)$/);
         if (m) {
           const prefix = m[1];
           const quote = m[2];
           const suffix = m[3];
-          out.push(`${prefix}${quote}hermes-cli${quote}${suffix}`);
+          out.push(`${prefix}${quote}nastech-cli${quote}${suffix}`);
           changed = true;
           continue;
         }
@@ -1034,14 +1034,14 @@ function fixLegacyToolsetName(profile?: string): {
       ts: Date.now(),
       issueCode: "LEGACY_TOOLSET_NAME",
       action: "autofix",
-      from: "hermes",
-      to: "hermes-cli",
+      from: "nastech",
+      to: "nastech-cli",
       profile: profile || "default",
       detail: "toolsets[] entry",
     });
     return {
       ok: true,
-      message: "Rewrote `- hermes` → `- hermes-cli` in config.yaml.",
+      message: "Rewrote `- nastech` → `- nastech-cli` in config.yaml.",
     };
   } catch (err) {
     return { ok: false, message: (err as Error).message };
@@ -1057,7 +1057,7 @@ export { checkLegacyToolsetName, fixLegacyToolsetName };
  * filesystem from the renderer.
  */
 export function configFixLogPath(): string {
-  return join(HERMES_HOME, "logs", "config-fixes.log");
+  return join(NASTECH_HOME, "logs", "config-fixes.log");
 }
 
 /**

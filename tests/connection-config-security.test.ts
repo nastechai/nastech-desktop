@@ -11,7 +11,7 @@ async function loadConnectionConfigModule(): Promise<
   typeof import("../src/main/config")
 > {
   vi.resetModules();
-  vi.stubEnv("HERMES_HOME", testHome);
+  vi.stubEnv("NASTECH_HOME", testHome);
   return await import("../src/main/config");
 }
 
@@ -26,7 +26,7 @@ function listen(server: http.Server): Promise<string> {
 
 describe("connection config secret exposure", () => {
   beforeEach(() => {
-    testHome = mkdtempSync(join(tmpdir(), "hermes-connection-config-"));
+    testHome = mkdtempSync(join(tmpdir(), "nastech-connection-config-"));
   });
 
   afterEach(() => {
@@ -44,7 +44,7 @@ describe("connection config secret exposure", () => {
 
     setConnectionConfig({
       mode: "remote",
-      remoteUrl: "https://hermes.example",
+      remoteUrl: "https://nastech.example",
       apiKey: "remote-secret",
       remoteChatTransport: "dashboard",
       sshChatTransport: "auto",
@@ -56,7 +56,7 @@ describe("connection config secret exposure", () => {
     const publicConfig = getPublicConnectionConfig();
     expect(publicConfig).toMatchObject({
       mode: "remote",
-      remoteUrl: "https://hermes.example",
+      remoteUrl: "https://nastech.example",
       remoteChatTransport: "dashboard",
       sshChatTransport: "auto",
       hasApiKey: true,
@@ -73,7 +73,7 @@ describe("connection config secret exposure", () => {
       resolveConnectionApiKeyUpdate(
         existing,
         "remote",
-        "https://hermes.example",
+        "https://nastech.example",
       ),
     ).toBe("remote-secret");
     expect(
@@ -92,7 +92,7 @@ describe("connection config secret exposure", () => {
       join(testHome, "desktop.json"),
       `\uFEFF${JSON.stringify({
         connectionMode: "remote",
-        remoteUrl: "https://hermes.example",
+        remoteUrl: "https://nastech.example",
         remoteApiKey: "remote-secret",
         remoteChatTransport: "dashboard",
       })}`,
@@ -101,7 +101,7 @@ describe("connection config secret exposure", () => {
 
     expect(getConnectionConfig()).toMatchObject({
       mode: "remote",
-      remoteUrl: "https://hermes.example",
+      remoteUrl: "https://nastech.example",
       apiKey: "remote-secret",
       remoteChatTransport: "dashboard",
     });
@@ -109,7 +109,7 @@ describe("connection config secret exposure", () => {
 
   it("uses the stored remote API key for main-process connection tests", async () => {
     const { setConnectionConfig } = await loadConnectionConfigModule();
-    const { testRemoteConnection } = await import("../src/main/hermes");
+    const { testRemoteConnection } = await import("../src/main/nastech");
     const server = http.createServer((req, res) => {
       res.statusCode =
         req.headers.authorization === "Bearer remote-secret" ? 200 : 401;
@@ -154,7 +154,7 @@ describe("connection config secret exposure", () => {
     const ssh = getConnectionConfig().ssh;
     setConnectionConfig({
       mode: "remote",
-      remoteUrl: "https://hermes.example",
+      remoteUrl: "https://nastech.example",
       apiKey: "remote-secret",
       remoteChatTransport: "dashboard",
       sshChatTransport: "auto",
@@ -170,7 +170,7 @@ describe("connection config secret exposure", () => {
 
     expect(getConnectionConfig()).toMatchObject({
       mode: "local",
-      remoteUrl: "https://hermes.example",
+      remoteUrl: "https://nastech.example",
       apiKey: "remote-secret",
       remoteChatTransport: "dashboard",
     });
@@ -179,19 +179,19 @@ describe("connection config secret exposure", () => {
     const restoredApiKey = resolveConnectionApiKeyUpdate(
       localConfig,
       "remote",
-      "https://hermes.example",
+      "https://nastech.example",
       undefined,
     );
     setConnectionConfig({
       ...localConfig,
       mode: "remote",
-      remoteUrl: "https://hermes.example",
+      remoteUrl: "https://nastech.example",
       apiKey: restoredApiKey,
     });
 
     expect(getConnectionConfig()).toMatchObject({
       mode: "remote",
-      remoteUrl: "https://hermes.example",
+      remoteUrl: "https://nastech.example",
       apiKey: "remote-secret",
       remoteChatTransport: "dashboard",
     });
@@ -210,7 +210,7 @@ describe("connection config secret exposure", () => {
       ssh: {
         host: "example.internal",
         port: 22,
-        username: "hermes",
+        username: "nastech",
         keyPath: "~/.ssh/id_rsa",
         remotePort: 8642,
         localPort: 18642,

@@ -23,13 +23,13 @@ export type {
 
 /**
  * The "Discover" marketplace reads its catalog from a public GitHub repo:
- *   https://github.com/hermesonehq/hermes-registry
+ *   https://github.com/nastechonehq/nastech-registry
  *
  * `index.json` is a flat list of entries, each with a `type`
  * (agent|mcp|skill|workflow) and a `path` to its folder in the repo. "Set up"
  * actions download the entry's files into the active profile.
  */
-const REGISTRY_REPO = "fathah/hermes-registry";
+const REGISTRY_REPO = "nastechai/nastech-registry";
 const REGISTRY_BRANCH = "main";
 const REGISTRY_RAW_BASE = `https://raw.githubusercontent.com/${REGISTRY_REPO}/refs/heads/${REGISTRY_BRANCH}`;
 const REGISTRY_REPO_BASE = `https://github.com/${REGISTRY_REPO}/tree/${REGISTRY_BRANCH}`;
@@ -69,7 +69,7 @@ interface EntryManifest {
   model?: string;
   tools?: string[];
   license?: string;
-  compatibility?: { hermes?: string; desktop?: string } | null;
+  compatibility?: { nastech?: string; desktop?: string } | null;
 }
 
 const TYPE_TO_KIND: Record<IndexEntry["type"], RegistryKind> = {
@@ -282,8 +282,8 @@ function buildSpec(
   if (item.author) rows.push({ label: "Author", value: item.author });
   if (item.version) rows.push({ label: "Version", value: item.version });
   const compat = m?.compatibility;
-  if (compat?.hermes) {
-    rows.push({ label: "Requires Hermes", value: compat.hermes, mono: true });
+  if (compat?.nastech) {
+    rows.push({ label: "Requires Nastech", value: compat.nastech, mono: true });
   }
 
   return { description: m?.description || item.description || "", rows };
@@ -378,7 +378,7 @@ function yamlScalar(value: string): string {
 
 /**
  * Render one MCP server (from its manifest) as an indented YAML block, in the
- * exact shape the engine's config loader expects (see hermes-agent
+ * exact shape the engine's config loader expects (see nastech-agent
  * `tools/mcp_tool.py`): a remote server is keyed by `url` (+ optional
  * `transport: sse` and `headers`); a local server by `command` (+ `args`,
  * `env`). The engine discriminates purely on the presence of `url`.
@@ -507,7 +507,7 @@ async function installAgent(item: RegistryItem): Promise<InstallResult> {
  * Install/"set up" a catalog item into the active profile.
  *   - skill    → download the entry folder into <profile>/skills/<category>/<id>/
  *                (bundled skills, which carry `source` and no `path`, install
- *                via `hermes skills install <source>`)
+ *                via `nastech skills install <source>`)
  *   - mcp      → append the manifest's server to config.yaml `mcp_servers:`
  *   - agent    → clone a profile named after the agent and set its SOUL.md
  *                from the agent's AGENT.md

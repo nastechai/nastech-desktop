@@ -85,7 +85,7 @@ export default function ProfileWalletPane({
     setBalancesLoading(new Set(walletList.map((w) => w.id)));
     const results = await Promise.allSettled(
       walletList.map(async (w) => {
-        const response = await window.hermesAPI.getTokenBalances(w.address);
+        const response = await window.nastechAPI.getTokenBalances(w.address);
         return { walletId: w.id, address: w.address, response };
       }),
     );
@@ -104,7 +104,7 @@ export default function ProfileWalletPane({
   async function refreshSingleBalance(wallet: ProfileWallet): Promise<void> {
     setBalancesLoading((prev) => new Set(prev).add(wallet.id));
     try {
-      const response = await window.hermesAPI.getTokenBalances(wallet.address);
+      const response = await window.nastechAPI.getTokenBalances(wallet.address);
       balanceCache.set(wallet.address, response);
       setBalances((prev) => {
         const next = new Map(prev);
@@ -126,7 +126,7 @@ export default function ProfileWalletPane({
     setLoading(true);
     setError("");
     try {
-      const loaded = await window.hermesAPI.listWallets(profile);
+      const loaded = await window.nastechAPI.listWallets(profile);
       setWallets(loaded);
       hydrateFromCache(loaded);
       fetchBalances(loaded);
@@ -156,7 +156,7 @@ export default function ProfileWalletPane({
   }
 
   async function copyText(value: string, key: string): Promise<void> {
-    await window.hermesAPI.copyToClipboard(value);
+    await window.nastechAPI.copyToClipboard(value);
     setCopied(key);
     window.setTimeout(() => {
       setCopied((current) => (current === key ? null : current));
@@ -169,8 +169,8 @@ export default function ProfileWalletPane({
     try {
       const result =
         mode === "create"
-          ? await window.hermesAPI.createWallet(profile, name)
-          : await window.hermesAPI.importWallet({
+          ? await window.nastechAPI.createWallet(profile, name)
+          : await window.nastechAPI.importWallet({
               profile,
               name,
               recoveryPhrase,
@@ -191,7 +191,7 @@ export default function ProfileWalletPane({
   async function handleDelete(): Promise<void> {
     if (!deleteTarget) return;
     setError("");
-    const result = await window.hermesAPI.deleteWallet(
+    const result = await window.nastechAPI.deleteWallet(
       profile,
       deleteTarget.id,
     );

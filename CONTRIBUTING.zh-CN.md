@@ -1,6 +1,6 @@
-# 为 Hermes Desktop 做贡献
+# 为 Nastech Desktop 做贡献
 
-感谢你愿意为 Hermes Desktop 做出贡献。无论是修复 bug、添加新功能、完善文档，还是修正一个拼写错误，每一份贡献都很有价值。
+感谢你愿意为 Nastech Desktop 做出贡献。无论是修复 bug、添加新功能、完善文档，还是修正一个拼写错误，每一份贡献都很有价值。
 
 ## 语言
 
@@ -62,7 +62,7 @@
 
 ## 报告 Bug
 
-如果你发现了 bug，请在 GitHub 上 [提交 issue](https://github.com/fathah/hermes-desktop/issues/new)，并尽量包含：
+如果你发现了 bug，请在 GitHub 上 [提交 issue](https://github.com/nastechai/nastech-desktop/issues/new)，并尽量包含：
 
 - 清晰的标题和描述
 - 复现步骤
@@ -71,7 +71,7 @@
 
 ## 功能请求
 
-如果你有新想法，也欢迎 [提交 issue](https://github.com/fathah/hermes-desktop/issues/new)，并描述：
+如果你有新想法，也欢迎 [提交 issue](https://github.com/nastechai/nastech-desktop/issues/new)，并描述：
 
 - 你想解决的问题
 - 你希望它如何工作
@@ -80,7 +80,7 @@
 ## 项目结构
 
 ```text
-src/main/                Electron 主进程、IPC 处理器、Hermes 集成
+src/main/                Electron 主进程、IPC 处理器、Nastech 集成
 src/preload/             安全的 renderer bridge
 src/renderer/src/        React 应用和 UI 组件
 resources/               应用图标和打包资源
@@ -96,8 +96,8 @@ build/                   打包配置资源
 
 ## 社区
 
-- 欢迎加入 [Nous Research Discord](https://discord.gg/NousResearch)，与其他贡献者交流。
-- 也可以查看 [文档](https://hermes-agent.nousresearch.com/docs/) 了解 Hermes 的整体工作方式。
+- 欢迎加入 [Nastechai Research Discord](https://discord.gg/NastechaiResearch)，与其他贡献者交流。
+- 也可以查看 [文档](https://nastech-agent.nastechairesearch.com/docs/) 了解 Nastech 的整体工作方式。
 
 ## 许可证
 

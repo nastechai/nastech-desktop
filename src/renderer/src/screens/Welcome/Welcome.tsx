@@ -1,5 +1,5 @@
 import { useState } from "react";
-import HermesLogo from "../../components/common/HermesLogo";
+import NastechLogo from "../../components/common/NastechLogo";
 import {
   ArrowRight,
   Refresh,
@@ -56,9 +56,9 @@ function Welcome({
     setRemoteTesting(true);
     setRemoteError(null);
     try {
-      const ok = await window.hermesAPI.testRemoteConnection(url, key);
+      const ok = await window.nastechAPI.testRemoteConnection(url, key);
       if (ok) {
-        await window.hermesAPI.setConnectionConfig("remote", url, key);
+        await window.nastechAPI.setConnectionConfig("remote", url, key);
         onRecheck();
       } else {
         setRemoteError(t("settings.remoteErrorConnection"));
@@ -82,7 +82,7 @@ function Welcome({
     setSshTesting(true);
     setSshError(null);
     try {
-      const ok = await window.hermesAPI.testSshConnection(
+      const ok = await window.nastechAPI.testSshConnection(
         host,
         port,
         user,
@@ -90,7 +90,7 @@ function Welcome({
         remotePort,
       );
       if (ok) {
-        await window.hermesAPI.setSshConfig(
+        await window.nastechAPI.setSshConfig(
           host,
           port,
           user,
@@ -112,7 +112,7 @@ function Welcome({
   if (panel === "remote") {
     return (
       <div className="screen welcome-screen">
-        <HermesLogo size={36} />
+        <NastechLogo size={36} />
         <h1 className="welcome-title" style={{ fontSize: 22 }}>
           {t("welcome.connectRemoteTitle")}
         </h1>
@@ -192,7 +192,7 @@ function Welcome({
   if (panel === "ssh") {
     return (
       <div className="screen welcome-screen">
-        <HermesLogo size={36} />
+        <NastechLogo size={36} />
         <h1 className="welcome-title" style={{ fontSize: 22 }}>
           {t("settings.sshTitle")}
         </h1>
@@ -318,7 +318,7 @@ function Welcome({
 
   return (
     <div className="screen welcome-screen">
-      <HermesLogo size={80} />
+      <NastechLogo size={80} />
       <br />
       {error ? (
         <>

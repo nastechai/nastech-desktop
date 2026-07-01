@@ -39,7 +39,7 @@ interface UseChatActionsArgs {
    *  are tagged and its abort targets only this run. */
   runId: string;
   profile?: string;
-  hermesSessionId: string | null;
+  nastechSessionId: string | null;
   messages: ChatMessage[];
   isLoading: boolean;
   setIsLoading: (loading: boolean) => void;
@@ -109,7 +109,7 @@ interface UseChatActionsResult {
 export function useChatActions({
   runId,
   profile,
-  hermesSessionId,
+  nastechSessionId,
   messages,
   isLoading,
   setIsLoading,
@@ -163,10 +163,10 @@ export function useChatActions({
           const handled = await sendViaDashboard(text, attachments);
           if (handled) return;
         }
-        await window.hermesAPI.sendMessage(
+        await window.nastechAPI.sendMessage(
           text,
           profile,
-          hermesSessionId || undefined,
+          nastechSessionId || undefined,
           messagesRef.current.filter(shouldSendToAgent).map((m) => ({
             role: m.role,
             content: m.content,
@@ -180,7 +180,7 @@ export function useChatActions({
         // onChatError IPC already surfaces this to the user
       }
     },
-    [runId, profile, hermesSessionId, contextFolder, sendViaDashboard],
+    [runId, profile, nastechSessionId, contextFolder, sendViaDashboard],
   );
 
   // Shared "side question" flow (the 💭 quick-ask button and a typed `/btw`).
@@ -297,7 +297,7 @@ export function useChatActions({
 
         const result = await handleSlashCommand(text, slashCatalog, {
           profile,
-          sessionId: hermesSessionId ?? undefined,
+          sessionId: nastechSessionId ?? undefined,
           attachments: attachments ?? [],
           isModelBusy: isLoadingRef.current,
           executeAgentSlash:
@@ -305,7 +305,7 @@ export function useChatActions({
             (async () => ({
               kind: "error",
               message:
-                "This command requires the Hermes Agent gateway. Switch chat transport to Auto or Dashboard and try again.",
+                "This command requires the Nastech Agent gateway. Switch chat transport to Auto or Dashboard and try again.",
             })),
           submitPrompt: async (submission: PreparedModelSubmission) => {
             removePending();
@@ -374,7 +374,7 @@ export function useChatActions({
     },
     [
       activeTurnRef,
-      hermesSessionId,
+      nastechSessionId,
       localCommands,
       profile,
       slashCatalog,
@@ -401,7 +401,7 @@ export function useChatActions({
 
   const handleAbort = useCallback(() => {
     abortDashboard?.();
-    window.hermesAPI.abortChat(runId);
+    window.nastechAPI.abortChat(runId);
     activeTurnRef.current = null;
     setIsLoading(false);
     setTimeout(() => chatInputRef.current?.focus(), 50);

@@ -25,7 +25,7 @@ export function MemoryEntries({
   async function handleAddEntry(): Promise<void> {
     if (!newEntry.trim()) return;
     setError("");
-    const result = await window.hermesAPI.addMemoryEntry(
+    const result = await window.nastechAPI.addMemoryEntry(
       newEntry.trim(),
       profile,
     );
@@ -41,7 +41,7 @@ export function MemoryEntries({
   async function handleSaveEdit(): Promise<void> {
     if (editingIndex === null) return;
     setError("");
-    const result = await window.hermesAPI.updateMemoryEntry(
+    const result = await window.nastechAPI.updateMemoryEntry(
       editingIndex,
       editContent.trim(),
       profile,
@@ -56,7 +56,7 @@ export function MemoryEntries({
   }
 
   async function handleDeleteEntry(index: number): Promise<void> {
-    await window.hermesAPI.removeMemoryEntry(index, profile);
+    await window.nastechAPI.removeMemoryEntry(index, profile);
     setConfirmDelete(null);
     onRefresh();
   }

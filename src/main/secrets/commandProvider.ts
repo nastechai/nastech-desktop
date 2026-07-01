@@ -128,14 +128,14 @@ export function parseSecretOutput(
  * Security model:
  *   - The command string is the USER'S OWN configuration (same trust level as
  *     the `.env` file they control), so it is run via `sh -c <command>`.
- *   - The requested key is passed to the child ONLY via the `HERMES_SECRET_KEY`
+ *   - The requested key is passed to the child ONLY via the `NASTECH_SECRET_KEY`
  *     environment variable — it is NEVER interpolated into the shell string, so
  *     a hostile key name (e.g. `"; rm -rf ~`) is inert data, not code.
  *   - Hard timeout + output cap; any failure (non-zero exit, timeout, empty)
  *     resolves to null rather than throwing.
  *   - Resolved values are never logged or written to disk.
  *   - The helper inherits the current process environment (so it can find PATH,
- *     HOME, DISPLAY, etc.) plus `HERMES_SECRET_KEY`. That means a helper can see
+ *     HOME, DISPLAY, etc.) plus `NASTECH_SECRET_KEY`. That means a helper can see
  *     secrets already present in the environment — acceptable because the helper
  *     is the user's own configured binary, but noted so the trust scope is explicit.
  *   - Used only for targeted single-key resolution and `list()` (which runs the
@@ -160,7 +160,7 @@ export function helperExecOptions(
 ): ExecFileSyncOptionsWithStringEncoding {
   return {
     // Key passed as DATA via env — never interpolated into the command.
-    env: { ...process.env, HERMES_SECRET_KEY: secretKey },
+    env: { ...process.env, NASTECH_SECRET_KEY: secretKey },
     timeout: COMMAND_TIMEOUT_MS,
     maxBuffer: MAX_OUTPUT_BYTES,
     encoding: "utf-8",

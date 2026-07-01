@@ -82,7 +82,7 @@ export const RemoteFolderPicker = memo(function RemoteFolderPicker({
     setLoading(true);
     setError(null);
 
-    const result = await window.hermesAPI.readDirectory(nextPath);
+    const result = await window.nastechAPI.readDirectory(nextPath);
     if (result === null) {
       setEntries([]);
       setError(t("chat.folderPicker.unavailable"));

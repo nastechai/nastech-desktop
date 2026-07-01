@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// hermes.ts pulls in the full main-process import graph; mock the modules with
+// nastech.ts pulls in the full main-process import graph; mock the modules with
 // import-time side effects (installer → electron) and the two seams under
 // test (config's readEnv / secrets' providerListSafe). Everything else
 // (run-stream, url-key-map, …) is pure and loads for real.
 vi.mock("./installer", () => ({
-  HERMES_HOME: "/tmp/hermes-test-home",
-  HERMES_REPO: "/tmp/hermes-test-repo",
-  HERMES_PYTHON: "python3",
-  hermesCliArgs: vi.fn(() => []),
+  NASTECH_HOME: "/tmp/nastech-test-home",
+  NASTECH_REPO: "/tmp/nastech-test-repo",
+  NASTECH_PYTHON: "python3",
+  nastechCliArgs: vi.fn(() => []),
   getEnhancedPath: vi.fn(() => ""),
 }));
 vi.mock("./config", () => ({
@@ -32,10 +32,10 @@ vi.mock("./ssh-tunnel", () => ({
 vi.mock("./utils", () => ({
   pidIsAliveAs: vi.fn(() => false),
   stripAnsi: (s: string) => s,
-  profileHome: vi.fn(() => "/tmp/hermes-test-home"),
+  profileHome: vi.fn(() => "/tmp/nastech-test-home"),
   profilePaths: vi.fn(() => ({
-    configFile: "/tmp/hermes-test-home/config.yaml",
-    envFile: "/tmp/hermes-test-home/.env",
+    configFile: "/tmp/nastech-test-home/config.yaml",
+    envFile: "/tmp/nastech-test-home/.env",
   })),
   normalizeProfileName: (p?: string) => p,
   getActiveProfileNameSync: vi.fn(() => undefined),
@@ -62,8 +62,8 @@ import {
   shouldForceCliForSessionOverride,
   stopHealthPolling,
   transcribeAudio,
-} from "./hermes";
-import type { ChatCallbacks } from "./hermes";
+} from "./nastech";
+import type { ChatCallbacks } from "./nastech";
 
 const mockedGetModelConfig = vi.mocked(getModelConfig);
 const mockedGetApiServerKey = vi.mocked(getApiServerKey);
@@ -138,7 +138,7 @@ describe("transcribeAudio API route", () => {
     };
   }
 
-  it("posts desktop recordings to the Hermes audio endpoint", async () => {
+  it("posts desktop recordings to the Nastech audio endpoint", async () => {
     await expect(
       transcribeAudio(new Uint8Array([1, 2, 3]), "audio/webm", "default"),
     ).resolves.toBe("transcribed");

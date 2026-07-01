@@ -16,7 +16,7 @@ function useMediaContextMenu(
   const { t } = useI18n();
   return (event) => {
     event.preventDefault();
-    window.hermesAPI.showMediaMenu(token.src, token.name, {
+    window.nastechAPI.showMediaMenu(token.src, token.name, {
       open: t("chat.media.open"),
       saveAs: t("chat.media.saveAs"),
     });
@@ -48,7 +48,7 @@ export function MediaImage({
   useEffect(() => {
     if (isDirect) return;
     let cancelled = false;
-    window.hermesAPI
+    window.nastechAPI
       .readMediaFile(token.src)
       .then((dataUrl) => {
         if (cancelled) return;
@@ -104,7 +104,7 @@ export function MediaImage({
             <button
               className="chat-image-preview-btn"
               onClick={() =>
-                window.hermesAPI.saveMediaFile(
+                window.nastechAPI.saveMediaFile(
                   resolved ?? token.src,
                   token.name,
                 )
@@ -137,7 +137,7 @@ export function DownloadChip({
   return (
     <button
       className="chat-media-file"
-      onClick={() => window.hermesAPI.saveMediaFile(token.src, token.name)}
+      onClick={() => window.nastechAPI.saveMediaFile(token.src, token.name)}
       onContextMenu={onContextMenu}
     >
       <Download size={14} />
@@ -171,7 +171,7 @@ export function MediaSegmentView({
     // URLs are trusted as-is.
     if (source !== "bare-path" || token.isUrl) return;
     let cancelled = false;
-    window.hermesAPI
+    window.nastechAPI
       .mediaFileExists(token.src)
       .then((ok) => {
         if (!cancelled) setVerified(ok);

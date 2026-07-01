@@ -133,7 +133,7 @@ function getFrozenFrame(): Promise<string> {
  * keeps animating until the end of the current loop, then swaps to a static
  * frozen frame so the stop lands on a clean loop boundary.
  */
-export const HermesAvatar = memo(function HermesAvatar({
+export const NastechAvatar = memo(function NastechAvatar({
   size = 30,
   active = false,
 }: {
@@ -257,7 +257,7 @@ export const MessageRow = memo(function MessageRow({
   const handleCopy = useCallback(async () => {
     if (!bubbleContent) return;
     try {
-      await window.hermesAPI.copyToClipboard(bubbleContent);
+      await window.nastechAPI.copyToClipboard(bubbleContent);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -270,7 +270,7 @@ export const MessageRow = memo(function MessageRow({
     return (
       <div className={`chat-message chat-message-${msg.role}`}>
         {showAvatar ? (
-          <HermesAvatar active={isLoading && isLast} />
+          <NastechAvatar active={isLoading && isLast} />
         ) : (
           <AvatarSpacer />
         )}
@@ -303,7 +303,7 @@ export const MessageRow = memo(function MessageRow({
       {msg.role === "user" ? null : !showAvatar ? (
         <AvatarSpacer />
       ) : (
-        <HermesAvatar active={isLoading && isLast} />
+        <NastechAvatar active={isLoading && isLast} />
       )}
       <div
         className={`chat-bubble chat-bubble-${msg.role}${

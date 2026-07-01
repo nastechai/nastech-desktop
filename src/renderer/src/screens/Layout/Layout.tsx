@@ -31,7 +31,7 @@ import Kanban from "../Kanban/Kanban";
 import RemoteNotice from "../../components/RemoteNotice";
 import VerifyWarningBanner from "../../components/VerifyWarningBanner";
 import { useSettingsModal } from "../../components/settings/SettingsModalContext";
-import hermeslogo from "../../assets/hermes-one.svg";
+import nastechlogo from "../../assets/nastech-one.svg";
 import {
   Compass,
   Settings as SettingsIcon,
@@ -81,7 +81,7 @@ const FOOTER_NAV_ITEMS: { view: View; icon: LucideIcon; labelKey: string }[] = [
   { view: "memory", icon: Brain, labelKey: "navigation.memory" },
 ];
 
-const SIDEBAR_COLLAPSED_KEY = "hermes.sidebar.collapsed";
+const SIDEBAR_COLLAPSED_KEY = "nastech.sidebar.collapsed";
 const SIDEBAR_SCROLLBAR_HIDE_MS = 700;
 
 interface LayoutProps {
@@ -212,7 +212,7 @@ function Layout({
   >({});
   useEffect(() => {
     let cancelled = false;
-    window.hermesAPI
+    window.nastechAPI
       .listProfiles()
       .then((list) => {
         if (cancelled) return;
@@ -317,15 +317,15 @@ function Layout({
 
   // Re-check remote mode on tab switch (picks up Settings changes)
   useEffect(() => {
-    window.hermesAPI.isRemoteOnlyMode().then(setRemoteMode);
+    window.nastechAPI.isRemoteOnlyMode().then(setRemoteMode);
   }, [view]);
 
   // Restore the last-activated profile on launch. The main process persists it
-  // in ~/.hermes/active_profile (via `hermes profile use`), so the desktop
+  // in ~/.nastech/active_profile (via `nastech profile use`), so the desktop
   // should reopen on that profile rather than always resetting to "default".
   useEffect(() => {
     let cancelled = false;
-    window.hermesAPI
+    window.nastechAPI
       .listProfiles()
       .then((profiles) => {
         if (cancelled) return;
@@ -361,24 +361,24 @@ function Layout({
     // Surface a startup upgrade button as soon as GitHub reports a newer
     // release. If auto-upgrade is enabled, electron-updater also downloads in
     // the background and this state advances to downloading/ready.
-    const cleanupAvailable = window.hermesAPI.onUpdateAvailable((info) => {
+    const cleanupAvailable = window.nastechAPI.onUpdateAvailable((info) => {
       setUpdateState("available");
       setUpdateVersion(info.version);
       setUpdateError(null);
     });
-    const cleanupProgress = window.hermesAPI.onUpdateDownloadProgress(
+    const cleanupProgress = window.nastechAPI.onUpdateDownloadProgress(
       (info) => {
         setUpdateState("downloading");
         setUpdatePercent(info.percent);
         setUpdateError(null);
       },
     );
-    const cleanupDownloaded = window.hermesAPI.onUpdateDownloaded(() => {
+    const cleanupDownloaded = window.nastechAPI.onUpdateDownloaded(() => {
       setUpdateState("ready");
       setUpdatePercent(null);
       setUpdateError(null);
     });
-    const cleanupError = window.hermesAPI.onUpdateError((message) => {
+    const cleanupError = window.nastechAPI.onUpdateError((message) => {
       setUpdateState("error");
       setUpdateError(message);
     });
@@ -393,7 +393,7 @@ function Layout({
   async function handleUpdate(): Promise<void> {
     if (updateState === "ready") {
       // The only user action: restart into the already-downloaded update.
-      await window.hermesAPI.installUpdate();
+      await window.nastechAPI.installUpdate();
     } else if (updateState === "available" || updateState === "error") {
       // Download the available update (or retry a failed auto-download).
       // Set downloading state immediately to prevent re-entrancy.
@@ -401,7 +401,7 @@ function Layout({
       setUpdatePercent(null);
       setUpdateError(null);
       try {
-        const ok = await window.hermesAPI.downloadUpdate();
+        const ok = await window.nastechAPI.downloadUpdate();
         if (!ok) setUpdateState("error");
         // On success, we wait for the onUpdateDownloaded callback to set "ready"
       } catch (err) {
@@ -443,10 +443,10 @@ function Layout({
 
   // Listen for menu IPC events (Cmd+N, Cmd+K from app menu)
   useEffect(() => {
-    const cleanupNewChat = window.hermesAPI.onMenuNewChat(() => {
+    const cleanupNewChat = window.nastechAPI.onMenuNewChat(() => {
       handleNewChat();
     });
-    const cleanupSearch = window.hermesAPI.onMenuSearchSessions(() => {
+    const cleanupSearch = window.nastechAPI.onMenuSearchSessions(() => {
       setSessionsModalOpen(true);
     });
     return () => {
@@ -520,7 +520,7 @@ function Layout({
   // open so the chat view is never empty.
   const handleCloseRun = useCallback(
     (runId: string) => {
-      window.hermesAPI.abortChat(runId);
+      window.nastechAPI.abortChat(runId);
       const idx = runs.findIndex((r) => r.runId === runId);
       const remaining = runs.filter((r) => r.runId !== runId);
       if (remaining.length === 0) {
@@ -554,7 +554,7 @@ function Layout({
       resumingRef.current.add(sessionId);
       setResumingSessionId(sessionId);
       try {
-        const items = (await window.hermesAPI.getSessionMessages(
+        const items = (await window.nastechAPI.getSessionMessages(
           sessionId,
         )) as DbHistoryItem[];
         const run = mintRun(activeProfile, dbItemsToChatMessages(items));
@@ -595,10 +595,10 @@ function Layout({
           <span
             className="sidebar-logo"
             role="img"
-            aria-label="Hermes"
+            aria-label="Nastech"
             style={{
-              maskImage: `url(${hermeslogo})`,
-              WebkitMaskImage: `url(${hermeslogo})`,
+              maskImage: `url(${nastechlogo})`,
+              WebkitMaskImage: `url(${nastechlogo})`,
             }}
           />
           <button

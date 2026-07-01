@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "../useI18n";
 import BrandLogo from "../common/BrandLogo";
-import hermesIcon from "../../assets/hermes-icon.svg";
+import nastechIcon from "../../assets/nastech-icon.svg";
 import pythonLogo from "../../assets/logos/python.svg";
 import openaiLogo from "../../assets/logos/openai.svg";
 import { ConfigHealth } from "../../screens/Settings/ConfigHealth";
@@ -20,14 +20,14 @@ import { useSettings } from "./SettingsDataContext";
 
 /**
  * About & Updates. Two clearly-separated cards for the two distinct update
- * channels: the **Hermes Agent** (Python engine) and **Hermes Desktop** (this
+ * channels: the **Nastech Agent** (Python engine) and **Nastech Desktop** (this
  * Electron app). They ship independently, so each owns its own update action.
  */
 export default function AboutPane(): React.JSX.Element {
   const { t } = useI18n();
   const {
-    hermesHome,
-    hermesVersion,
+    nastechHome,
+    nastechVersion,
     appVersion,
     parsedVersion,
     doctorOutput,
@@ -41,7 +41,7 @@ export default function AboutPane(): React.JSX.Element {
     dumpRunning,
     setDumpOutput,
     setDumpRunning,
-    handleUpdateHermes,
+    handleUpdateNastech,
     handleDoctor,
     handleAutoUpgradeChange,
     desktopUpdateState,
@@ -53,21 +53,21 @@ export default function AboutPane(): React.JSX.Element {
   } = useSettings();
 
   const engineHasUpdate = !!parsedVersion?.updateInfo;
-  const loading = hermesVersion === null;
+  const loading = nastechVersion === null;
 
   return (
     <div className="settings-modal-pane">
       <ConfigHealth />
 
-      {/* ── Hermes Agent (engine) ─────────────────────────────── */}
+      {/* ── Nastech Agent (engine) ─────────────────────────────── */}
       <section className="settings-card">
         <header className="settings-card-head">
           <span className="settings-card-icon">
-            <BrandLogo provider="nous" size={20} />
+            <BrandLogo provider="nastechai" size={20} />
           </span>
           <div className="settings-card-headtext">
             <div className="settings-card-title">
-              {t("settings.sections.hermesAgent")}
+              {t("settings.sections.nastechAgent")}
             </div>
             <div className="settings-card-sub">
               {t("settings.agentSubtitle")}
@@ -123,15 +123,15 @@ export default function AboutPane(): React.JSX.Element {
               <FolderOpen size={13} />
               {t("common.home")}
             </span>
-            {!hermesHome ? (
+            {!nastechHome ? (
               <span className="skeleton skeleton-md" />
             ) : (
-              <code className="settings-meta-pathvalue">{hermesHome}</code>
+              <code className="settings-meta-pathvalue">{nastechHome}</code>
             )}
           </div>
 
           {engineHasUpdate && (
-            <div className="settings-hermes-update-badge">
+            <div className="settings-nastech-update-badge">
               {parsedVersion?.updateInfo}
             </div>
           )}
@@ -140,7 +140,7 @@ export default function AboutPane(): React.JSX.Element {
             {engineHasUpdate ? (
               <button
                 className="btn btn-primary"
-                onClick={handleUpdateHermes}
+                onClick={handleUpdateNastech}
                 disabled={updating}
               >
                 {updating ? (
@@ -170,7 +170,7 @@ export default function AboutPane(): React.JSX.Element {
               onClick={async () => {
                 setDumpRunning(true);
                 setDumpOutput(null);
-                const output = await window.hermesAPI.runHermesDump();
+                const output = await window.nastechAPI.runNastechDump();
                 setDumpOutput(output);
                 setDumpRunning(false);
               }}
@@ -183,26 +183,26 @@ export default function AboutPane(): React.JSX.Element {
 
           {updateResult && (
             <div
-              className={`settings-hermes-result ${updateResultType || "error"}`}
+              className={`settings-nastech-result ${updateResultType || "error"}`}
             >
               {updateResult}
             </div>
           )}
           {doctorOutput && (
-            <pre className="settings-hermes-doctor">{doctorOutput}</pre>
+            <pre className="settings-nastech-doctor">{doctorOutput}</pre>
           )}
           {dumpOutput && (
-            <pre className="settings-hermes-doctor">{dumpOutput}</pre>
+            <pre className="settings-nastech-doctor">{dumpOutput}</pre>
           )}
         </div>
       </section>
 
-      {/* ── Hermes Desktop (this app) ─────────────────────────── */}
+      {/* ── Nastech Desktop (this app) ─────────────────────────── */}
       <section className="settings-card">
         <header className="settings-card-head">
           <span className="settings-card-icon">
             <img
-              src={hermesIcon}
+              src={nastechIcon}
               width={20}
               height={20}
               className="brand-logo brand-logo--match-theme"
@@ -259,7 +259,7 @@ export default function AboutPane(): React.JSX.Element {
           </div>
 
           {desktopUpdateError && (
-            <div className="settings-hermes-result error">
+            <div className="settings-nastech-result error">
               {desktopUpdateError}
             </div>
           )}
