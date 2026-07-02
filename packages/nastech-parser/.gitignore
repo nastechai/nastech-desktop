@@ -1,0 +1,2 @@
+# allow dist to be committed for this workspace package
+!dist/

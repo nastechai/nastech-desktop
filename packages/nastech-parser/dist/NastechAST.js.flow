@@ -1,0 +1,57 @@
+/**
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ *
+ * @flow strict
+ * @format
+ */
+
+// flowlint unclear-type:off
+
+export type NastechPosition = {
+  /** >= 1 */
+  +line: number,
+  /** >= 0 */
+  +column: number,
+};
+export type NastechSourceLocation = {
+  start?: NastechPosition,
+  end?: NastechPosition,
+  rangeStart?: number,
+  rangeEnd?: number,
+};
+export type NastechNode = {
+  type: string,
+  [string]: any,
+};
+export type NastechToken = {
+  type:
+    | 'Boolean'
+    | 'Identifier'
+    | 'Keyword'
+    | 'Null'
+    | 'Numeric'
+    | 'BigInt'
+    | 'Punctuator'
+    | 'String'
+    | 'RegularExpression'
+    | 'Template'
+    | 'JSXText',
+  loc: NastechSourceLocation,
+  value: ?string,
+};
+export type NastechComment = {
+  type: 'CommentLine' | 'CommentBlock' | 'InterpreterDirective',
+  loc: NastechSourceLocation,
+  value: ?string,
+};
+export type NastechProgram = {
+  type: 'Program',
+  loc: NastechSourceLocation,
+  body: Array<?NastechNode>,
+  comments: Array<NastechComment>,
+  tokens?: Array<NastechToken>,
+  interpreter?: ?NastechComment,
+};

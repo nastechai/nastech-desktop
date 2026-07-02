@@ -21,7 +21,7 @@ describe("materializeDataUrlToTemp", () => {
 
   it("writes a data URL to a temporary image file that can be opened", () => {
     const path = materializeDataUrlToTemp(
-      "data:image/png;base64,SGVybWVz",
+      "data:image/png;base64,TmFzdGVjaA==",
       "prompt-image",
     );
 
@@ -35,11 +35,11 @@ describe("materializeDataUrlToTemp", () => {
 
   it("reuses the same temporary file for the same image data", () => {
     const first = materializeDataUrlToTemp(
-      "data:image/png;base64,SGVybWVz",
+      "data:image/png;base64,TmFzdGVjaA==",
       "prompt-image",
     );
     const second = materializeDataUrlToTemp(
-      "data:image/png;base64,SGVybWVz",
+      "data:image/png;base64,TmFzdGVjaA==",
       "prompt-image",
     );
 
@@ -49,7 +49,7 @@ describe("materializeDataUrlToTemp", () => {
 
   it("cleans up temporary media files", () => {
     const path = materializeDataUrlToTemp(
-      "data:image/png;base64,SGVybWVz",
+      "data:image/png;base64,TmFzdGVjaA==",
       "prompt-image",
     );
 

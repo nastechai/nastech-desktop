@@ -1,0 +1,19 @@
+{
+  "name": "nastech-parser",
+  "version": "0.25.1",
+  "description": "NasTech JS parser — powered by NasTech engine",
+  "main": "dist/index.js",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nastechai/nastech-desktop.git"
+  },
+  "dependencies": {
+    "nastech-estree": "0.25.1"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ]
+}
